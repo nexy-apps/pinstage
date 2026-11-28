@@ -1,7 +1,7 @@
 import AppKit
 import PinstageCore
 
-/// メニューバーのアイコンとメニュー（ストリップの出し入れ・出し方・型・設定・アップデートを確認・終了）
+/// メニューバーのアイコンとメニュー（ストリップの出し入れ・出し方・型・設定・アップデートを確認・不具合の報告・終了）
 ///
 /// 新しい版を見つけたら、アイコンを右下に下向きの矢印の丸が入ったものに替え、メニューのいちばん上で知らせる（Pinshelf と同じ）
 final class StatusItemController: NSObject, NSMenuDelegate {
@@ -18,6 +18,9 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private let updateIcon = AppIcon.symbolWithUpdateBadge(accessibilityDescription: "Pinstage（新しいバージョンがあります）")
 
     private static let toolTip = "Pinstage"
+
+    /// 「不具合の報告・改善の依頼…」を選んだ。nil のとき（中継の URL のないビルド）は、メニューに出さない
+    var onReportFeedback: (() -> Void)?
 
     init(stage: StageController, strips: StripManager, shortcuts: ShortcutCenter, actions: AppActions, updates: AppUpdates) {
         self.stage = stage
@@ -91,6 +94,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             check.isEnabled = updates.canCheck
             menu.addItem(check)
         }
+        // 不具合の報告・改善の依頼（中継の URL の入ったビルドだけ）
+        if onReportFeedback != nil {
+            menu.addItem(item("不具合の報告・改善の依頼…", action: #selector(reportFeedback)))
+        }
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Pinstage を終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
@@ -113,6 +120,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func openSettings() { actions.openSettings(nil) }
     @objc private func openAccessibility() { AccessibilityPermission.openSettings() }
     @objc private func checkForUpdates() { updates.check() }
+    @objc private func reportFeedback() { onReportFeedback?() }
 
     // MARK: - 新しい版の知らせ
 

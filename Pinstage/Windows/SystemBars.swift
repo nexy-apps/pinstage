@@ -24,9 +24,14 @@ enum SystemBars {
         UserDefaults.standard.bool(forKey: "_HIHideMenuBar")
     }
 
+    /// Dock の設定を読み直す（システム設定で変えたあと、読み直さないと前の値のままのことがある）
+    static func reload() {
+        CFPreferencesAppSynchronize(dockDomain)
+    }
+
     /// その辺に置いたストリップに重なるもの（なければ nil）
     static func conflict(for edge: StripEdge) -> StripEdgeConflict? {
-        CFPreferencesAppSynchronize(dockDomain)
+        reload()
         return StripEdgeConflict.conflict(
             edge: edge,
             dockEdge: dockEdge,

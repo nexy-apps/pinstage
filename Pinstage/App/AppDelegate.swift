@@ -106,6 +106,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shortcuts.start()
         updater = SparkleUpdater.start(updates: updates)
         statusItem = StatusItemController(stage: stage, strips: strips, shortcuts: shortcuts, actions: actions, updates: updates)
+        // 不具合の報告・改善の依頼（中継の URL の入ったビルドだけ、メニューに出す）
+        if let endpoint = Bundle.main.feedbackEndpoint {
+            let reporter = FeedbackReporter(endpoint: endpoint, stage: stage, thumbnails: thumbnails, shortcuts: shortcuts,
+                                            launchAtLogin: launchAtLogin, updates: updates)
+            statusItem?.onReportFeedback = { reporter.show() }
+        }
         logLaunch()
         didFinishLaunching = true
         pendingURLs.forEach(automation.open)

@@ -12,11 +12,12 @@
 Pinstage/
 ├── App/            起動と、アプリ全体に関わるもの
 │   ├── AppDelegate           起動・各部品のつなぎ・ショートカットの操作・終了の合図（make stop の kill。SIGTERM）を受けて終わる
-│   ├── StatusItemController  メニューバーのアイコンとメニュー（ウインドウバーの出し入れ・出し方・新しい型・設定・アップデートを確認・終了）。新しい版があるときの印も出す
+│   ├── StatusItemController  メニューバーのアイコンとメニュー（ウインドウバーの出し入れ・出し方・新しい型・設定・アップデートを確認・不具合の報告・改善の依頼・終了）。新しい版があるときの印も出す
 │   ├── ShortcutCenter        ショートカットの割り当て（保存・ほかの操作とぶつかったときに外す）と登録。押したキーからショートカットを作る
 │   ├── HotKey                どこからでも使えるショートカット（Carbon の RegisterEventHotKey。Pinshot・Pinshelf と同じ）
 │   ├── DockIcon              設定・型の編集・更新の画面を開いている間だけ Dock に出す（Pinshelf と同じ）
 │   ├── SparkleUpdater        更新（Sparkle）。新しい版を確かめる・知らせる・入れ替える。Sparkle を読み込むのは、このファイルだけ（Pinshelf と同じ）
+│   ├── FeedbackReporter      「不具合の報告・改善の依頼…」のフォームを開く（Pin シリーズ共通の部品 FeedbackKit）。自動で付ける設定と使っている様子を集める（名前は送らず、数だけ）
 │   ├── AppInfo               記録（Logger の subsystem）と、版・ビルド番号の読み出し
 │   ├── AppIcon               アプリのアイコンと 1 色の印。アイコンを出すところは、すべてここから使う
 │   ├── AppActions            ウインドウバーの中身から、設定画面・型の編集画面・検索・グループの編集画面を開くつなぎ
@@ -118,6 +119,7 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 ├── CaptureWindowMatcher       サムネイルを撮るため、アクセシビリティの API と画面収録の API のウインドウを結び付ける
 ├── Shortcuts                  ショートカット・割り当てられる操作・割り当て（保存と、ぶつかったときに外す）
 ├── LaunchAtLogin              ログイン時に起動（SMAppService。Pinshelf と同じ）
+├── FeedbackContext            不具合の報告に自動で付ける情報の並べ方（いつも送る設定 → 使っている様子 → 初期値から変えた設定）
 ├── AppUpdates                 更新の状態（使えるか・自動で確かめるか・知らせる新しい版）。更新そのものは AppUpdateService（アプリでは SparkleUpdater）が受け持つ（Pinshelf と同じ）
 ├── GroupDesktops              グループを出すデスクトップを、メンバーのいる所に合わせる決まり（MemberDesktop・GroupDesktopRule）・分かれたときの印と外すメンバー（GroupDesktopStatus）・
 │                              行き先が落ち着くまで待つ仕組み（DesktopFollowStabilizer）・ついていく・まとめて外す（StageLibrary.followDesktop・removeMembers）
@@ -142,6 +144,7 @@ scripts/
 
 .githooks/          push の前に make test を流す git hooks（make setup で有効にする）
 Vendor/Sparkle/     更新の仕組み（Sparkle）の配布物。make が取り寄せるので、リポジトリには入れない
+（FeedbackKit）     不具合の報告・改善の依頼のフォーム（nexy-apps/feedback-kit-swift）。Swift Package Manager で、project.yml の exactVersion の版を取り寄せる
 Pinstage/Licenses/  アプリに同梱するライセンス（Sparkle.txt。make が、取り寄せた配布物から写す）
 project.yml         XcodeGen の設定（Pinstage.xcodeproj はここから作るので、リポジトリには入れない）
 Makefile            ビルド・起動・テスト・インストール・配布（README の「ソースからビルド」）
