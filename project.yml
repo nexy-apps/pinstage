@@ -17,6 +17,14 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
 
+# 外の部品（Swift Package Manager）。版は exactVersion で 1 つに決める（Pinstage.xcodeproj を git に入れず、
+# 取り寄せた版の記録が残らないため。決まりは共通のノート「Pinシリーズの決まり」の 2 の節の 11・12）
+packages:
+  # 不具合の報告・改善の依頼のフォーム（Pin シリーズ共通の部品）
+  FeedbackKit:
+    url: https://github.com/nexy-apps/feedback-kit-swift.git
+    exactVersion: 0.1.0
+
 targets:
   # 画面に依存しない中心のロジック（`swift test` でも同じソースを使う）。
   # アプリに埋め込むフレームワークにすると、自前の証明書で署名したときに読み込みを断られることがあるので、静的ライブラリにする
@@ -40,6 +48,8 @@ targets:
       # 更新の仕組み（Sparkle）。make が Vendor/Sparkle に取り寄せたものを、アプリに入れる
       - framework: Vendor/Sparkle/Sparkle.framework
         embed: true
+      # 不具合の報告・改善の依頼のフォーム
+      - package: FeedbackKit
     info:
       path: Pinstage/Info.plist
       properties:
@@ -69,6 +79,11 @@ targets:
         # 新しい版を自動で確かめる（1 時間に 1 回。Sparkle が受け付けるいちばん短い間隔で、VS Code と同じ。設定の「一般」で切れる）
         SUEnableAutomaticChecks: true
         SUScheduledCheckInterval: 3600
+        # 不具合の報告・改善の依頼の中継の URL（下の settings の PINSTAGE_FEEDBACK_ENDPOINT。空のビルドでは、メニューに項目を出さない）
+        NexyFeedbackEndpoint: $(PINSTAGE_FEEDBACK_ENDPOINT)
+        # 開発のビルドで、手元で動かした中継（http://127.0.0.1:8787）に送れるようにする（手元の通信だけを許す）
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
     entitlements:
       path: Pinstage/Pinstage.entitlements
       properties:
@@ -84,6 +99,8 @@ targets:
         PINSTAGE_URL_SCHEME: pinstage
         # 更新ファイルの署名を確かめる公開鍵（Pin シリーズで共通。秘密鍵は、作者の金庫の中。アカウント名 nexy-release）
         PINSTAGE_UPDATE_PUBLIC_KEY: "btZMA9m6IhHTFewQG183f6jcLXfvO+GlDfEzWSmZZ28="
+        # 不具合の報告・改善の依頼の中継（Pin シリーズ共通。配ったあとは変えない。決まりは共通のノート「Pinシリーズの決まり」の 9 の節）
+        PINSTAGE_FEEDBACK_ENDPOINT: "https://feedback.nexy-apps.workers.dev"
         # 署名は、自分で作った証明書で行う（Apple の Developer ID は使わない）。証明書は下の configs で分ける
         CODE_SIGN_STYLE: Manual
         DEVELOPMENT_TEAM: ""
@@ -108,6 +125,8 @@ targets:
             PINSTAGE_UPDATE_PUBLIC_KEY: ""
             CODE_SIGN_IDENTITY: nexy Dev Signing
           ENABLE_HARDENED_RUNTIME: NO
+          # 開発のビルドは、手元で動かした中継（feedback のリポジトリで npm run dev）に送る
+          PINSTAGE_FEEDBACK_ENDPOINT: "http://127.0.0.1:8787"
         # make install: 配る版と同じ作り（最適化・Hardened Runtime・get-task-allow なし）で、ID・名前・URL スキーム・証明書は開発のビルドと同じ
         Install:
           <<: *dev

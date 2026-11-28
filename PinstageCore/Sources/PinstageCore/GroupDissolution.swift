@@ -81,9 +81,11 @@ public enum GroupDissolutionText {
 /// グループを解消する前に確かめるか（設定。既定はオン）
 public enum GroupDissolutionSetting {
     static let key = "groups.confirmsDissolution"
+    /// 初期設定（確かめる）
+    public static let initialValue = true
 
     public static func confirms(in defaults: UserDefaults) -> Bool {
-        defaults.object(forKey: key) as? Bool ?? true
+        defaults.object(forKey: key) as? Bool ?? initialValue
     }
 
     public static func save(_ confirms: Bool, to defaults: UserDefaults) {

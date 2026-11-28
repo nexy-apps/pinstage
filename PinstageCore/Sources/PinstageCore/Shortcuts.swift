@@ -150,6 +150,11 @@ public struct ShortcutBindings: Equatable, Sendable {
         return removedFrom
     }
 
+    /// 初期設定と違うキーにした（外したものも含む）操作。並びは ShortcutAction.allCases の順
+    public var changedActions: [ShortcutAction] {
+        ShortcutAction.allCases.filter { shortcut(for: $0) != $0.defaultShortcut }
+    }
+
     // MARK: - 保存
 
     private static let key = "shortcuts.bindings"

@@ -19,7 +19,7 @@
 </p>
 
 > [!NOTE]
-> **いまは β 版です**（最新の版は [Releases](https://github.com/nexy-apps/pinstage/releases) を見てください）。思わぬ不具合があるかもしれません。見つけたら [Issues](https://github.com/nexy-apps/pinstage/issues) で教えてください。操作や設定の保存形式は、正式版までに変わることがあります。
+> **いまは β 版です**（最新の版は [Releases](https://github.com/nexy-apps/pinstage/releases) を見てください）。思わぬ不具合があるかもしれません。見つけたら、メニューバーのアイコン →「不具合の報告・改善の依頼…」から教えてください（GitHub のアカウントは要りません）。操作や設定の保存形式は、正式版までに変わることがあります。
 
 > **English:** Pinstage is a macOS menu bar app that lets you pick just the windows you want to see and tile them in front, without first sorting them into groups. A window bar on any edge of the screen lists your windows; click, ⌘-click, or drag them out to bring them to the front and arrange them side by side. Save combinations as groups and recall them later. The UI is currently in Japanese.
 
@@ -150,12 +150,13 @@ macOS は、アプリが同じものかを「アプリの ID ＋ 署名の証明
 | `make readme-images` | README の見本の画像（`docs/images/`）を作り直す（ウインドウバー・ウインドウスイッチャーの見た目を変えたとき。見本のデータで描くので、画面には何も出ない） |
 | `make icon` | アイコンを描き直す（`scripts/make-app-icon.swift` を変えたとき） |
 
-不具合の報告や提案は [Issues](https://github.com/nexy-apps/pinstage/issues) へどうぞ。
+不具合の報告や改善の依頼は、アプリのメニューバーのアイコン →「不具合の報告・改善の依頼…」から送れます（GitHub のアカウントは要りません）。送った内容は [Issues](https://github.com/nexy-apps/pinstage/issues) に届き、返事や経過もそこに書きます。GitHub のアカウントがあれば、Issues に直接書いてもかまいません。
 
 ## 必要な許可とプライバシー
 
 - アクセシビリティの許可を、ほかのアプリのウインドウを読む・動かす・前に出すために使います。画面収録の許可は、ウインドウバーとウインドウスイッチャーをサムネイルで表示するときだけ使い、撮った画像は保存も送信もしません
-- ネットワークに接続するのは、新しい版の確認と、その更新のダウンロードのときだけです。接続先は GitHub（版の一覧 `https://nexy-apps.github.io/pinstage/appcast.xml` と、Releases の更新ファイル）で、ウインドウ・グループ・使い方・Mac の情報は送りません（GitHub には、接続元の IP アドレスと、アプリの名前と版が伝わります）。自動の確認は、設定の「一般」→「新しい版を自動で確かめる」で止められます
+- ネットワークに接続するのは、新しい版の確認と、その更新のダウンロードのとき、それと「不具合の報告・改善の依頼…」で送ったときだけです。接続先は GitHub（版の一覧 `https://nexy-apps.github.io/pinstage/appcast.xml` と、Releases の更新ファイル）で、ウインドウ・グループ・使い方・Mac の情報は送りません（GitHub には、接続元の IP アドレスと、アプリの名前と版が伝わります）。自動の確認は、設定の「一般」→「新しい版を自動で確かめる」で止められます
+- 「不具合の報告・改善の依頼…」で送ると、書いた内容と、送る前にフォームに表示した情報（Pinstage の版・macOS の版・Mac の種類・アクセシビリティと画面収録の許可・ステージマネージャ・ウインドウバーの位置と出し方と形式・初期値から変えた設定・ディスプレイとデスクトップの数・Dock とメニューバーの出し方・ウインドウとグループと型の数）を、中継（`https://feedback.nexy-apps.workers.dev`）を通して [Issues](https://github.com/nexy-apps/pinstage/issues) に送ります。**Issues は公開されます。** 添付した画像は公開されず、作者だけが見られる場所に置きます。ウインドウの題名・アプリ・グループ・型・デスクトップの名前・メールアドレスは送りません。回数の上限を数えるために、送るたびに同じ、でたらめな ID（このアプリの中で作ったもの）も送ります
 - 更新ファイルは、作者の鍵（EdDSA）の署名を確かめてから入れます。合わないものは入れません
 - グループと登録した型は、`~/Library/Application Support/Pinstage/library.json` に保存します
 
