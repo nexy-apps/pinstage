@@ -29,4 +29,17 @@ extension Bundle {
         let schemes = types?.first?["CFBundleURLSchemes"] as? [String]
         return schemes?.first ?? PinstageURL.scheme
     }
+
+    /// 不具合の報告・改善の依頼の中継の URL（Info.plist の NexyFeedbackEndpoint）。空のビルドでは nil
+    var feedbackEndpoint: URL? {
+        guard let text = object(forInfoDictionaryKey: "NexyFeedbackEndpoint") as? String,
+              !text.trimmingCharacters(in: .whitespaces).isEmpty
+        else { return nil }
+        return URL(string: text)
+    }
+
+    /// 新しい版を自動で確かめるかの初期設定（Info.plist の SUEnableAutomaticChecks。Sparkle と同じく、なければオフ）
+    var checksForUpdatesAutomaticallyByDefault: Bool {
+        object(forInfoDictionaryKey: "SUEnableAutomaticChecks") as? Bool ?? false
+    }
 }

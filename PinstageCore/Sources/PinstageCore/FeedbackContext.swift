@@ -21,27 +21,23 @@ public enum FeedbackContext {
         }
     }
 
-    /// 設定の 1 つ
-    public struct Setting: Equatable, Sendable {
+    /// 初期値から変えたときだけ送る設定
+    public struct Setting: Sendable {
         /// 「タブの名前：項目の名前」
         public var name: String
         /// いまの値（画面に出ている言葉）
         public var value: String
         /// 初期値（画面に出ている言葉）
         public var initial: String
-        /// 初期値のままでも送るか
-        public var always: Bool
 
-        public init(name: String, value: String, initial: String, always: Bool = false) {
+        public init(name: String, value: String, initial: String) {
             self.name = name
             self.value = value
             self.initial = initial
-            self.always = always
         }
 
-        /// 送る 1 行。送らないときは nil
+        /// 送る 1 行。初期値のままなら nil
         var row: Row? {
-            if always { return Row(name: name, value: value) }
             guard value != initial else { return nil }
             return Row(name: name, value: "\(value)（初期値：\(initial)）")
         }
@@ -49,19 +45,43 @@ public enum FeedbackContext {
 
     /// 送る行の並びを作る。並びは「いつも送る設定 → 使っている様子 → 変えた設定」の順。
     /// 部品は全体で 20 行までしか送らない（超えた分は後ろから切る）ので、大事なものを前に置く
-    public static func rows(settings: [Setting], usage: [Row]) -> [Row] {
-        let always = settings.filter(\.always).compactMap(\.row)
-        let changed = settings.filter { !$0.always }.compactMap(\.row)
-        return always + usage + changed
+    public static func rows(always: [Row], usage: [Row], changed: [Setting]) -> [Row] {
+        always + usage + changed.compactMap(\.row)
     }
+
+    // MARK: - 値の言葉
 
     /// オン・オフの設定の値の言葉
     public static func onOff(_ isOn: Bool) -> String {
         isOn ? "オン" : "オフ"
     }
 
+    /// macOS の許可の値の言葉
+    public static func allowed(_ isAllowed: Bool) -> String {
+        isAllowed ? "許可している" : "許可していない"
+    }
+
     /// 数の値の言葉（例：「3 個」）
     public static func count(_ value: Int, unit: String = "個") -> String {
         "\(value) \(unit)"
+    }
+
+    /// 0 なら「なし」にする数の値の言葉
+    public static func countOrNone(_ value: Int) -> String {
+        value == 0 ? "なし" : count(value)
+    }
+
+    /// ディスプレイとデスクトップの数の値の言葉（フルスクリーンのアプリのデスクトップは分けて数える）
+    /// - Parameter desktops: すべてのデスクトップの数と、そのうちフルスクリーンのものの数。読めないときは nil
+    public static func displaysAndDesktops(displays: Int, desktops: (total: Int, fullScreen: Int)?) -> String {
+        let head = "ディスプレイ \(count(displays, unit: "枚"))・"
+        guard let desktops else { return head + "デスクトップは読めない" }
+        let text = head + "デスクトップ \(count(desktops.total - desktops.fullScreen))"
+        return desktops.fullScreen == 0 ? text : "\(text)（ほかにフルスクリーン \(count(desktops.fullScreen))）"
+    }
+
+    /// 名前を添えた数の値の言葉（例：「2 個（検索、次のグループを呼び出す）」）。名前に「・」が入ることがあるので「、」で区切る
+    public static func countWithNames(_ names: [String]) -> String {
+        "\(count(names.count))（\(names.joined(separator: "、"))）"
     }
 }
