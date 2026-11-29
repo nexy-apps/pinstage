@@ -234,7 +234,9 @@ run: build stop
 # 何を止めたかを出し、8 秒たっても終わらなければ強制終了する（終わらないまま make run の open に進むと、
 # 古い Pinstage Dev が前に出るだけで、新しいビルドに入れ替わらないため）。
 # pid は、lsappinfo の「"pid"=123」（前の macOS）と「pid = 123 …」（いまの macOS。同じ行に Arch=… などが続く）の
-# どちらの形からも、数字だけを取る（前は「最後の = のあと」を取っていて、いまの macOS では pid が読めず、止まっていなかった）
+# どちらの形からも、数字だけを取る（前は「最後の = のあと」を取っていて、いまの macOS では pid が読めず、止まっていなかった）。
+# 日本語のすぐ前の変数は $${pids} のように波かっこで囲む（macOS の /bin/sh の bash 3.2 は、UTF-8 では後ろの「。」の頭のバイトまで
+# 変数の名前として読み、pid が消えて文字化けする）
 stop:
 	-@pids=""; \
 	for asn in $$(lsappinfo find bundleid=$(DEV_BUNDLE_ID) 2>/dev/null); do \
@@ -242,10 +244,10 @@ stop:
 		[ -n "$$pid" ] && pids="$$pids $$pid"; \
 	done; \
 	if [ -z "$$pids" ]; then echo "動いている Pinstage Dev はありません（配る版の Pinstage は止めません）"; exit 0; fi; \
-	echo "Pinstage Dev を終了します（pid$$pids。配る版の Pinstage は止めません）"; \
+	echo "Pinstage Dev を終了します（pid$${pids}。配る版の Pinstage は止めません）"; \
 	kill $$pids 2>/dev/null; \
 	for i in $$(seq 1 80); do $(DEV_RUNNING) || exit 0; sleep 0.1; done; \
-	echo "8 秒たっても終了しないので、強制終了します（pid$$pids）"; \
+	echo "8 秒たっても終了しないので、強制終了します（pid$${pids}）"; \
 	kill -9 $$pids 2>/dev/null; \
 	for i in $$(seq 1 30); do $(DEV_RUNNING) || exit 0; sleep 0.1; done; \
 	echo "Pinstage Dev を終了できませんでした。アクティビティモニタで終了してから、もう一度流してください" >&2
