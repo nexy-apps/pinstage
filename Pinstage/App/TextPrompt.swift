@@ -23,16 +23,16 @@ enum TextPrompt {
 enum Confirmation {
     /// 「次回からこの確認を出さない」のようなチェック（suppression）を添えて確かめる
     /// - Returns: confirmed は「action」を押したか、suppressed はチェックを付けたか
-    static func ask(title: String, message: String, action: String, suppression: String) -> (confirmed: Bool, suppressed: Bool) {
+    static func ask(title: String, message: String, action: LocalizedStringResource, suppression: LocalizedStringResource) -> (confirmed: Bool, suppressed: Bool) {
         // メニューバーだけに常駐しているので、前面に出してから聞く
         NSApp.activate()
         let alert = NSAlert()
         alert.messageText = title
         alert.informativeText = message
-        alert.addButton(withTitle: action)
+        alert.addButton(withTitle: String(localized: action))
         alert.addButton(withTitle: String(localized: "キャンセル"))
         alert.showsSuppressionButton = true
-        alert.suppressionButton?.title = suppression
+        alert.suppressionButton?.title = String(localized: suppression)
         let confirmed = alert.runModal() == .alertFirstButtonReturn
         return (confirmed, alert.suppressionButton?.state == .on)
     }

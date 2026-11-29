@@ -364,7 +364,7 @@ enum GroupDissolutionText {
     }
 
     /// 確かめのダイアログのボタン
-    static var action: String { String(localized: "解消する") }
+    static let action: LocalizedStringResource = "解消する"
     /// 「次回からこの確認を出さない」のチェック
-    static var suppression: String { String(localized: "次回からこの確認を出さない") }
+    static let suppression: LocalizedStringResource = "次回からこの確認を出さない"
 }

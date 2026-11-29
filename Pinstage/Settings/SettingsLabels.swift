@@ -145,6 +145,9 @@ extension ShortcutAction {
         default: "\((groupIndex ?? 0) + 1) 番目のグループを呼び出す"
         }
     }
+
+    /// 不具合・改善の依頼の報告に送る名前（画面の言語によらず日本語。SettingsOption の reportName と同じ）
+    var reportName: String { title.localized(in: "ja") }
 }
 
 extension AppLanguage {

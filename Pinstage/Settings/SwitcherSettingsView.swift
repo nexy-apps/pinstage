@@ -59,7 +59,7 @@ struct SwitcherSettingsView: View {
 
             Section {
                 // 画面の下の案内と同じものから作る（PinstageCore の WindowSwitcherKeyGuide）
-                ForEach(WindowSwitcherKeyGuide.entries, id: \.self) { entry in
+                ForEach(WindowSwitcherKeyGuide.Entry.allCases, id: \.self) { entry in
                     LabeledContent {
                         Text(entry.keys)
                             .font(.callout.monospaced())

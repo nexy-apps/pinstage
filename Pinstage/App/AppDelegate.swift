@@ -32,9 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
     /// 終了の合図（killall など）を受けて、ふつうに終了する
     private var terminateSignal: (any DispatchSourceSignal)?
-    /// 起動を終える前に届いた URL（グループを読み込んでから行う）
+    /// 動き始める前に届いた URL（グループを読み込んでから行う）
     private var pendingURLs: [URL] = []
-    private var didFinishLaunching = false
     /// ステージ・ウインドウバーなどを動かし始めたか（開き直したときは、前の Pinstage を待ってから動き始める）
     private var isStarted = false
 
@@ -127,7 +126,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             statusItem?.onReportFeedback = { reporter.show() }
         }
         logLaunch()
-        didFinishLaunching = true
         pendingURLs.forEach(automation.open)
         pendingURLs = []
     }
@@ -145,7 +143,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// pinstage://… の URL で開かれた（ランチャーのアプリ・ボタン操作のデバイス・ターミナルの open などから）
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard didFinishLaunching else {
+        guard isStarted else {
             pendingURLs += urls
             return
         }

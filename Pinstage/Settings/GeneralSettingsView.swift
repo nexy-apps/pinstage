@@ -18,16 +18,16 @@ struct GeneralSettingsView: View {
                     info: "Pinstage の画面の言語です。「自動」なら、Mac の言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で出ます。",
                     selection: $language
                 )
-                // macOS は起動したときに言語を決めるので、開き直すまでは変わらない。
+                // macOS は起動したときに言語を決めるので、開き直すまでは変わらない（選んだ言語がいまの言語と違えば、開き直すボタンを出す）。
                 // 案内とボタンは、選んだ言語（自動なら、開き直したあとに出る言語）で出す
-                if Self.needsRelaunch(for: language) {
-                    let next = InterfaceLanguage.next(for: language)
+                let next = InterfaceLanguage.next(for: language)
+                if next != InterfaceLanguage.current {
                     HStack(alignment: .firstTextBaseline) {
-                        Label(InterfaceLanguage.localized("Pinstage を開き直すと、選んだ言語になります。", in: next),
+                        Label(LocalizedStringResource("Pinstage を開き直すと、選んだ言語になります。").localized(in: next),
                               systemImage: "arrow.clockwise.circle.fill")
                             .font(.callout)
                         Spacer()
-                        Button(InterfaceLanguage.localized("開き直す", in: next)) {
+                        Button(LocalizedStringResource("開き直す").localized(in: next)) {
                             AppRelaunch.relaunch()
                         }
                     }
@@ -123,7 +123,8 @@ struct GeneralSettingsView: View {
                 }
                 LabeledContent("バージョン") {
                     HStack(spacing: 10) {
-                        Text(Self.version)
+                        // 1.0.0 より前は「（β 版）」を付ける
+                        Text(Bundle.main.displayVersion)
                         if updates.isAvailable {
                             Button("アップデートを確認…") { updates.check() }
                                 .disabled(!updates.canCheck)
@@ -155,21 +156,12 @@ struct GeneralSettingsView: View {
         updates.refresh()
     }
 
-    /// 選んだ言語が、いま出ている言語と違うか（違えば、開き直すと切り替わる）
-    private static func needsRelaunch(for language: AppLanguage) -> Bool {
-        InterfaceLanguage.next(for: language) != InterfaceLanguage.current
-    }
-
     /// 最後に確かめた日時の説明
     private static func lastCheckNote(_ date: Date?) -> LocalizedStringResource {
         guard let date else { return "まだ確かめていません。" }
         return "最後に確かめた日時：\(date.formatted(date: .abbreviated, time: .shortened))"
     }
 
-    /// 版（1.0.0 より前は「（β 版）」を付ける。β 版かは PinstageCore の AppVersion で見分ける）
-    private static var version: String {
-        Bundle.main.displayVersion
-    }
 }
 
 /// macOS の設定の状態の 1 行（項目名の下に、何に使うかを小さく添える。右に、よければ緑の印、よくなければシステム設定を開くボタン）

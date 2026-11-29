@@ -230,8 +230,7 @@ struct WindowSwitcherTests {
 
     @Test("使えるキーの説明は 1 つの一覧から。画面の下の案内は、⌘ の組み合わせを右に分け、設定のタブだけのものは出さない")
     func keyGuide() {
-        let entries = WindowSwitcherKeyGuide.entries
-        #expect(entries.count == WindowSwitcherKeyGuide.Entry.allCases.count)
+        let entries = WindowSwitcherKeyGuide.Entry.allCases
         let hints = WindowSwitcherKeyGuide.hints
         #expect(hints.trailing == [.closeWindow, .quitApp, .minimize, .grouping, .appearance])
         #expect(hints.leading == [.select, .open, .pick, .filter, .close])

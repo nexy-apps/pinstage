@@ -51,13 +51,14 @@ let singleGroupWord = LocalizedStringResource("グループ（1 つ）", default
 
 extension GroupNaming.Prefix {
     /// グループの仮の名前の頭（「グループ 1」「Group 1」。付けたときの言語で付け、あとで言語を変えても名前は変えない）
-    static var group: Self {
-        Self(current: String(localized: singleGroupWord), counted: ["グループ", "Group"])
-    }
+    static var group: Self { prefix(singleGroupWord) }
 
     /// 登録した型の仮の名前の頭（「マイ型 1」「My Layout 1」）
-    static var layout: Self {
-        Self(current: String(localized: "マイ型"), counted: ["マイ型", "My Layout"])
+    static var layout: Self { prefix("マイ型") }
+
+    /// いまの言語の頭で付け、番号は、どの言語の頭で付いた名前も数える（頭の言葉は、言語ごとに翻訳表から引く）
+    private static func prefix(_ word: LocalizedStringResource) -> Self {
+        Self(current: String(localized: word), counted: InterfaceLanguage.supported.map(word.localized(in:)))
     }
 }
 

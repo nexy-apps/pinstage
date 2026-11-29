@@ -14,13 +14,14 @@ public struct AppIconBadge: Equatable, Identifiable, Sendable {
     /// 公開元が知らせた件数（Dock の印は nil）
     public let count: Int?
     public let rgb: UInt32?
-    public let isPublished: Bool
+    /// 公開元が知らせた印か（Dock の印でなければ、状態名を持つ）
+    public var isPublished: Bool { label != nil }
     public var id: Corner { corner }
 
     public static func dock(_ text: String) -> Self {
         let isDot = text == "•" || text.trimmingCharacters(in: .whitespaces).isEmpty
         return Self(corner: .topRight, text: isDot ? "•" : text,
-                    label: nil, count: nil, rgb: nil, isPublished: false)
+                    label: nil, count: nil, rgb: nil)
     }
 
     public static func merge(standard: [String: String], published: [String: [Self]]) -> [String: [Self]] {
@@ -30,7 +31,7 @@ public struct AppIconBadge: Equatable, Identifiable, Sendable {
 
     fileprivate static func published(corner: Corner, count: Int, label: String, rgb: UInt32?) -> Self {
         Self(corner: corner, text: count > 99 ? "99+" : String(count),
-             label: label, count: count, rgb: rgb, isPublished: true)
+             label: label, count: count, rgb: rgb)
     }
 }
 

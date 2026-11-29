@@ -45,7 +45,7 @@ enum AppRelaunch {
 
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: waitLimit)
-        while let previous = NSRunningApplication(processIdentifier: pid), !previous.isTerminated {
+        while AXWindow.isRunning(pid: pid) {
             guard clock.now < deadline else {
                 logger.error("前の Pinstage が終わらないまま、開き直しました")
                 return
