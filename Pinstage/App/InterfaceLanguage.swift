@@ -29,6 +29,13 @@ enum InterfaceLanguage {
         language.interfaceLanguage(systemLanguages: systemLanguages)
     }
 
+    /// その言語で、アプリの翻訳表から言葉を引く（開き直す案内を、いまの言語ではなく選んだ言語で出すため。
+    /// 選んだ人はその言語を読めるので。引き方はフォームの部品と同じ）
+    /// - Parameter language: 「ja」か「en」（next(for:) で求めたもの）
+    static func localized(_ key: String.LocalizationValue, in language: String) -> String {
+        String(localized: LocalizedStringResource(key, locale: Locale(identifier: language), bundle: .atURL(Bundle.main.bundleURL)))
+    }
+
     /// 起動したときに、画面の言語を決める（main の最初に呼ぶ）
     static func apply() {
         // 起動の引数で言語を指定したとき（-AppleLanguages "(en)" で英語の画面を確かめるときなど）は、そちらを使う

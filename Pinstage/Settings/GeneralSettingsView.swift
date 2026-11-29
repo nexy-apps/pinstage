@@ -18,13 +18,16 @@ struct GeneralSettingsView: View {
                     info: "Pinstage の画面の言語です。「自動」なら、Mac の言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で出ます。",
                     selection: $language
                 )
-                // macOS は起動したときに言語を決めるので、開き直すまでは変わらない
+                // macOS は起動したときに言語を決めるので、開き直すまでは変わらない。
+                // 案内とボタンは、選んだ言語（自動なら、開き直したあとに出る言語）で出す
                 if Self.needsRelaunch(for: language) {
+                    let next = InterfaceLanguage.next(for: language)
                     HStack(alignment: .firstTextBaseline) {
-                        Label("Pinstage を開き直すと、選んだ言語になります。", systemImage: "arrow.clockwise.circle.fill")
+                        Label(InterfaceLanguage.localized("Pinstage を開き直すと、選んだ言語になります。", in: next),
+                              systemImage: "arrow.clockwise.circle.fill")
                             .font(.callout)
                         Spacer()
-                        Button("開き直す") {
+                        Button(InterfaceLanguage.localized("開き直す", in: next)) {
                             AppRelaunch.relaunch()
                         }
                     }
