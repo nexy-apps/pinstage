@@ -49,13 +49,13 @@ final class SettingsWindowController {
         let tabs = SettingsTabViewController()
         tabs.tabStyle = .toolbar
         let general = GeneralSettingsView(stage: stage, thumbnails: thumbnails, launchAtLogin: launchAtLogin, updates: updates)
-        tabs.addTabViewItem(makeTab(String(localized: "一般"), symbol: "gearshape", view: general))
-        tabs.addTabViewItem(makeTab(String(localized: "ウインドウバー"), symbol: "sidebar.left", view: StripSettingsView(stage: stage, thumbnails: thumbnails)))
-        tabs.addTabViewItem(makeTab(String(localized: WindowSwitcherSettings.title), symbol: "square.grid.3x2",
+        tabs.addTabViewItem(makeTab("一般", symbol: "gearshape", view: general))
+        tabs.addTabViewItem(makeTab("ウインドウバー", symbol: "sidebar.left", view: StripSettingsView(stage: stage, thumbnails: thumbnails)))
+        tabs.addTabViewItem(makeTab(WindowSwitcherSettings.title, symbol: "square.grid.3x2",
                                     view: SwitcherSettingsView(stage: stage, thumbnails: thumbnails, shortcuts: shortcuts, recorder: recorder)))
-        tabs.addTabViewItem(makeTab(String(localized: "型"), symbol: "rectangle.split.3x1", view: LayoutsSettingsView(stage: stage, editor: editor)))
-        tabs.addTabViewItem(makeTab(String(localized: "ショートカット"), symbol: "command", view: ShortcutSettingsView(shortcuts: shortcuts, recorder: recorder, stage: stage)))
-        tabs.addTabViewItem(makeTab(String(localized: "自動化"), symbol: "gearshape.2", view: AutomationSettingsView(stage: stage)))
+        tabs.addTabViewItem(makeTab("型", symbol: "rectangle.split.3x1", view: LayoutsSettingsView(stage: stage, editor: editor)))
+        tabs.addTabViewItem(makeTab("ショートカット", symbol: "command", view: ShortcutSettingsView(shortcuts: shortcuts, recorder: recorder, stage: stage)))
+        tabs.addTabViewItem(makeTab("自動化", symbol: "gearshape.2", view: AutomationSettingsView(stage: stage)))
         self.tabs = tabs
 
         let window = NSWindow(contentViewController: tabs)
@@ -77,7 +77,8 @@ final class SettingsWindowController {
         return window
     }
 
-    private func makeTab<Content: View>(_ label: String, symbol: String, view: Content) -> NSTabViewItem {
+    private func makeTab<Content: View>(_ title: LocalizedStringResource, symbol: String, view: Content) -> NSTabViewItem {
+        let label = String(localized: title)
         let controller = NSHostingController(rootView: view)
         controller.title = label
         // タブごとの中身の大きさに合わせて、ウインドウの大きさを変える

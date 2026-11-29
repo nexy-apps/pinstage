@@ -34,6 +34,11 @@ ifneq ($(filter-out 1,$(ADHOC)),)
 $(error ADHOC には 1 だけを渡せます（いまの値: $(ADHOC)）。アドホック署名にするときは ADHOC=1、しないときは付けない)
 endif
 DEV_SIGN := $(if $(filter 1,$(ADHOC)),-,$(DEV_CERT))
+# 開発用の証明書で署名するときに、xcodebuild に渡す引数。
+# 外の部品の中にも署名するもの（FeedbackKit の翻訳表の入れ物 FeedbackKit_FeedbackKit.bundle）があり、部品の設定は「自動で署名」のため、
+# 証明書だけを渡すと開発チームを求めて止まる。手動の署名も一緒に渡し、アプリと同じ証明書で署名させる（Pinstage のターゲットはもともと手動）。
+# 更新の試験（update-test.sh）にも、引数で CODE_SIGN_STYLE=Manual を渡す
+DEV_SIGN_FLAGS = CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(DEV_SIGN)"
 # ビルドしたアプリが、想定の署名（開発用の証明書。ADHOC=1 のときはアドホック署名）になったかを確かめる。
 # 開発用の証明書は人ごとに違い、指紋を決めておけないので、名前で見る（配る版は signing-check.sh で指紋を見る）
 DEV_SIGN_WANT := $(if $(filter 1,$(ADHOC)),Signature=adhoc,Authority=$(DEV_CERT))
@@ -128,11 +133,9 @@ else
 	@echo "署名: $(DEV_SIGN)"
 endif
 
-# 開発用（Debug）にビルドする（ID は app.nexy.Pinstage.dev・画面の名前は Pinstage Dev・開発用の証明書）。
-# 署名の証明書はコマンドラインで渡すので、すべてのターゲットにかかる。フォームの部品の翻訳表の束（FeedbackKit_FeedbackKit）も
-# 同じ証明書で署名するよう、CODE_SIGN_STYLE=Manual も一緒に渡す（渡さないと、部品の側は自動の署名のままで、Team を求めて止まる）
+# 開発用（Debug）にビルドする（ID は app.nexy.Pinstage.dev・画面の名前は Pinstage Dev・開発用の証明書）
 build: generate dev-signing
-	$(XCODEBUILD) -configuration Debug CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(DEV_SIGN)" build
+	$(XCODEBUILD) -configuration Debug $(DEV_SIGN_FLAGS) build
 	@$(call check_dev_signed,$(APP))
 
 # 配る版の設定（Release）でビルドする。Intel と Apple Silicon の両方で動く形にする。
@@ -208,7 +211,7 @@ publish-in-vault:
 # 更新を、手元で通しで試す（docs/TESTING.md の「更新を通しで試す」）。
 # ふだんの Pinstage とは別の ID の試験用アプリを、開発用の証明書で 2 つの版作り、新しい版を手元のサーバーから配る（止めるときは control + C）
 update-test: generate dev-signing
-	SIGN_IDENTITY="$(DEV_SIGN)" UPDATE_TEST_PORT="$(UPDATE_TEST_PORT)" ./scripts/update-test.sh $(XCODEBUILD_FLAGS)
+	SIGN_IDENTITY="$(DEV_SIGN)" UPDATE_TEST_PORT="$(UPDATE_TEST_PORT)" ./scripts/update-test.sh CODE_SIGN_STYLE=Manual $(XCODEBUILD_FLAGS)
 
 # 更新の試験のあいだの macOS の記録を、build/update-test/system.log に書き出す
 # （許可が引き継がれたか・確認の画面が出たかの裏取りと、うまくいかないときの手がかりに使う）。
@@ -257,7 +260,7 @@ install: install-build stop
 	@echo "$(DEV_APP) に入れました。アプリケーションフォルダから Pinstage Dev を開いてください。"
 
 install-build: generate dev-signing
-	$(XCODEBUILD) -configuration Install ONLY_ACTIVE_ARCH=NO CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(DEV_SIGN)" build
+	$(XCODEBUILD) -configuration Install ONLY_ACTIVE_ARCH=NO $(DEV_SIGN_FLAGS) build
 	@$(call check_dev_signed,$(INSTALL_BUILT_APP))
 
 # アプリケーションフォルダから Pinstage Dev を消す（make run・make install のどちらで入れたものも。グループと設定は残る）
@@ -276,11 +279,14 @@ test:
 # 画面の言葉の訳の抜けを確かめる（開発用にビルドしてから、翻訳表 Pinstage/Localizable.xcstrings と比べる）。
 # 言葉を足したり変えたりしたら流す。make build（xcodebuild）では翻訳表に言葉が自動で足されないので、出てきた言葉を英語の訳と一緒に書き足す。
 # 「ショートカット」アプリ・Siri の言い方（Pinstage/AppShortcuts.xcstrings）は、引数のある言い方がビルドの一覧に出ないので、ここでは見ない（言い方を変えたら手で直す）
-L10N_TOOL_DIR := $(DERIVED_DATA)/l10n-tool
-l10n-check: build
-	mkdir -p $(L10N_TOOL_DIR)
-	swiftc -O -module-cache-path $(L10N_TOOL_DIR)/cache scripts/check-localizations.swift -o $(L10N_TOOL_DIR)/check-localizations
-	$(L10N_TOOL_DIR)/check-localizations $(DERIVED_DATA)/Build/Intermediates.noindex/Pinstage.build/Debug/Pinstage.build/Objects-normal/* Pinstage/Localizable.xcstrings
+L10N_TOOL := $(DERIVED_DATA)/l10n-tool/check-localizations
+l10n-check: build $(L10N_TOOL)
+	$(L10N_TOOL) $(DERIVED_DATA)/Build/Intermediates.noindex/Pinstage.build/Debug/Pinstage.build/Objects-normal/* Pinstage/Localizable.xcstrings
+
+# 訳の抜けを確かめる道具（スクリプトが変わったときだけ、ビルドし直す）
+$(L10N_TOOL): scripts/check-localizations.swift
+	mkdir -p $(@D)
+	swiftc -module-cache-path $(@D)/cache $< -o $@
 
 # 最初に 1 回だけ流す: GitHub に送る前（push の前）に自動テストを流す git hooks（.githooks/pre-push）を有効にする
 setup:

@@ -67,33 +67,31 @@ func hasTranslation(_ entry: [String: Any], language: String) -> Bool {
 
 // MARK: - 比べる
 
+/// コードの言葉と、使っているファイル
 func describe(_ key: String) -> String {
-    let sources = codeKeys[key].map { $0.sorted().joined(separator: ", ") } ?? ""
-    return sources.isEmpty ? "  \(key)" : "  \(key)  （\(sources)）"
+    "  \(key)  （\(codeKeys[key, default: []].sorted().joined(separator: ", "))）"
 }
-
-let notInCatalog = codeKeys.keys.filter { strings[$0] == nil }.sorted()
-var untranslated: [String: [String]] = [:]
-for language in targetLanguages {
-    untranslated[language] = codeKeys.keys
-        .filter { key in strings[key].map { !hasTranslation($0, language: language) } ?? false }
-        .sorted()
-}
-let unused = strings.keys.filter { codeKeys[$0] == nil }.sorted()
 
 var problems = 0
+
+let notInCatalog = codeKeys.keys.filter { strings[$0] == nil }.sorted()
 if !notInCatalog.isEmpty {
     print("翻訳表にない言葉（\(notInCatalog.count) 件）:")
     notInCatalog.forEach { print(describe($0)) }
     problems += notInCatalog.count
 }
+
 for language in targetLanguages {
-    let keys = untranslated[language] ?? []
-    guard !keys.isEmpty else { continue }
-    print("\(language) の訳がない言葉（\(keys.count) 件）:")
-    keys.forEach { print(describe($0)) }
-    problems += keys.count
+    let untranslated = codeKeys.keys
+        .filter { key in strings[key].map { !hasTranslation($0, language: language) } ?? false }
+        .sorted()
+    guard !untranslated.isEmpty else { continue }
+    print("\(language) の訳がない言葉（\(untranslated.count) 件）:")
+    untranslated.forEach { print(describe($0)) }
+    problems += untranslated.count
 }
+
+let unused = strings.keys.filter { codeKeys[$0] == nil }.sorted()
 if !unused.isEmpty {
     print("コードで使わなくなった言葉（\(unused.count) 件。翻訳表から消す）:")
     unused.forEach { print("  \($0)") }

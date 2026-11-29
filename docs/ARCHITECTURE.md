@@ -239,16 +239,16 @@ Makefile            ビルド・起動・テスト・インストール・配布
 - 日本語が元の言語で、英語の訳を String Catalog（`Pinstage/Localizable.xcstrings`）に書く。キーは日本語の文そのもの
 - 画面の言語は、起動したときに Pinstage が決める（`InterfaceLanguage`。`main` の最初）。初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは英語。macOS に任せると、「ドイツ語、日本語」のように対応していない言語の次に日本語を置いた人も日本語になるので、決めた言語を、起動したときだけ効く設定（引数のドメイン。`UserDefaults.setVolatileDomain`。保存はしない）に入れる。起動の引数で `-AppleLanguages` を渡したとき（英語の画面を確かめるときなど）は、それを使う
 - 設定の「一般」→「言語」で、自動・日本語・English を選べる（`AppLanguage`）。選んだ言語は、アプリの設定の `AppleLanguages` に書く（自動なら消す）。macOS のシステム設定でアプリごとに選んだ言語と同じ置き場所なので、どちらで変えても食い違わない。macOS は起動したときに言語を決めるので、選んだ言語がいまの言語と違えば「開き直す」ボタンを出す。開き直すときは、新しい Pinstage を開いてからいまの Pinstage を終了し（終了するときにウインドウの並び順を保存する）、新しい Pinstage は前の Pinstage が終わるのを待ってから動き始める（`AppRelaunch`。保存し終える前の並び順を読まないように・ショートカットやウインドウバーが 2 つ同時に動かないように。待っている間に終わるときは何もしない）。待っている間に届いた `pinstage://` の URL は、動き始めてから行う
-- SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。設定の部品（`SettingTitle`・`SettingsNote`・`OptionPicker`・`NoticeRow` など）・ウインドウバーの見出しと案内・選択肢の名前（`SettingsLabels`）は `LocalizedStringResource` で受け渡す。AppKit（メニュー・ダイアログ・ウインドウの題名・設定のタブ）と、`String` を返すところ（ポインタを乗せたときの説明など）は `String(localized:)` で書く。三項演算子で文を選ぶところは、訳の対象から漏れないよう、どちらも `String(localized:)` で書く
+- SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。文字を受け取る自前の部品は、引数を `LocalizedStringResource` にする（設定の部品 `SettingTitle`・`SettingsNote`・`OptionPicker`・`NoticeRow`、選択肢の名前 `SettingsLabels`、ウインドウバーの見出しと案内 `SectionHeader`・`StripNotice`、メニューの項目 `StatusItemController.item(_:)`、設定のタブ `makeTab`、編集画面の題名 `EditorWindow.present`、名前の入力 `TextPrompt.ask`）。呼ぶ側で `String(localized:)` を包むと、包み忘れても気づけない（訳す対象として書き出されないので `make l10n-check` にも出ない）ため（Pinshelf と同じ）。`String` の性質（ポインタを乗せたときの説明・メニューの題名など）に入れるところと、`String` を返すところだけ `String(localized:)` で書く。三項演算子で文を選ぶところは、訳の対象から漏れないよう、どちらも `String(localized:)` で書く
 - 画面に依存しない中心のロジック（PinstageCore）には、画面の言葉を置かない。選択肢の名前・ショートカットの操作の名前・ウインドウスイッチャーのキーの説明・グループを解消する前の確かめの文・バッジの説明・デスクトップの名前・版の「（β 版）」は、アプリの側で付ける（PinstageCore は番号・種類などの元の値だけを持つ）
 - 「3 枠」などの件数は、翻訳表の複数形の書き分けで英語の 1 frame / 2 frames を分ける。語順が変わる文は、つなぎ合わせずに文ごと訳す（「%@ ほか %lld つ」→「%1$@ and %2$lld more」。ウインドウバーの出し方のボタンの説明は、辺ごとに文を分けて書く）。名前を並べるときの区切り（日本語はかぎかっこを続ける、英語は「, 」）は `GroupDissolutionText.names` で分ける
 - 1 つの日本語に 2 つの英語が要るところは、別のキーにして日本語の値を既定値で持つ（「グループ」の見出しは Groups、1 つのグループを指すところは `グループ（1 つ）` → Group。`DisplayNames` の `singleGroupWord`）
 - 名前を入れずに保存したグループ・型の仮の名前は、付けたときの言語で付ける（「グループ 1」「Group 1」・「マイ型 1」「My Layout 1」）。あとで言語を変えても、付いた名前は変えない。番号を数えるときは、どちらの言語の名前も使っている番号として見る（2026-11-30 に作者と決めた）
 - `pinstage://` の URL の操作の名前・引数は訳さない（配ったあとに変えないもの）。設定の「自動化」に出す説明と、「名前」の見本だけを訳す
-- 不具合・改善の依頼の報告に付ける設定の一覧は、画面の言語によらず日本語のまま送る（作者が読むため）。選択肢の名前は、訳す前の日本語（`LocalizedStringResource` の `key`）を使う（番号の入るショートカットの操作の名前は組み立てる）。言語を変えたときは「一般：言語」を送る。記録（Logger）も日本語のまま
+- 不具合・改善の依頼の報告に付ける設定の一覧は、画面の言語によらず日本語のまま送る（作者が読むため）。選択肢の名前は、訳す前の日本語（`SettingsOption` の `reportName`。`LocalizedStringResource` の `key`）を使う（番号の入るショートカットの操作の名前は、key が「%lld 番目…」になるので組み立てる）。言語を変えたときは「一般：言語」を送る。記録（Logger）も日本語のまま
 - Xcode の画面でビルドすると、翻訳表に新しい言葉が自動で足されるが、`make build`（xcodebuild）では足されない。言葉を足したり変えたりしたら `make l10n-check` を流し、出てきた言葉を英語の訳と一緒に翻訳表に書き足す
 - 更新の画面の説明は、`scripts/release-changes.md` の「**English:**」の行から後ろを英語の説明として、版の一覧に `xml:lang="ja"`・`xml:lang="en"` の 2 つの説明を載せる（`make-appcast.sh`）。Sparkle が使う人の言語に合うほうを選ぶ
-- フォームの部品（FeedbackKit）は 0.1.5 から翻訳表の束（リソース）を持つ。`make build`・`make install`・`make update-test` は証明書をコマンドラインで渡すので、部品の束も同じ証明書で署名するよう、`CODE_SIGN_STYLE=Manual` も一緒に渡す（渡さないと、部品の側は自動の署名のままで、Team を求めて止まる）
+- フォームの部品（FeedbackKit）は 0.1.5 から翻訳表の入れ物（`FeedbackKit_FeedbackKit.bundle`）を持つ。部品の設定は「自動で署名」なので、`make build`・`make install`・`make update-test` は証明書と一緒に手動の署名（`CODE_SIGN_STYLE=Manual`）も渡す（`Makefile` の `DEV_SIGN_FLAGS`。Pinshelf と同じ）
 
 ## 署名と更新
 
