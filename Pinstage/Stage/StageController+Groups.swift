@@ -69,13 +69,13 @@ extension StageController {
     @discardableResult
     func saveStageAsGroup(on screen: NSScreen, name: String? = nil) -> StageGroup? {
         guard let content = stageContent(on: screen) else { return nil }
-        return editLibrary { $0.addGroup(name: name, content: content) }
+        return editLibrary { $0.addGroup(name: name, defaultPrefix: .group, content: content) }
     }
 
     /// 見えている画面を、位置・大きさ・重なりの順番ごとグループとして記録する（ステージも、その組み合わせにする）
     func recordScreenAsGroup(on screen: NSScreen) {
         guard let content = recordedContent(on: screen) else { return }
-        editLibrary { $0.addGroup(name: nil, content: content) }
+        editLibrary { $0.addGroup(name: nil, defaultPrefix: .group, content: content) }
     }
 
     /// そのディスプレイのいまのステージで、グループの中身・並べ方・ディスプレイを上書きする（名前と並び順はそのまま）
@@ -330,4 +330,41 @@ extension StageController {
         guard let id = group.displayID, NSScreen.screens.count > 1 else { return nil }
         return NSScreen.displayName(forDisplayUUID: id)
     }
+}
+
+/// グループを解消する前の確かめの文（PinstageCore には画面の言葉を置かないので、ここで訳して作る）
+enum GroupDissolutionText {
+    /// 名前を並べる数の上限（多いときは、残りを「ほか 2 つ」にする）
+    static let nameLimit = 5
+
+    /// 題名（1 つ:「グループ「作業」を解消しますか？」。2 つ以上:「3 つのグループを解消しますか？」）
+    static func title(for groups: [StageGroup]) -> String {
+        if groups.count == 1 {
+            return String(localized: "グループ「\(groups[0].name)」を解消しますか？")
+        }
+        return String(localized: "\(groups.count) つのグループを解消しますか？")
+    }
+
+    /// 説明（2 つ以上のときは、解消するグループの名前を並べる）
+    static func message(for groups: [StageGroup]) -> String {
+        if groups.count <= 1 {
+            return String(localized: "外すと、グループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。")
+        }
+        return String(localized: "外すと、次のグループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。")
+            + "\n\n" + names(groups)
+    }
+
+    /// グループの名前の並び（「「作業」「調べもの」ほか 2 つ」。英語は「“Work”, “Research” and 2 more」）
+    static func names(_ groups: [StageGroup]) -> String {
+        // かぎかっこで区切る日本語は、間に何も入れない。英語は「, 」で区切る
+        let separator = InterfaceLanguage.current == "ja" ? "" : ", "
+        let shown = groups.prefix(nameLimit).map { String(localized: "「\($0.name)」") }.joined(separator: separator)
+        let rest = groups.count - nameLimit
+        return rest > 0 ? String(localized: "\(shown)ほか \(rest) つ") : shown
+    }
+
+    /// 確かめのダイアログのボタン
+    static var action: String { String(localized: "解消する") }
+    /// 「次回からこの確認を出さない」のチェック
+    static var suppression: String { String(localized: "次回からこの確認を出さない") }
 }

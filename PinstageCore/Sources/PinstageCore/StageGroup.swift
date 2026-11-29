@@ -151,10 +151,11 @@ extension StageLibrary {
     }
 
     /// グループを足す（名前が空なら「グループ 1」のような仮の名前）。足したグループを返す
+    /// - Parameter defaultPrefix: 仮の名前の頭（アプリの側で、画面の言語に訳したもの）
     @discardableResult
-    public mutating func addGroup(name: String?, content: StageGroup.Content) -> StageGroup {
+    public mutating func addGroup(name: String?, defaultPrefix: GroupNaming.Prefix, content: StageGroup.Content) -> StageGroup {
         let group = StageGroup(
-            name: name.flatMap(GroupNaming.normalized) ?? GroupNaming.nextName(existing: groups.map(\.name)),
+            name: name.flatMap(GroupNaming.normalized) ?? GroupNaming.nextName(prefix: defaultPrefix, existing: groups.map(\.name)),
             members: content.members,
             layout: content.layout,
             displayID: content.displayID,
@@ -220,14 +221,15 @@ extension StageLibrary {
 
 extension StageLibrary {
     /// 仮の型の名前（マイ型 1・マイ型 2 …）
-    public var nextCustomLayoutName: String {
-        GroupNaming.nextName(prefix: GroupNaming.layoutPrefix, existing: customLayouts.map(\.name))
+    /// - Parameter prefix: 仮の名前の頭（アプリの側で、画面の言語に訳したもの）
+    public func nextCustomLayoutName(prefix: GroupNaming.Prefix) -> String {
+        GroupNaming.nextName(prefix: prefix, existing: customLayouts.map(\.name))
     }
 
     /// 枠の並びを、仮の名前の型として登録する。登録した型を返す
     @discardableResult
-    public mutating func addCustomLayout(slots: [UnitRect]) -> CustomLayout {
-        let layout = CustomLayout(name: nextCustomLayoutName, slots: slots)
+    public mutating func addCustomLayout(slots: [UnitRect], defaultPrefix: GroupNaming.Prefix) -> CustomLayout {
+        let layout = CustomLayout(name: nextCustomLayoutName(prefix: defaultPrefix), slots: slots)
         customLayouts.append(layout)
         return layout
     }

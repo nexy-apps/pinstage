@@ -45,7 +45,7 @@ final class OtherSpaceDiscovery {
             id: found.element,
             pid: pid,
             bundleID: app.bundleIdentifier,
-            appName: app.localizedName ?? "名前のないアプリ",
+            appName: app.localizedName ?? String(localized: "名前のないアプリ"),
             title: AXWindow.attribute(found.element, kAXTitleAttribute) ?? "",
             icon: app.icon,
             isMinimized: AXWindow.attribute(found.element, kAXMinimizedAttribute) ?? false,

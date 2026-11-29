@@ -30,7 +30,9 @@ struct AppIconBadgeTests {
         #expect(badges.map(\.corner) == [.topLeft, .bottomLeft, .topRight])
         #expect(badges.map(\.text) == ["2", "1", "99+"])
         #expect(badges.map(\.rgb) == [0x65ACEE, nil, 0x45C66D])
-        #expect(badges.last?.description == "未読 103 件")
+        // 説明の文はアプリの側で訳して作るので、ここでは元になる状態名と件数を見る
+        #expect(badges.map(\.label) == ["作業中", "回答待ち", "未読"])
+        #expect(badges.last?.count == 103)
     }
 
     @Test("別のアプリ・起動前のファイル・別PID・対応しない版は読まない")

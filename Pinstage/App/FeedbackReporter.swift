@@ -5,6 +5,7 @@ import PinstageCore
 /// 「不具合の報告・改善の依頼…」のフォームを開く（フォームの画面と送る処理は FeedbackKit が持つ）。
 ///
 /// 自動で付ける情報の決まりは共通のノート「不具合・改善の依頼の窓口（仕様）」の 15 の節（値の言葉は PinstageCore の FeedbackContext）。
+/// 名前も値も、画面の言語によらず日本語で送る（作者が読むため）。選択肢の名前は、訳す前の日本語（LocalizedStringResource の key）を使う（Pin シリーズの決まり 16 の節）。
 /// 個人の情報になりうるもの（グループ・型・ウインドウ・アプリ・デスクトップの名前、ウインドウの題名）は付けない（数だけにする）
 struct FeedbackReporter {
     /// 中継に送るときのアプリの ID。開発のビルド（app.nexy.Pinstage.dev）でも本番の ID を渡す（部品の決まり）
@@ -42,9 +43,9 @@ struct FeedbackReporter {
             .init(name: "一般：アクセシビリティ", value: FeedbackContext.allowed(stage.isTrusted)),
             .init(name: "一般：画面収録", value: FeedbackContext.allowed(thumbnails.hasPermission)),
             .init(name: "一般：ステージマネージャ", value: FeedbackContext.onOff(stage.isSystemStageManagerOn)),
-            .init(name: "ウインドウバー：位置", value: strip.edge.title),
-            .init(name: "ウインドウバー：出し方", value: strip.mode.title),
-            .init(name: "ウインドウバー：形式", value: strip.itemSize.title),
+            .init(name: "ウインドウバー：位置", value: strip.edge.title.key),
+            .init(name: "ウインドウバー：出し方", value: strip.mode.title.key),
+            .init(name: "ウインドウバー：形式", value: strip.itemSize.title.key),
         ]
     }
 
@@ -59,28 +60,30 @@ struct FeedbackReporter {
             .init(name: "ウインドウバー：\(item)", value: text(stage.stripSettings), initial: text(.default))
         }
         func fromSwitcher(_ item: String, _ text: (WindowSwitcherSettings) -> String) -> FeedbackContext.Setting {
-            .init(name: "\(WindowSwitcherSettings.title)：\(item)", value: text(stage.windowSwitcherSettings), initial: text(WindowSwitcherSettings()))
+            .init(name: "ウインドウスイッチャー：\(item)", value: text(stage.windowSwitcherSettings), initial: text(WindowSwitcherSettings()))
         }
 
         var settings: [FeedbackContext.Setting] = [
             // ウインドウバー
-            fromStrip("出すディスプレイ") { $0.displays.title },
+            fromStrip("出すディスプレイ") { $0.displays.title.key },
             fromStrip("ウインドウバーの後ろにウインドウを入り込ませない") { onOff($0.keepsWindowsOffStrip) },
             fromStrip("ステージとの間") { "\(Int($0.stageGap)) pt" },
-            fromStrip("大きさ") { $0.iconSize.title },
+            fromStrip("大きさ") { $0.iconSize.title.key },
             fromStrip("同じアプリのウインドウをまとめる") { onOff($0.groupsSameApp) },
             // 画面では「デスクトップボタン」の節の「表示する」「並べ方」
             fromStrip("デスクトップボタンを表示する") { onOff($0.showsDesktopList) },
-            fromStrip("デスクトップボタンの並べ方") { $0.desktopButtons.title },
-            // 一般（ステージ・グループ）
-            .init(name: "一般：1 枚だけ出すときの大きさ", value: stage.singleWindowSize.title, initial: SingleWindowSize.default.title),
+            fromStrip("デスクトップボタンの並べ方") { $0.desktopButtons.title.key },
+            // 一般（言語・ステージ・グループ）
+            .init(name: "一般：言語",
+                  value: InterfaceLanguage.setting.value.title.key, initial: AppLanguage.automatic.title.key),
+            .init(name: "一般：1 枚だけ出すときの大きさ", value: stage.singleWindowSize.title.key, initial: SingleWindowSize.default.title.key),
             .init(name: "一般：グループを解消する前に確かめる", value: onOff(stage.confirmsGroupDissolution),
                   initial: onOff(GroupDissolutionSetting.initialValue)),
             // ウインドウスイッチャー
-            fromSwitcher("確定のしかた") { $0.confirmation.title },
-            fromSwitcher("グループ分け") { $0.grouping.title },
-            fromSwitcher("見た目") { $0.appearance.title },
-            fromSwitcher("大きさ") { $0.displaySize.title },
+            fromSwitcher("確定のしかた") { $0.confirmation.title.key },
+            fromSwitcher("グループ分け") { $0.grouping.title.key },
+            fromSwitcher("見た目") { $0.appearance.title.key },
+            fromSwitcher("大きさ") { $0.displaySize.title.key },
             // ショートカット（キーそのものは送らず、件数だけ）
             .init(name: "ショートカット：初期設定から変えたもの",
                   value: FeedbackContext.countOrNone(shortcuts.bindings.changedActions.count), initial: FeedbackContext.countOrNone(0)),
@@ -114,7 +117,7 @@ struct FeedbackReporter {
         let unavailable = ShortcutAction.allCases.filter(shortcuts.unavailable.contains)
         if !unavailable.isEmpty {
             rows.append(.init(name: "ショートカット：ほかのアプリが使っていて効かないもの",
-                              value: FeedbackContext.countWithNames(unavailable.map(\.title))))
+                              value: FeedbackContext.countWithNames(unavailable.map(Self.reportName))))
         }
         return rows
     }
@@ -124,6 +127,12 @@ struct FeedbackReporter {
         SystemBars.reload()
         let dock = SystemBars.dockAutoHides ? "自動で隠す" : "常に表示"
         let menuBar = SystemBars.menuBarAutoHides ? "自動で隠す" : "常に表示"
-        return "Dock は\(SystemBars.dockEdge.title)・\(dock)／メニューバーは\(menuBar)"
+        return "Dock は\(SystemBars.dockEdge.title.key)・\(dock)／メニューバーは\(menuBar)"
+    }
+
+    /// 報告に書く操作の名前（訳す前の日本語。番号の入る「1 番目のグループを呼び出す」は、key が「%lld 番目…」になるので組み立てる）
+    private static func reportName(_ action: ShortcutAction) -> String {
+        if let index = action.groupIndex { return "\(index + 1) 番目のグループを呼び出す" }
+        return action.title.key
     }
 }

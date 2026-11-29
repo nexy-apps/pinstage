@@ -49,7 +49,7 @@ struct LayoutChoiceItems: View {
     var body: some View {
         Section("用意した型") {
             ForEach(LayoutKind.allCases) { kind in
-                toggle(kind.title, choice: .builtIn(kind))
+                toggle(String(localized: kind.title), choice: .builtIn(kind))
             }
         }
         if !customLayouts.isEmpty {

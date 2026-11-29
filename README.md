@@ -21,7 +21,12 @@
 > [!NOTE]
 > **いまは β 版です**（最新の版は [Releases](https://github.com/nexy-apps/pinstage/releases) を見てください）。思わぬ不具合があるかもしれません。見つけたら、メニューバーのアイコン →「不具合の報告・改善の依頼…」から教えてください（GitHub のアカウントは要りません）。操作や設定の保存形式は、正式版までに変わることがあります。
 
-> **English:** Pinstage is a macOS menu bar app that lets you pick just the windows you want to see and tile them in front, without first sorting them into groups. A window bar on any edge of the screen lists your windows; click, ⌘-click, or drag them out to bring them to the front and arrange them side by side. Save combinations as groups and recall them later. The UI is currently in Japanese.
+> **English:** Pinstage is a macOS menu bar app that lets you pick just the windows you want to see and tile them in front, without first sorting them into groups. A window bar on any edge of the screen lists your windows; click, ⌘-click, or drag them out to bring them to the front and arrange them side by side. Save combinations as groups and recall them later.
+>
+> - **Languages:** English and Japanese. By default, Pinstage uses Japanese if your Mac's primary language is Japanese, and English otherwise. You can also choose a language in Settings > General > Language (Pinstage reopens to switch).
+> - **Download:** Get `Pinstage-<version>.dmg` from [Releases](https://github.com/nexy-apps/pinstage/releases) and drag Pinstage to Applications. Requires macOS 26 or later (Apple silicon and Intel). After that, Pinstage updates itself from the menu bar.
+> - **First launch:** Pinstage is not notarized, so macOS blocks it the first time. Click "Done", then go to System Settings > Privacy & Security and click "Open Anyway". When Pinstage asks for Accessibility permission, turn on Pinstage in System Settings (it's used to move other apps' windows). Screen Recording permission is needed only for thumbnails.
+> - **Feedback:** Choose "Report a Bug or Request a Feature…" from the menu bar icon (no GitHub account needed). Reports are posted to [Issues](https://github.com/nexy-apps/pinstage/issues), which are public.
 
 ## ステージマネージャとの違い
 
@@ -62,6 +67,7 @@ Pinstage では、ウインドウバーで選んだウインドウが、その�
 - **ショートカットと自動化**：ショートカットは設定で割り当て直せます。macOS の「ショートカット」アプリや、`pinstage://` の URL からも操作できます
 - **再起動しても残す**：グループ・型・ウインドウの並び順を覚えておきます。ログイン時に起動もできます
 - **アップデート**：新しい版を 1 時間に 1 回確かめ、メニューバーのアイコンの印とメニューで知らせます（画面には割り込みません）。メニューから、そのまま更新でき、許可も取り直さずに済みます
+- **日本語と英語**：初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは English で出ます。設定の「一般」→「言語」で、日本語か English を選ぶこともできます（開き直すと切り替わります）
 
 くわしい操作は [docs/USAGE.md](docs/USAGE.md)、くわしい構成は [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、手で確かめる項目は [docs/TESTING.md](docs/TESTING.md) を見てください。
 
@@ -139,6 +145,7 @@ macOS は、アプリが同じものかを「アプリの ID ＋ 署名の証明
 | `make setup` | push の前に自動テストを流す git hooks を有効にする（最初に一度だけ） |
 | `make run` | 開発用（Debug。速くビルドできる）にビルドし、動いている Pinstage Dev を終了して、`/Applications/Pinstage Dev.app` に置き換えて起動する（コードを直しては試すときに） |
 | `make test` | PinstageCore のテストを動かす |
+| `make l10n-check` | 開発用にビルドして、画面の言葉の訳の抜けを確かめる（日本語を元にして、英語の訳を [Pinstage/Localizable.xcstrings](Pinstage/Localizable.xcstrings) に書く。言葉を足したり変えたりしたら流す。英語の画面は、Xcode のスキームの App Language を English にするか、`-AppleLanguages "(en)"` を付けて起動すると見られる） |
 | `make install` | 配る版と同じ設定でビルドし、`make run` と同じ `/Applications/Pinstage Dev.app` に入れる（起動はしない。配る版に近い形で動きを確かめるときに。配る版の Pinstage とは別のアプリとして並ぶ） |
 | `make uninstall` | `/Applications/Pinstage Dev.app` を削除する（`make run`・`make install` のどちらで入れたものも。グループと設定は残る） |
 | `make dist` | Releases に置く DMG と zip（`dist/Pinstage-<版>.dmg`・`.zip`・`.sha256`）を作る（作者だけ。金庫を開けて、配る版用の証明書で署名する。パスワードを聞かれる） |

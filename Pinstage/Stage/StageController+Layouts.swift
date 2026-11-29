@@ -18,7 +18,7 @@ extension StageController {
     func registerCurrentArrangement(on screen: NSScreen) {
         let slots = currentArrangement(on: screen)
         guard !slots.isEmpty else { return }
-        let custom = editLibrary { $0.addCustomLayout(slots: slots) }
+        let custom = editLibrary { $0.addCustomLayout(slots: slots, defaultPrefix: .layout) }
         updateStage(on: screen, apply: false) { $0.layout = .custom(custom.id) }
     }
 

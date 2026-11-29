@@ -79,21 +79,6 @@ public enum ShortcutAction: String, CaseIterable, Codable, Sendable, Identifiabl
         groupActions.indices.contains(index) ? groupActions[index] : nil
     }
 
-    public var title: String {
-        switch self {
-        case .search: "ウインドウ・グループを検索"
-        case .desktopList: "\(WindowSwitcherSettings.title)を開く"
-        case .toggleStrip: "ウインドウバーを出す・隠す"
-        case .saveStageAsGroup: "ステージをグループとして保存"
-        case .recordScreenAsGroup: "見えている画面をグループとして記録"
-        case .nextGroup: "次のグループを呼び出す"
-        case .previousGroup: "前のグループを呼び出す"
-        case .nextWindow: "次のウインドウを出す"
-        case .previousWindow: "前のウインドウを出す"
-        default: "\((groupIndex ?? 0) + 1) 番目のグループを呼び出す"
-        }
-    }
-
     /// 1〜9 のキーの番号（数字の順に並んでいない）と、S・Space・] ・[ のキーの番号
     private static let digitKeyCodes: [UInt32] = [18, 19, 20, 21, 23, 22, 26, 28, 25]
     private static let keyCodeS: UInt32 = 1

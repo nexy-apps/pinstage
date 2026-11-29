@@ -268,11 +268,11 @@ private struct WindowRow: View {
 
     /// ポインタを乗せたときの説明（名前は行に収まらないことがあるので、ここにすべて出す。アプリの名前も添える）
     private var helpText: String {
-        var operations = "クリックで出す・ダブルクリックで画面いっぱいに広げる・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・グループの上へドラッグでグループに入れる"
-        if let desktopName { operations = "\(desktopName.title)のウインドウです（クリックで、そのデスクトップへ移って出す）\n" + operations }
-        if isOnAllDesktops { operations = "すべてのデスクトップに割り当てたウインドウです（どのデスクトップのウインドウバーにも並びます）\n" + operations }
-        if item.isMinimized { operations = "しまってあるウインドウです\n" + operations }
-        let name = item.title.isEmpty ? item.appName : "\(item.title)（\(item.appName)）"
+        var operations = String(localized: "クリックで出す・ダブルクリックで画面いっぱいに広げる・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・グループの上へドラッグでグループに入れる")
+        if let desktopName { operations = String(localized: "\(desktopName.title)のウインドウです（クリックで、そのデスクトップへ移って出す）") + "\n" + operations }
+        if isOnAllDesktops { operations = String(localized: "すべてのデスクトップに割り当てたウインドウです（どのデスクトップのウインドウバーにも並びます）") + "\n" + operations }
+        if item.isMinimized { operations = String(localized: "しまってあるウインドウです") + "\n" + operations }
+        let name = item.title.isEmpty ? item.appName : String(localized: "\(item.title)（\(item.appName)）")
         return ([name] + stage.badges(for: item).map(\.description) + [operations]).joined(separator: "\n")
     }
 
@@ -347,7 +347,7 @@ private struct WindowRow: View {
     private var desktopMark: some View {
         if isOnAllDesktops {
             // 横長の帯は行の幅が決まっていて、名前を押しのけてしまうので、絵だけにする（説明はポインタを乗せると出る）
-            DesktopBadge.allDesktops(fixedWidth == nil ? "すべて" : nil)
+            DesktopBadge.allDesktops(fixedWidth == nil ? String(localized: "すべて") : nil)
         } else if let desktopName {
             DesktopBadge.otherDesktop(desktopName.shortLabel)
         }

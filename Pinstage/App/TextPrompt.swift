@@ -3,13 +3,13 @@ import AppKit
 /// 名前を入力してもらう小さなダイアログ
 enum TextPrompt {
     /// 入力された文字（キャンセルしたら nil）
-    static func ask(title: String, defaultValue: String) -> String? {
+    static func ask(title: LocalizedStringResource, defaultValue: String) -> String? {
         // メニューバーだけに常駐しているので、前面に出してから聞く（入力欄にキーが届くように）
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = title
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "キャンセル")
+        alert.messageText = String(localized: title)
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.addButton(withTitle: String(localized: "キャンセル"))
         let field = NSTextField(string: defaultValue)
         field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
         alert.accessoryView = field
@@ -30,7 +30,7 @@ enum Confirmation {
         alert.messageText = title
         alert.informativeText = message
         alert.addButton(withTitle: action)
-        alert.addButton(withTitle: "キャンセル")
+        alert.addButton(withTitle: String(localized: "キャンセル"))
         alert.showsSuppressionButton = true
         alert.suppressionButton?.title = suppression
         let confirmed = alert.runModal() == .alertFirstButtonReturn

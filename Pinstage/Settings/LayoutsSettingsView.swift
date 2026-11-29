@@ -33,7 +33,7 @@ struct LayoutsSettingsView: View {
                             Button("複製") {
                                 var copy = layout
                                 copy.id = UUID()
-                                copy.name = stage.library.nextCustomLayoutName
+                                copy.name = stage.library.nextCustomLayoutName(prefix: .layout)
                                 stage.saveCustomLayout(copy)
                             }
                             Divider()

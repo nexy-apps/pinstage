@@ -29,14 +29,6 @@ struct DesktopNamingTests {
         #expect(names[3] == DesktopName(number: 2))
     }
 
-    @Test("名前と短い印は、番号から作る")
-    func titleAndShortLabel() {
-        #expect(DesktopName(number: 3).title == "デスクトップ 3")
-        #expect(DesktopName(number: 3).shortLabel == "3")
-        #expect(DesktopName(number: nil).title == "フルスクリーン")
-        #expect(DesktopName(number: nil).shortLabel == "フルスクリーン")
-    }
-
     @Test("ディスプレイがなければ、名前もない")
     func empty() {
         #expect(DesktopNaming.names(displays: []).isEmpty)

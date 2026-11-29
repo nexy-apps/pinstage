@@ -89,7 +89,7 @@ struct StripSettingsView: View {
                 Toggle(isOn: $stage.stripSettings.showsDesktopList) {
                     SettingTitle(
                         "表示する",
-                        info: "ウインドウバーにデスクトップのボタンを並べます。押すと\(WindowSwitcherSettings.title)が開き、そのデスクトップの最初のウインドウが選ばれています（表示は「\(WindowSwitcherSettings.title)」のタブで変えられます）。オフでも、ショートカットから開けます。ウインドウバーの見出し・余白の右クリックでも切り替えられます。"
+                        info: "ウインドウバーにデスクトップのボタンを並べます。押すとウインドウスイッチャーが開き、そのデスクトップの最初のウインドウが選ばれています（表示は「ウインドウスイッチャー」のタブで変えられます）。オフでも、ショートカットから開けます。ウインドウバーの見出し・余白の右クリックでも切り替えられます。"
                     )
                 }
                 OptionPicker(

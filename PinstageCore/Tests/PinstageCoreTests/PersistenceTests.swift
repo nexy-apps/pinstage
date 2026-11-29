@@ -565,7 +565,7 @@ struct GroupsPerDesktopTests {
         var library = StageLibrary(groups: [everywhere])
         library.setContent(StageGroup.Content(members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-1"), ofGroup: everywhere.id)
         #expect(library.groups.first?.desktopID == "DESK-1")
-        let added = library.addGroup(name: nil, content: StageGroup.Content(members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-2"))
+        let added = library.addGroup(name: nil, defaultPrefix: .testGroup, content: StageGroup.Content(members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-2"))
         #expect(added.desktopID == "DESK-2")
     }
 }

@@ -30,7 +30,7 @@ struct DesktopPickerView: View {
                 Text("ウインドウを表示するには、アクセシビリティの許可が必要です。")
                     .foregroundStyle(.secondary)
             } else if sections.isEmpty || sections.allSatisfy({ $0.windows.isEmpty }) && !model.query.isEmpty {
-                Text(model.query.isEmpty ? "このデスクトップの一覧を表示できません。" : "「\(model.query)」に合うウインドウはありません。")
+                Text(model.query.isEmpty ? String(localized: "このデスクトップの一覧を表示できません。") : String(localized: "「\(model.query)」に合うウインドウはありません。"))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -214,7 +214,7 @@ struct DesktopPickerView: View {
                         Text(window.appName).foregroundStyle(.secondary).lineLimit(1)
                     }
                     if model.stage.isOnAllDesktops(window) {
-                        DesktopBadge.allDesktops("すべてのデスクトップ", fontSize: 11)
+                        DesktopBadge.allDesktops(String(localized: "すべてのデスクトップ"), fontSize: 11)
                     } else if let badge = section.badges[window.id] {
                         DesktopBadge.otherDesktop(badge.title, fontSize: 11)
                     }
@@ -270,9 +270,9 @@ private struct DesktopPickerHints: View {
         // 設定のタブの一覧と同じものから作る（PinstageCore の WindowSwitcherKeyGuide）
         let hints = WindowSwitcherKeyGuide.hints
         HStack(spacing: 12) {
-            ForEach(hints.leading, id: \.keys) { hint($0.keys, $0.short) }
+            ForEach(hints.leading, id: \.self) { hint($0.keys, $0.short) }
             Spacer(minLength: 0)
-            ForEach(hints.trailing, id: \.keys) { hint($0.keys, $0.short) }
+            ForEach(hints.trailing, id: \.self) { hint($0.keys, $0.short) }
         }
         .font(.caption2)
         .foregroundStyle(.secondary)
@@ -281,7 +281,7 @@ private struct DesktopPickerHints: View {
         .frame(height: WindowSwitcherLayout.hintsHeight)
     }
 
-    private func hint(_ key: String, _ action: String) -> some View {
+    private func hint(_ key: LocalizedStringResource, _ action: LocalizedStringResource) -> some View {
         HStack(spacing: 3) {
             Text(key)
                 .font(.caption2.weight(.semibold).monospaced())
@@ -310,8 +310,8 @@ private struct DesktopPickerControls: View {
             Picker("見た目", selection: Binding(get: { model.preferredAppearance }, set: { model.setAppearance($0) })) {
                 ForEach(Array(WindowSwitcherSettings.Appearance.allCases.enumerated()), id: \.element) { index, appearance in
                     Image(systemName: appearance.symbolName)
-                        .help("\(appearance.title)（⌘\(index + 1)）")
-                        .accessibilityLabel(appearance.title)
+                        .help("\(String(localized: appearance.title))（⌘\(index + 1)）")
+                        .accessibilityLabel(Text(appearance.title))
                         .tag(appearance)
                 }
             }
@@ -322,14 +322,14 @@ private struct DesktopPickerControls: View {
             Picker("大きさ", selection: Binding(get: { model.displaySize }, set: { model.setDisplaySize($0) })) {
                 ForEach(WindowSwitcherSettings.DisplaySize.allCases, id: \.self) { size in
                     Text(size.title)
-                        .accessibilityLabel("大きさ：\(size.title)")
+                        .accessibilityLabel("大きさ：\(String(localized: size.title))")
                         .tag(size)
                 }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
-            .help("\(WindowSwitcherSettings.title)の大きさ")
+            .help("ウインドウスイッチャーの大きさ")
             HStack(spacing: 4) {
                 Text("確定")
                     .font(.caption)
@@ -337,8 +337,8 @@ private struct DesktopPickerControls: View {
                     .accessibilityHidden(true)
                 Picker("確定方法", selection: Binding(get: { model.confirmation }, set: { model.setConfirmation($0) })) {
                     ForEach(WindowSwitcherSettings.Confirmation.allCases, id: \.self) { confirmation in
-                        Text(confirmation == .onModifierRelease ? "キーを離す" : "Enter")
-                            .accessibilityLabel(confirmation.title)
+                        Text(confirmation == .onModifierRelease ? String(localized: "キーを離す") : String(localized: "Enter"))
+                            .accessibilityLabel(Text(confirmation.title))
                             .tag(confirmation)
                     }
                 }
@@ -509,8 +509,8 @@ private struct DesktopPickerEntry: View {
     private var details: [String] {
         var details: [String] = []
         if let desktop = isOnAllDesktops ? DesktopBadge.allDesktopsDescription : badge?.title { details.append(desktop) }
-        if isOnStage { details.append("ステージに出ています") }
-        if window.isMinimized { details.append("しまってあります") }
+        if isOnStage { details.append(String(localized: "ステージに出ています")) }
+        if window.isMinimized { details.append(String(localized: "しまってあります")) }
         details.append(contentsOf: appBadges.map(\.description))
         return details
     }

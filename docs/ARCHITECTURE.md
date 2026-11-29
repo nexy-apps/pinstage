@@ -19,6 +19,9 @@ Pinstage/
 │   ├── SparkleUpdater        更新（Sparkle）。新しい版を確かめる・知らせる・入れ替える。Sparkle を読み込むのは、このファイルだけ（Pinshelf と同じ）
 │   ├── FeedbackReporter      「不具合の報告・改善の依頼…」のフォームを開く（Pin シリーズ共通の部品 FeedbackKit）。自動で付ける設定と使っている様子を集める（名前は送らず、数だけ）
 │   ├── AppInfo               記録（Logger の subsystem）と、版・ビルド番号の読み出し
+│   ├── AppRelaunch           開き直す（言語を変えたとき）。新しい Pinstage は、前の Pinstage がウインドウの並び順を保存して終わるのを待ってから動き始める
+│   ├── InterfaceLanguage     画面の言語を起動したときに決める（自動なら、Mac のいちばん上の言語が日本語なら日本語、ほかは英語）
+│   ├── DisplayNames          PinstageCore の値から、画面に出す名前を訳して作る（デスクトップ・並べ方・型のひな形・バッジの説明・仮の名前の頭・版の「（β 版）」）
 │   ├── AppIcon               アプリのアイコンと 1 色の印。アイコンを出すところは、すべてここから使う
 │   ├── AppActions            ウインドウバーの中身から、設定画面・型の編集画面・検索・グループの編集画面を開くつなぎ
 │   ├── KeyboardPanel         検索とウインドウ切り替えに使う、前面アプリを変えずにキー入力を受けるパネル
@@ -82,13 +85,16 @@ Pinstage/
 │   └── LayoutEditorWindowController  型の編集画面を開く役（新しい型・ステージのウインドウの並びから・登録した型を直す）
 └── Settings/       設定画面（Pinshelf と同じ、ツールバーのタブ）
     ├── SettingsWindowController  設定のウインドウ（一般・ウインドウバー・型・ショートカット・自動化）
-    ├── GeneralSettingsView       起動・ステージ（1 枚だけ出すときの大きさ）・macOS の設定（許可とステージマネージャの状態）・アップデート（自動で確かめるか・いますぐ確かめる・バージョン）
+    ├── GeneralSettingsView       言語（自動・日本語・English と、開き直すボタン）・起動・ステージ（1 枚だけ出すときの大きさ）・macOS の設定（許可とステージマネージャの状態）・アップデート（自動で確かめるか・いますぐ確かめる・バージョン）
     ├── StripSettingsView         ウインドウバーの置き方（位置・ディスプレイ・出し方と、常に出すときの 2 項目・Dock との重なりの案内）・見た目（形式・大きさ）・並べるウインドウ・デスクトップボタン
     ├── SwitcherSettingsView      ウインドウスイッチャーの開き方（ショートカット・確定のしかた）・表示（グループ分け・見た目・大きさ）・開いているときに使えるキー
     ├── LayoutsSettingsView       登録した型の一覧（編集・名前の変更・複製・削除）と小さな見本
     ├── ShortcutSettingsView      ショートカットの記録（Pinshot と同じ作り）
     ├── AutomationSettingsView    「ショートカット」アプリでの使い方と、操作の URL（コピーできる）
-    └── SettingsComponents        設定の共通の部品（Pinshelf と同じ）
+    ├── SettingsComponents        設定の共通の部品（Pinshelf と同じ）
+    └── SettingsLabels            選択肢の表示名・ショートカットの操作の名前・ウインドウスイッチャーのキーの説明（PinstageCore には画面の言葉を置かないので、ここで付ける）
+├── Localizable.xcstrings   画面の言葉の翻訳表（日本語が元で、英語の訳を書く。make l10n-check で抜けを確かめる）
+├── AppShortcuts.xcstrings  「ショートカット」アプリ・Siri の言い方の翻訳表（引数のある言い方はビルドの一覧に出ないので、言い方を変えたら手で直す）
 └── Assets.xcassets         アプリのアイコンと 1 色の印（make icon で書き出す。手で直さない）
 
 PinstageCore/       画面に依存しないロジック（Swift パッケージ。アプリには静的ライブラリとして組み込む。テストはここ）
@@ -123,20 +129,22 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 ├── AppUpdates                 更新の状態（使えるか・自動で確かめるか・知らせる新しい版）。更新そのものは AppUpdateService（アプリでは SparkleUpdater）が受け持つ（Pinshelf と同じ）
 ├── GroupDesktops              グループを出すデスクトップを、メンバーのいる所に合わせる決まり（MemberDesktop・GroupDesktopRule）・分かれたときの印と外すメンバー（GroupDesktopStatus）・
 │                              行き先が落ち着くまで待つ仕組み（DesktopFollowStabilizer）・ついていく・まとめて外す（StageLibrary.followDesktop・removeMembers）
-├── GroupDissolution           メンバーを書き換えて 1 つ以下になったグループを解消する決まり（GroupMemberEdit。複数のグループもまとめて）・確かめの文・確かめるかの設定
+├── GroupDissolution           メンバーを書き換えて 1 つ以下になったグループを解消する決まり（GroupMemberEdit。複数のグループもまとめて）・確かめるかの設定（確かめの文はアプリの側の GroupDissolutionText）
 ├── WindowSwitcherDrag         ウインドウスイッチャーのドラッグの決まり（つかめるか・運ぶ組み合わせ WindowSwitcherDragRules・落とせる先か WindowSwitcherDrop）。グループにまとめて足すのは StageLibrary.addMembers（StageGroup）
 ├── StageGroup                 グループとその中身（StageGroup.Content）・出すデスクトップの決まり（isShown）・保存する中身（StageLibrary）とその書き換え（足す・中身の入れ替え・名前・並べ替え・型の登録と削除）・JSON ファイルへの読み書き
 ├── ScreenCoordinates          AppKit（左下が原点）とアクセシビリティの API（左上が原点）の座標の変換
-├── GroupNaming                グループ・型の仮の名前
-├── AppVersion                 アプリの版の出し方（1.0.0 より前は β 版で、設定画面に「（β 版）」を付ける。Pinshot・Pinshelf と同じ）
-└── DesktopNaming              デスクトップの名前（ディスプレイごとに左から「デスクトップ 1」…。番号を持ち、名前と短い印はそこから作る）
+├── GroupNaming                グループ・型の仮の名前（頭の言葉はアプリの側で訳して渡す。ほかの言語の頭で付いた名前の番号も数える）
+├── AppLanguage                画面の言語の設定（自動・日本語・English。アプリの設定の AppleLanguages に書く）と、画面に出す言語の決め方
+├── AppVersion                 アプリの版の見分け方（1.0.0 より前は β 版。「（β 版）」の言葉はアプリの側で付ける。Pinshot・Pinshelf と同じ）
+└── DesktopNaming              デスクトップの番号（ディスプレイごとに左から 1・2…。名前「デスクトップ 1」はアプリの側で、番号から訳して作る）
 
 scripts/
 ├── make-app-icon.swift      アプリのアイコンと 1 色の印をコードで描いて、Assets.xcassets に書き出す（make icon）
 ├── create-signing-cert.sh   開発用の証明書（nexy Dev Signing）をログインキーチェーンに作る（make cert。Pinshelf と同じ）
 ├── vault.sh                 金庫を開けてコマンドを流し、必ず閉める（make dist・make publish。Pinshelf と同じ）
 ├── signing-check.sh         配る版用の証明書が使えるか・アプリがその証明書で署名されたかを、指紋（SHA-1）で確かめる（make dist）
-├── make-appcast.sh          更新ファイル（zip）に署名して、版の一覧（appcast.xml）を作る（make publish・make update-test）
+├── make-appcast.sh          更新ファイル（zip）に署名して、版の一覧（appcast.xml）を作る。更新の説明は日本語と英語を出し分ける（make publish・make update-test）
+├── check-localizations.swift  画面の言葉の訳の抜けを、ビルドが書き出す一覧と翻訳表を比べて確かめる（make l10n-check。Pinshelf と同じ）
 ├── publish-check.sh         公開の前に、Git の状態と更新の鍵を確かめる（make publish）
 ├── update-test.sh           更新を手元で通しで試す準備をする（make update-test。update-test-key.swift は、その試験用の鍵を作る）
 ├── update-test-log.sh       更新の試験のあいだの macOS の記録を書き出す（make update-test-log）
@@ -223,6 +231,24 @@ Makefile            ビルド・起動・テスト・インストール・配布
 - **1 枚だけ出すとき**：用意した型では、設定の大きさ（そのまま・縦いっぱい・ステージいっぱい）で前に出す
 - **サムネイル**：ウインドウバーに並べているウインドウだけを、3 秒ごとに撮り直す（ウインドウバーを隠している間・大きさが「小」のときは撮らない）。撮った画像は保存も送信もしない
 - **App Sandbox は使わない**：ほかのアプリのウインドウを動かすため（アクセシビリティの API はサンドボックスの中では使えない）
+
+### 画面の言葉（日本語と英語）
+
+決まりは Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 16 の節。Pinshelf と同じ形）。
+
+- 日本語が元の言語で、英語の訳を String Catalog（`Pinstage/Localizable.xcstrings`）に書く。キーは日本語の文そのもの
+- 画面の言語は、起動したときに Pinstage が決める（`InterfaceLanguage`。`main` の最初）。初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは英語。macOS に任せると、「ドイツ語、日本語」のように対応していない言語の次に日本語を置いた人も日本語になるので、決めた言語を、起動したときだけ効く設定（引数のドメイン。`UserDefaults.setVolatileDomain`。保存はしない）に入れる。起動の引数で `-AppleLanguages` を渡したとき（英語の画面を確かめるときなど）は、それを使う
+- 設定の「一般」→「言語」で、自動・日本語・English を選べる（`AppLanguage`）。選んだ言語は、アプリの設定の `AppleLanguages` に書く（自動なら消す）。macOS のシステム設定でアプリごとに選んだ言語と同じ置き場所なので、どちらで変えても食い違わない。macOS は起動したときに言語を決めるので、選んだ言語がいまの言語と違えば「開き直す」ボタンを出す。開き直すときは、新しい Pinstage を開いてからいまの Pinstage を終了し（終了するときにウインドウの並び順を保存する）、新しい Pinstage は前の Pinstage が終わるのを待ってから動き始める（`AppRelaunch`。保存し終える前の並び順を読まないように・ショートカットやウインドウバーが 2 つ同時に動かないように。待っている間に終わるときは何もしない）。待っている間に届いた `pinstage://` の URL は、動き始めてから行う
+- SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。設定の部品（`SettingTitle`・`SettingsNote`・`OptionPicker`・`NoticeRow` など）・ウインドウバーの見出しと案内・選択肢の名前（`SettingsLabels`）は `LocalizedStringResource` で受け渡す。AppKit（メニュー・ダイアログ・ウインドウの題名・設定のタブ）と、`String` を返すところ（ポインタを乗せたときの説明など）は `String(localized:)` で書く。三項演算子で文を選ぶところは、訳の対象から漏れないよう、どちらも `String(localized:)` で書く
+- 画面に依存しない中心のロジック（PinstageCore）には、画面の言葉を置かない。選択肢の名前・ショートカットの操作の名前・ウインドウスイッチャーのキーの説明・グループを解消する前の確かめの文・バッジの説明・デスクトップの名前・版の「（β 版）」は、アプリの側で付ける（PinstageCore は番号・種類などの元の値だけを持つ）
+- 「3 枠」などの件数は、翻訳表の複数形の書き分けで英語の 1 frame / 2 frames を分ける。語順が変わる文は、つなぎ合わせずに文ごと訳す（「%@ ほか %lld つ」→「%1$@ and %2$lld more」。ウインドウバーの出し方のボタンの説明は、辺ごとに文を分けて書く）。名前を並べるときの区切り（日本語はかぎかっこを続ける、英語は「, 」）は `GroupDissolutionText.names` で分ける
+- 1 つの日本語に 2 つの英語が要るところは、別のキーにして日本語の値を既定値で持つ（「グループ」の見出しは Groups、1 つのグループを指すところは `グループ（1 つ）` → Group。`DisplayNames` の `singleGroupWord`）
+- 名前を入れずに保存したグループ・型の仮の名前は、付けたときの言語で付ける（「グループ 1」「Group 1」・「マイ型 1」「My Layout 1」）。あとで言語を変えても、付いた名前は変えない。番号を数えるときは、どちらの言語の名前も使っている番号として見る（2026-11-30 に作者と決めた）
+- `pinstage://` の URL の操作の名前・引数は訳さない（配ったあとに変えないもの）。設定の「自動化」に出す説明と、「名前」の見本だけを訳す
+- 不具合・改善の依頼の報告に付ける設定の一覧は、画面の言語によらず日本語のまま送る（作者が読むため）。選択肢の名前は、訳す前の日本語（`LocalizedStringResource` の `key`）を使う（番号の入るショートカットの操作の名前は組み立てる）。言語を変えたときは「一般：言語」を送る。記録（Logger）も日本語のまま
+- Xcode の画面でビルドすると、翻訳表に新しい言葉が自動で足されるが、`make build`（xcodebuild）では足されない。言葉を足したり変えたりしたら `make l10n-check` を流し、出てきた言葉を英語の訳と一緒に翻訳表に書き足す
+- 更新の画面の説明は、`scripts/release-changes.md` の「**English:**」の行から後ろを英語の説明として、版の一覧に `xml:lang="ja"`・`xml:lang="en"` の 2 つの説明を載せる（`make-appcast.sh`）。Sparkle が使う人の言語に合うほうを選ぶ
+- フォームの部品（FeedbackKit）は 0.1.5 から翻訳表の束（リソース）を持つ。`make build`・`make install`・`make update-test` は証明書をコマンドラインで渡すので、部品の束も同じ証明書で署名するよう、`CODE_SIGN_STYLE=Manual` も一緒に渡す（渡さないと、部品の側は自動の署名のままで、Team を求めて止まる）
 
 ## 署名と更新
 

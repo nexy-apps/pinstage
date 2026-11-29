@@ -125,12 +125,13 @@ make_plist() {
     "${output}"
 }
 
-# 配る版と同じ設定（Release）で、試験用の ID のアプリをビルドする（速くするため、この Mac の CPU 向けだけ）
+# 配る版と同じ設定（Release）で、試験用の ID のアプリをビルドする（速くするため、この Mac の CPU 向けだけ）。
+# 証明書はコマンドラインで渡すので、フォームの部品の翻訳表の束も同じ証明書で署名するよう、CODE_SIGN_STYLE=Manual も渡す（Makefile の build と同じ）
 build_app() {
   local plist="$1"
   shift
   if ! xcodebuild -project Pinstage.xcodeproj -scheme Pinstage -sdk macosx -configuration Release \
-    -derivedDataPath "${WORK}/DerivedData" CODE_SIGN_IDENTITY="${SIGN_IDENTITY}" ARCHS="$(uname -m)" \
+    -derivedDataPath "${WORK}/DerivedData" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="${SIGN_IDENTITY}" ARCHS="$(uname -m)" \
     PRODUCT_BUNDLE_IDENTIFIER="${TEST_ID}" PINSTAGE_DISPLAY_NAME="${TEST_DISPLAY_NAME}" PINSTAGE_URL_SCHEME="${TEST_URL_SCHEME}" \
     PINSTAGE_UPDATE_PUBLIC_KEY="${PUBLIC_KEY}" INFOPLIST_FILE="${plist}" "$@" build >"${WORK}/build.log" 2>&1; then
     tail -30 "${WORK}/build.log"

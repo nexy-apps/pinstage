@@ -8,14 +8,6 @@ public enum StripIconSize: String, CaseIterable, Codable, Sendable, Identifiable
 
     public var id: String { rawValue }
 
-    public var title: String {
-        switch self {
-        case .small: "小"
-        case .medium: "中"
-        case .large: "大"
-        }
-    }
-
     // MARK: アイコンの並び
 
     /// アイコンの並びの、アイコンの一辺（pt）。「小」は一覧のアイコンと同じ

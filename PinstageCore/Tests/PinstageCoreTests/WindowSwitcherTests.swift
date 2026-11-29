@@ -231,11 +231,11 @@ struct WindowSwitcherTests {
     @Test("使えるキーの説明は 1 つの一覧から。画面の下の案内は、⌘ の組み合わせを右に分け、設定のタブだけのものは出さない")
     func keyGuide() {
         let entries = WindowSwitcherKeyGuide.entries
-        #expect(Set(entries.map(\.keys)).count == entries.count)
+        #expect(entries.count == WindowSwitcherKeyGuide.Entry.allCases.count)
         let hints = WindowSwitcherKeyGuide.hints
-        #expect(hints.trailing.allSatisfy { $0.keys.hasPrefix("⌘") })
-        #expect(hints.leading.allSatisfy { !$0.keys.hasPrefix("⌘") })
+        #expect(hints.trailing == [.closeWindow, .quitApp, .minimize, .grouping, .appearance])
+        #expect(hints.leading == [.select, .open, .pick, .filter, .close])
         #expect(hints.leading.count + hints.trailing.count == entries.filter(\.showsInHints).count)
-        #expect(!hints.leading.contains { $0.keys == "1〜9" })
+        #expect(!hints.leading.contains(.desktop))
     }
 }

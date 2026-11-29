@@ -15,7 +15,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// ふだんのアイコン
     private let normalIcon = AppIcon.symbol(accessibilityDescription: "Pinstage")
     /// 新しい版があるときのアイコン（右下に下向きの矢印の丸）
-    private let updateIcon = AppIcon.symbolWithUpdateBadge(accessibilityDescription: "Pinstage（新しいバージョンがあります）")
+    private let updateIcon = AppIcon.symbolWithUpdateBadge(accessibilityDescription: String(localized: "Pinstage（新しいバージョンがあります）"))
 
     private static let toolTip = "Pinstage"
 
@@ -70,7 +70,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(search)
         menu.addItem(.separator())
 
-        menu.addItem(.sectionHeader(title: "ウインドウバー"))
+        menu.addItem(.sectionHeader(title: String(localized: "ウインドウバー")))
         for mode in StripMode.allCases {
             let modeItem = item(mode.title, action: #selector(selectMode(_:)))
             modeItem.representedObject = mode.rawValue
@@ -99,11 +99,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             menu.addItem(item("不具合の報告・改善の依頼…", action: #selector(reportFeedback)))
         }
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Pinstage を終了", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: String(localized: "Pinstage を終了"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 
-    private func item(_ title: String, action: Selector) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+    private func item(_ title: LocalizedStringResource, action: Selector) -> NSMenuItem {
+        let item = NSMenuItem(title: String(localized: title), action: action, keyEquivalent: "")
         item.target = self
         return item
     }
@@ -127,6 +127,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     /// 知らせる新しい版があれば、矢印の入ったアイコンに替え、なければふだんのアイコンに戻す
     private func showPendingUpdate(_ version: String?) {
         statusItem.button?.image = version == nil ? normalIcon : updateIcon
-        statusItem.button?.toolTip = version.map { "Pinstage（新しいバージョン \($0) があります）" } ?? Self.toolTip
+        statusItem.button?.toolTip = version.map { String(localized: "Pinstage（新しいバージョン \($0) があります）") } ?? Self.toolTip
     }
 }

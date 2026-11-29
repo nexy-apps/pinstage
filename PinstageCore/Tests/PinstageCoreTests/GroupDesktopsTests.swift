@@ -274,23 +274,8 @@ struct GroupDissolutionTests {
         let before = StageLibrary(groups: [group("作業", [a, b])])
         var edited = before
         edited.removeGroup(before.groups[0].id)
-        edited.addGroup(name: "新しい", content: StageGroup.Content(members: [a], layout: .builtIn(.auto), displayID: nil))
+        edited.addGroup(name: "新しい", defaultPrefix: .testGroup, content: StageGroup.Content(members: [a], layout: .builtIn(.auto), displayID: nil))
         #expect(!GroupMemberEdit(before: before, edited: edited).needsConfirmation)
-    }
-
-    @Test("確かめの文（1 つ・複数。名前は 5 つまで、残りは「ほか n つ」）")
-    func text() {
-        let one = [group("作業", [])]
-        #expect(GroupDissolutionText.title(for: one) == "グループ「作業」を解消しますか？")
-        #expect(GroupDissolutionText.message(for: one) == "外すと、グループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。")
-
-        let three = ["作業", "調べもの", "メール"].map { group($0, []) }
-        #expect(GroupDissolutionText.title(for: three) == "3 つのグループを解消しますか？")
-        #expect(GroupDissolutionText.message(for: three).hasSuffix("\n\n「作業」「調べもの」「メール」"))
-
-        let seven = (1...7).map { group("G\($0)", []) }
-        #expect(GroupDissolutionText.names(seven) == "「G1」「G2」「G3」「G4」「G5」ほか 2 つ")
-        #expect(GroupDissolutionText.names(Array(seven.prefix(5))) == "「G1」「G2」「G3」「G4」「G5」")
     }
 
     @Test("解消する前に確かめるか（既定はオン。保存して読み戻せる）")

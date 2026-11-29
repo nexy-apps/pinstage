@@ -1,0 +1,3864 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "${group} を呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recall ${group}"
+          }
+        }
+      }
+    },
+    "%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        }
+      }
+    },
+    "%@ %lld 件" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$lld"
+          }
+        }
+      }
+    },
+    "%@からウインドウスイッチャーを開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the Window Switcher from %@"
+          }
+        }
+      }
+    },
+    "%@のウインドウです（クリックで、そのデスクトップへ移って出す）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This window is on %@ (click to go to that desktop and show it)"
+          }
+        }
+      }
+    },
+    "%@ほか %lld つ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$lld more"
+          }
+        }
+      }
+    },
+    "%@・%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@（%@）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@（β 版）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (beta)"
+          }
+        }
+      }
+    },
+    "%@（⌘%lld）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (⌘%2$lld)"
+          }
+        }
+      }
+    },
+    "%@（現在）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (current)"
+          }
+        }
+      }
+    },
+    "%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
+    "%lld pt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt"
+          }
+        }
+      }
+    },
+    "%lld つのグループを解消しますか？" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ungroup %lld group?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ungroup %lld groups?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld で移動" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press %lld to go here"
+          }
+        }
+      }
+    },
+    "%lld 個を運んでいます" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moving %lld window"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moving %lld windows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld 個を選んでいます" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld window selected"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld windows selected"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld 枚" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld window"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld windows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld 枠" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld frame"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld frames"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld 番目のグループを呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recall Group %lld"
+          }
+        }
+      }
+    },
+    "%lld%% × %lld%%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld%% × %2$lld%%"
+          }
+        }
+      }
+    },
+    "%lld·" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld·"
+          }
+        }
+      }
+    },
+    "+%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld"
+          }
+        }
+      }
+    },
+    "1 時間に 1 回、GitHub に新しい版がないかを確かめます。見つかると、メニューバーのアイコンの右下に下向きの矢印の印が付き、メニューのいちばん上から更新できます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」でいつでも確かめられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinstage checks GitHub for a new version once an hour. When one is found, a down-arrow badge appears at the bottom right of the menu bar icon, and you can update from the top of the menu (nothing pops up on screen). Even when this is off, you can check anytime with “Check for Updates…” in the menu."
+          }
+        }
+      }
+    },
+    "1 枚だけ出すときの大きさ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size when showing a single window"
+          }
+        }
+      }
+    },
+    "1〜9" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1–9"
+          }
+        }
+      }
+    },
+    "4 分割" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quarters"
+          }
+        }
+      }
+    },
+    "6 分割" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sixths"
+          }
+        }
+      }
+    },
+    "Dock の設定を開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Dock Settings"
+          }
+        }
+      }
+    },
+    "English" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "English"
+          }
+        }
+      }
+    },
+    "Enter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter"
+          }
+        }
+      }
+    },
+    "Enter で確定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press Enter to confirm"
+          }
+        }
+      }
+    },
+    "Mac にログインしたときに、Pinstage を起動してウインドウバーを出します。システム設定の「一般」→「ログイン項目」でも切り替えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Pinstage and shows the Window Bar when you log in to your Mac. You can also change this in System Settings > General > Login Items."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Pinstage のウインドウバー（画面の端の、ウインドウとグループの一覧）を出す・隠す・切り替えます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows, hides, or toggles the Pinstage Window Bar (the list of windows and groups at the edge of the screen)."
+          }
+        }
+      }
+    },
+    "Pinstage のグループのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brings the windows of a Pinstage group to the front in their saved layout. Apps that are closed are opened again."
+          }
+        }
+      }
+    },
+    "Pinstage の検索の欄を出します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Pinstage search field."
+          }
+        }
+      }
+    },
+    "Pinstage の用意ができていません。少し待ってから、もう一度お試しください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinstage isn’t ready yet. Wait a moment, then try again."
+          }
+        }
+      }
+    },
+    "Pinstage の画面の言語です。「自動」なら、Mac の言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The language of Pinstage. With “Automatic”, Pinstage uses Japanese if your Mac’s primary language (the first language in System Settings > General > Language & Region) is Japanese, and English otherwise."
+          }
+        }
+      }
+    },
+    "Pinstage を終了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Pinstage"
+          }
+        }
+      }
+    },
+    "Pinstage を開き直すと、選んだ言語になります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen Pinstage to switch to the selected language."
+          }
+        }
+      }
+    },
+    "Pinstage（新しいバージョン %@ があります）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinstage (version %@ is available)"
+          }
+        }
+      }
+    },
+    "Pinstage（新しいバージョンがあります）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinstage (a new version is available)"
+          }
+        }
+      }
+    },
+    "URL をコピー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy URL"
+          }
+        }
+      }
+    },
+    "esc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esc"
+          }
+        }
+      }
+    },
+    "esc でやめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press esc to cancel"
+          }
+        }
+      }
+    },
+    "macOS のステージマネージャがウインドウの位置と大きさを抑えるので、Pinstage で並べたとおりになりません。コントロールセンターか、システム設定の「デスクトップと Dock」でオフにしてください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS Stage Manager restricts window positions and sizes, so windows won’t be arranged the way Pinstage places them. Turn it off in Control Center or in System Settings > Desktop & Dock."
+          }
+        }
+      }
+    },
+    "macOS のステージマネージャがオンです。オンのままだと、Pinstage で並べたとおりになりません。押すとシステム設定を開きます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS Stage Manager is on. While it’s on, windows won’t be arranged the way Pinstage places them. Click to open System Settings"
+          }
+        }
+      }
+    },
+    "macOS の設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS Settings"
+          }
+        }
+      }
+    },
+    "space" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "space"
+          }
+        }
+      }
+    },
+    "↑↓ で選ぶ　↩ で出す　⌘↩ でステージに足す　esc で閉じる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑↓ Select   ↩ Show   ⌘↩ Add to Stage   esc Close"
+          }
+        }
+      }
+    },
+    "↑↓←→・Tab" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑↓←→ / Tab"
+          }
+        }
+      }
+    },
+    "↩" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↩"
+          }
+        }
+      }
+    },
+    "↩ かドラッグでステージに並べる・esc で選び直す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ↩ or drag to arrange them on the Stage · esc to clear"
+          }
+        }
+      }
+    },
+    "⌘1〜3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘1–3"
+          }
+        }
+      }
+    },
+    "⌘G" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘G"
+          }
+        }
+      }
+    },
+    "⌘M" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘M"
+          }
+        }
+      }
+    },
+    "⌘Q" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘Q"
+          }
+        }
+      }
+    },
+    "⌘W" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘W"
+          }
+        }
+      }
+    },
+    "⌘・⌥・⌃ のどれかと一緒に押してください" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press it together with ⌘, ⌥, or ⌃"
+          }
+        }
+      }
+    },
+    "「%@」" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        }
+      }
+    },
+    "「%@」から外して、ここに割り当てました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed from “%@” and assigned here"
+          }
+        }
+      }
+    },
+    "「%@」に %lld 個足しました（↩ か esc で閉じる）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added %#@windows@ to “%1$@” (↩ or esc to close)"
+          },
+          "substitutions" : {
+            "windows" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg window"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg windows"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "「%@」に合うウインドウはありません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No windows match “%@”."
+          }
+        }
+      }
+    },
+    "「%@」を終了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit “%@”"
+          }
+        }
+      }
+    },
+    "「すべてのディスプレイ」では、ディスプレイごとにウインドウバーとステージを持ちます。ウインドウバーを押したディスプレイに並べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With “All displays”, each display has its own Window Bar and Stage. Windows are arranged on the display whose Window Bar you click."
+          }
+        }
+      }
+    },
+    "「ショートカット」アプリ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts App"
+          }
+        }
+      }
+    },
+    "「ショートカット」アプリで、Pinstage の操作（グループを呼び出す・ウインドウバーを出す／隠す・ステージをグループとして保存・検索）を使えます。「オートメーション」と組み合わせると、時刻・アプリの起動・ディスプレイの接続・集中モードなどをきっかけに、自動で動かせます。Siri・Spotlight からも呼び出せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can use Pinstage actions (recall a group, show or hide the Window Bar, save the Stage as a group, search) in the Shortcuts app. Combined with Automations, they can run automatically — at a set time, when an app opens, when a display is connected, when a Focus turns on, and more. You can also run them from Siri and Spotlight."
+          }
+        }
+      }
+    },
+    "「ショートカット」アプリを開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the Shortcuts App"
+          }
+        }
+      }
+    },
+    "「デスクトップ別」はデスクトップごと（複数のディスプレイでは、ディスプレイごと）にまとめます。「まとめて表示」は最近使った順に並べ、ほかのデスクトップのウインドウには番号を付けます。開いた画面の右上・⌘G でも変えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“By desktop” groups windows by desktop (and by display when you have more than one). “Combined” lists them in the order you last used them and shows the desktop number on windows from other desktops. You can also change this at the top right of the switcher or with ⌘G."
+          }
+        }
+      }
+    },
+    "「一覧」はアイコンと名前を行に、「アイコンだけ」はアイコンと名前を格子に並べます。「サムネイル」はウインドウの中身を映します（画面収録の許可が要ります。撮れないウインドウはアイコンと名前で表示します）。開いた画面の右上・⌘1〜3 でも変えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“List” shows icons and names in rows, and “Icons only” shows them in a grid. “Thumbnails” shows the contents of each window (this needs Screen Recording permission; windows that can’t be captured are shown with an icon and name). You can also change this at the top right of the switcher or with ⌘1–3."
+          }
+        }
+      }
+    },
+    "「修飾キーを離して確定」は ⌘Tab と同じく、⌥ を押したまま Tab で選び、⌥ を離すとそのウインドウに切り替えます。「Enter で確定」は、開いたまま選んで、Enter かクリックで切り替えます。ウインドウバーのボタンから開いたときは、いつも Enter かクリックで切り替えます。開いた画面の右上でも変えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With “Release modifier to confirm”, it works like ⌘Tab: hold ⌥, press Tab to select, and release ⌥ to switch to that window. With “Press Enter to confirm”, the switcher stays open while you select, and you switch with Enter or a click. When opened from a button in the Window Bar, you always switch with Enter or a click. You can also change this at the top right of the switcher."
+          }
+        }
+      }
+    },
+    "「常に出す」のときに、ウインドウを広げる（タイトルバーのダブルクリック・緑のボタン・「フィル」など）か動かして、ウインドウバーの後ろに入り込んだら、ステージ（ウインドウバーを除いた残り）に戻します。広げたウインドウはステージいっぱいに収め、もう一度ダブルクリックすると元の大きさに戻ります。ドラッグしている間は動かさず、離してから戻します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With “Always show”, if a window is enlarged (by double-clicking its title bar, the green button, “Fill”, and so on) or moved behind the Window Bar, Pinstage moves it back onto the Stage (the area outside the Window Bar). An enlarged window is fitted to the Stage, and double-clicking again restores its original size. Windows aren’t moved while you drag them, only after you let go."
+          }
+        }
+      }
+    },
+    "「常に出す」のときの、ウインドウバーと、並べたウインドウ（ステージ）との間です。0 にすると、ウインドウバーのすぐ横から並べます。ウインドウバーは、画面の端にはすき間なく付けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The gap between the Window Bar and the arranged windows (the Stage) when “Always show” is selected. Set it to 0 to place windows right next to the Window Bar. The Window Bar itself always sits flush against the edge of the screen."
+          }
+        }
+      }
+    },
+    "「常に出す」はいつも画面の端に出し、ステージはウインドウバーを除いた残りになります。「自動で隠す」はポインタを、ウインドウバーのある端に寄せたときだけ出し、ステージは画面いっぱいになります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Always show” keeps the Window Bar at the edge of the screen, and the Stage is the rest of the screen. “Auto-hide” shows it only when you move the pointer to that edge, and the Stage uses the whole screen."
+          }
+        }
+      }
+    },
+    "「自動」は、細い帯ではまとめボタン、それ以外では番号を並べます。「まとめボタンのみ」は、すべてのデスクトップを開くボタンだけ。「まとめ＋個別ボタン」は、まとめボタンと、各デスクトップを直接開くボタンを一緒に並べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Automatic” shows the overview button in a narrow bar and desktop numbers otherwise. “Overview button only” shows just the button that opens all desktops. “Overview + desktop buttons” shows the overview button together with a button for each desktop."
+          }
+        }
+      }
+    },
+    "いまのステージで上書き保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace with Current Stage"
+          }
+        }
+      }
+    },
+    "いまのデスクトップのウインドウを、下の帯のステージ（入れて閉じる）かグループ（足す）へ落とす。印の付いたものをつかむと、まとめて運ぶ。スイッチャーの中をマウスで押したら、修飾キーを離しても決まらない（↩・esc で閉じる）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop windows from the current desktop onto the Stage (adds them and closes the switcher) or onto a group (adds them) in the bar at the bottom. Dragging a selected window moves all selected windows. Once you click inside the switcher, releasing the modifier key no longer confirms (close with ↩ or esc)"
+          }
+        }
+      }
+    },
+    "いまの並びから型を作る…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Layout from Current Arrangement…"
+          }
+        }
+      }
+    },
+    "いまの並びを型として登録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Current Arrangement as Layout"
+          }
+        }
+      }
+    },
+    "ここに落とすと、「%@」に足します（もう入っているものは足しません）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop here to add to “%@” (windows already in it aren’t added again)"
+          }
+        }
+      }
+    },
+    "ここに落とすと、ステージに入れて閉じます（スペースで選んで ↩ と同じ）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop here to add to the Stage and close (same as selecting with space and pressing ↩)"
+          }
+        }
+      }
+    },
+    "このグループのデスクトップ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this group’s desktop"
+          }
+        }
+      }
+    },
+    "このデスクトップだけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Desktop Only"
+          }
+        }
+      }
+    },
+    "このデスクトップだけ（%@）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Desktop Only (%@)"
+          }
+        }
+      }
+    },
+    "このデスクトップのグループはありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No groups on this desktop"
+          }
+        }
+      }
+    },
+    "このデスクトップのグループはありません。ここで ＋ から保存すると、このデスクトップのグループになります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No groups on this desktop. Groups you save here with ＋ belong to this desktop"
+          }
+        }
+      }
+    },
+    "このデスクトップの一覧を表示できません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t show the windows on this desktop."
+          }
+        }
+      }
+    },
+    "このビルドには、更新ファイルを確かめる鍵が入っていないので、アップデートの確認は使えません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This build doesn’t include the key for verifying updates, so checking for updates isn’t available."
+          }
+        }
+      }
+    },
+    "この案内を閉じる（Pinstage を開き直すと、また出ます）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss (this message appears again when you reopen Pinstage)"
+          }
+        }
+      }
+    },
+    "この辺には、自動で隠れる Dock があります。Dock が出ている間は、ウインドウバーが Dock の後ろに隠れます。ほかの辺を選ぶか、Dock を常に表示すると、重なりません（常に表示した Dock の内側に並びます）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Dock on this edge hides automatically. While the Dock is showing, the Window Bar is hidden behind it. Choose another edge or keep the Dock always visible to avoid the overlap (the Window Bar is then placed inside the Dock)."
+          }
+        }
+      }
+    },
+    "しまう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimize"
+          }
+        }
+      }
+    },
+    "しまってあります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimized"
+          }
+        }
+      }
+    },
+    "しまってあるウインドウ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimized window"
+          }
+        }
+      }
+    },
+    "しまってあるウインドウです" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This window is minimized"
+          }
+        }
+      }
+    },
+    "すべて" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        }
+      }
+    },
+    "すべてのディスプレイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All displays"
+          }
+        }
+      }
+    },
+    "すべてのデスクトップ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Desktops"
+          }
+        }
+      }
+    },
+    "すべてのデスクトップに割り当てたウインドウ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window assigned to all desktops"
+          }
+        }
+      }
+    },
+    "すべてのデスクトップに割り当てたウインドウです（どのデスクトップのウインドウバーにも並びます）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This window is assigned to all desktops (it appears in the Window Bar on every desktop)"
+          }
+        }
+      }
+    },
+    "すべて初期設定に戻す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore All Defaults"
+          }
+        }
+      }
+    },
+    "そのほかの操作の URL" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other Action URLs"
+          }
+        }
+      }
+    },
+    "そのまま" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep size"
+          }
+        }
+      }
+    },
+    "そのデスクトップへ移る（デスクトップ別のとき）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to that desktop (when grouped by desktop)"
+          }
+        }
+      }
+    },
+    "つながっていないディスプレイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disconnected display"
+          }
+        }
+      }
+    },
+    "どうするか" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action"
+          }
+        }
+      }
+    },
+    "どのアプリを使っていても、このキーで開きます（「ショートカット」のタブと同じ設定）。ウインドウバーのデスクトップのボタンからも開けます（ボタンの表示は「ウインドウバー」のタブで切り替えます）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the switcher from any app (the same setting as in the Shortcuts tab). You can also open it from the desktop buttons in the Window Bar (turn the buttons on or off in the Window Bar tab)."
+          }
+        }
+      }
+    },
+    "どの形式にもかかる大きさです。「一覧」では行の高さ・アイコン・文字（「小」はブラウザの縦のタブと同じくらい）、「サムネイル」では映す大きさのいちばん小さい値、「アイコンの並び」ではアイコンの大きさが変わります。アイコンの並びは、内側の縁をドラッグして、アイコンが 1 列になる幅（細い帯）まで狭められます。アイコンの並びの幅は、一覧・サムネイルの幅とは別に覚えます。ウインドウバーの見出しの、見た目のボタンでも切り替えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The size applies to every style. In “List” it changes the row height, icons, and text (“Small” is about the size of vertical browser tabs); in “Thumbnails”, the smallest thumbnail size; in “Icon grid”, the icon size. In Icon grid, you can drag the inner edge to narrow the bar down to a single column of icons (a slim bar). The width of Icon grid is remembered separately from List and Thumbnails. You can also change this with the appearance button at the top of the Window Bar."
+          }
+        }
+      }
+    },
+    "なし" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "ひな形から始める" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start from Template"
+          }
+        }
+      }
+    },
+    "ほかのアプリが使っているため、効きません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not working because another app is using it"
+          }
+        }
+      }
+    },
+    "ほかのアプリのウインドウを動かすために使います。システム設定で Pinstage をオンにしてください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinstage uses this to move other apps’ windows. Turn on Pinstage in System Settings."
+          }
+        }
+      }
+    },
+    "ほかのアプリのウインドウを動かす・前に出すために使います。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to move other apps’ windows and bring them to the front."
+          }
+        }
+      }
+    },
+    "ほかのデスクトップのウインドウは、いまのデスクトップへ連れてこられないので運べません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows on other desktops can’t be brought to the current desktop, so they can’t be moved"
+          }
+        }
+      }
+    },
+    "まだ型がありません。「新しい型…」で作るか、ウインドウバーの並べ方のメニューで「いまの並びを型として登録」を選んでください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No layouts yet. Create one with “New Layout…”, or choose “Save Current Arrangement as Layout” in the layout menu of the Window Bar."
+          }
+        }
+      }
+    },
+    "まだ確かめていません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not checked yet."
+          }
+        }
+      }
+    },
+    "まとめて表示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combined"
+          }
+        }
+      }
+    },
+    "まとめボタンのみ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overview button only"
+          }
+        }
+      }
+    },
+    "まとめ＋個別ボタン" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overview + desktop buttons"
+          }
+        }
+      }
+    },
+    "もう「%@」に入っています" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already in “%@”"
+          }
+        }
+      }
+    },
+    "アイコンだけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icons only"
+          }
+        }
+      }
+    },
+    "アイコンの並び" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon grid"
+          }
+        }
+      }
+    },
+    "アイコン・一覧の行・サムネイルの大きさです。ウインドウバーの大きさには影響しません。開いた画面の右上でも変えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The size of icons, list rows, and thumbnails. This doesn’t affect the size of the Window Bar. You can also change it at the top right of the switcher."
+          }
+        }
+      }
+    },
+    "アクセシビリティ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility"
+          }
+        }
+      }
+    },
+    "アクセシビリティの許可が必要です" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility permission required"
+          }
+        }
+      }
+    },
+    "アクセシビリティの許可が必要です。押すとシステム設定を開きます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility permission is required. Click to open System Settings"
+          }
+        }
+      }
+    },
+    "アクセシビリティの許可を設定…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Up Accessibility Permission…"
+          }
+        }
+      }
+    },
+    "アップデート" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updates"
+          }
+        }
+      }
+    },
+    "アップデートを確認…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check for Updates…"
+          }
+        }
+      }
+    },
+    "アプリを終了する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit the app"
+          }
+        }
+      }
+    },
+    "ウインドウ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows"
+          }
+        }
+      }
+    },
+    "ウインドウがありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No windows"
+          }
+        }
+      }
+    },
+    "ウインドウの並べ方です。「アイコンの並び」はアイコンだけを、幅に入るだけ並べます（名前はポインタを乗せると出ます。幅を狭めると 1 列になります）。「一覧」は、ブラウザの縦のタブのように、アイコンと名前を 1 行で並べます。「サムネイル」はウインドウの中身を映します（画面収録の許可が要ります。映した画像は Mac の中だけで使い、保存も送信もしません）。ウインドウバーの見出しのボタンでも切り替えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How windows are shown. “Icon grid” shows only icons, as many as fit across (hover to see the name; narrow the bar to get a single column). “List” shows an icon and name on each row, like vertical browser tabs. “Thumbnails” shows the contents of each window (this needs Screen Recording permission; the images stay on your Mac and are never saved or sent). You can also change this with the button at the top of the Window Bar."
+          }
+        }
+      }
+    },
+    "ウインドウはありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No windows"
+          }
+        }
+      }
+    },
+    "ウインドウをしまう" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimize the window"
+          }
+        }
+      }
+    },
+    "ウインドウを表示するには、アクセシビリティの許可が必要です。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessibility permission is required to show windows."
+          }
+        }
+      }
+    },
+    "ウインドウを足す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Window"
+          }
+        }
+      }
+    },
+    "ウインドウを閉じる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Window"
+          }
+        }
+      }
+    },
+    "ウインドウスイッチャー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window Switcher"
+          }
+        }
+      }
+    },
+    "ウインドウスイッチャーの大きさ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window Switcher size"
+          }
+        }
+      }
+    },
+    "ウインドウスイッチャーを開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Window Switcher"
+          }
+        }
+      }
+    },
+    "ウインドウスイッチャーを開く（⌥Tab と同じ画面）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the Window Switcher (same as ⌥Tab)"
+          }
+        }
+      }
+    },
+    "ウインドウバー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window Bar"
+          }
+        }
+      }
+    },
+    "ウインドウバーでウインドウを 1 つだけクリックしたときの大きさです（登録した型・記録した配置のときは、型の大きさになります）。ダブルクリックすると、いつもステージいっぱいに広げます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The size of a window when you click just one window in the Window Bar (with a saved layout or a recorded arrangement, the layout’s size is used). Double-click to always fill the Stage."
+          }
+        }
+      }
+    },
+    "ウインドウバーにデスクトップのボタンを並べます。押すとウインドウスイッチャーが開き、そのデスクトップの最初のウインドウが選ばれています（表示は「ウインドウスイッチャー」のタブで変えられます）。オフでも、ショートカットから開けます。ウインドウバーの見出し・余白の右クリックでも切り替えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows desktop buttons in the Window Bar. Clicking one opens the Window Switcher with the first window on that desktop selected (change how it looks in the Window Switcher tab). Even when this is off, you can open it with the shortcut. You can also toggle this by Control-clicking the top or an empty area of the Window Bar."
+          }
+        }
+      }
+    },
+    "ウインドウバーのグループの、上から数えた番号です（かっこの中は、いまその番号にあるグループ）。グループはウインドウバーでドラッグするか、右クリックして並べ替えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groups are numbered from the top of the Window Bar (the group currently at that number is shown in parentheses). Reorder groups by dragging them in the Window Bar or by Control-clicking them."
+          }
+        }
+      }
+    },
+    "ウインドウバーの位置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Window Bar position"
+          }
+        }
+      }
+    },
+    "ウインドウバーの後ろにウインドウを入り込ませない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep windows out from behind the Window Bar"
+          }
+        }
+      }
+    },
+    "ウインドウバーを ${action}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${action} the Window Bar"
+          }
+        }
+      }
+    },
+    "ウインドウバーを出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Window Bar"
+          }
+        }
+      }
+    },
+    "ウインドウバーを出す・隠す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or Hide Window Bar"
+          }
+        }
+      }
+    },
+    "ウインドウバーを出す辺です。「左」「右」は縦長の帯で、内側の縁をドラッグして幅を変えられます。「上」「下」は横長の帯で、ウインドウを横に並べます（高さは形式と大きさで決まります）。常に表示している Dock・メニューバーと同じ辺では、その内側に並びます。ウインドウバーの見出しの、見た目のボタンでも切り替えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The edge of the screen where the Window Bar appears. “Left” and “Right” are vertical bars; drag the inner edge to change the width. “Top” and “Bottom” are horizontal bars that line up windows side by side (the height depends on the style and size). On the same edge as an always-visible Dock or menu bar, the Window Bar is placed inside it. You can also change this with the appearance button at the top of the Window Bar."
+          }
+        }
+      }
+    },
+    "ウインドウバーを切り替える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle the Window Bar"
+          }
+        }
+      }
+    },
+    "ウインドウバーを隠す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Window Bar"
+          }
+        }
+      }
+    },
+    "ウインドウバー・ウインドウスイッチャーをサムネイルで表示するときだけ、ウインドウの中身を映すために使います。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used only to show window contents when the Window Bar or Window Switcher displays thumbnails."
+          }
+        }
+      }
+    },
+    "ウインドウ・グループを検索" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Windows and Groups"
+          }
+        }
+      }
+    },
+    "オフです" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
+    "オフにする（システム設定を開く）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Off (Open System Settings)"
+          }
+        }
+      }
+    },
+    "オンだと、macOS がウインドウの位置と大きさを抑えるので、Pinstage で並べたとおりになりません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When it’s on, macOS restricts window positions and sizes, so windows won’t be arranged the way Pinstage places them."
+          }
+        }
+      }
+    },
+    "オンのときは、同じアプリのウインドウを、いつもとなりに並べて 1 つの枠でつなぎます。ドラッグすると、同じアプリのウインドウがまとまったまま動きます（ステージやグループの上で離すと、まとまりのウインドウをすべて足します）。オフのときは、新しく開いたウインドウを同じアプリのウインドウのすぐ後ろに入れるだけで、ドラッグで 1 つずつ離して置けます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, windows from the same app are always placed next to each other and joined in one frame. Dragging moves them together (dropping them on the Stage or a group adds all of them). When off, a newly opened window is simply placed right after the other windows of the same app, and you can drag windows apart one by one."
+          }
+        }
+      }
+    },
+    "キャンセル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "キーを押してください…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a shortcut…"
+          }
+        }
+      }
+    },
+    "キーを離す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release key"
+          }
+        }
+      }
+    },
+    "クリックで出す・ダブルクリックで画面いっぱいに広げる・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・グループの上へドラッグでグループに入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to show · Double-click to fill the screen · ⌘-click to add or remove · Drag to the Stage to add · Drag to the Window Bar on another display to move · Drag onto a group to add it to the group"
+          }
+        }
+      }
+    },
+    "グループ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Groups"
+          }
+        }
+      }
+    },
+    "グループ「%@」が見つかりません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t find the group “%@”."
+          }
+        }
+      }
+    },
+    "グループ「%@」を解消しますか？" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungroup “%@”?"
+          }
+        }
+      }
+    },
+    "グループからウインドウを外して、ウインドウが 1 つ以下になると、グループを解消します（ウインドウは閉じません）。オンなら、その前に確かめます。確かめのダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When removing windows leaves a group with one window or none, the group is ungrouped (no windows are closed). When this is on, Pinstage asks first. You can turn it back on here even after choosing “Don’t ask again” in the dialog."
+          }
+        }
+      }
+    },
+    "グループから外す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Group"
+          }
+        }
+      }
+    },
+    "グループの名前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group Name"
+          }
+        }
+      }
+    },
+    "グループは、最後に呼び出したグループの次・前を呼び出します。ウインドウは、ポインタのあるディスプレイで、いま前に出しているウインドウの次・前（ウインドウバーの並び順）だけを出します。端まで行ったら反対の端に戻ります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For groups, recalls the group after or before the one you recalled last. For windows, shows only the window after or before the frontmost one (in Window Bar order) on the display with the pointer. At either end, it wraps around to the other end."
+          }
+        }
+      }
+    },
+    "グループを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a group: save the windows on the Stage, or record the visible screen with positions, sizes, and stacking order"
+          }
+        }
+      }
+    },
+    "グループを保存すると、ここにグループを呼び出す URL が並びます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you save groups, URLs for recalling them appear here."
+          }
+        }
+      }
+    },
+    "グループを呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recall Group"
+          }
+        }
+      }
+    },
+    "グループを呼び出す URL" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group URLs"
+          }
+        }
+      }
+    },
+    "グループを編集" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Group"
+          }
+        }
+      }
+    },
+    "グループを解消する前に確かめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask before ungrouping"
+          }
+        }
+      }
+    },
+    "グループ分け" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grouping"
+          }
+        }
+      }
+    },
+    "グループ分けを切り替える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change grouping"
+          }
+        }
+      }
+    },
+    "グループ分け（⌘G で切り替え）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grouping (⌘G to change)"
+          }
+        }
+      }
+    },
+    "グループ（1 つ）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グループ"
+          }
+        }
+      }
+    },
+    "サムネイル" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thumbnails"
+          }
+        }
+      }
+    },
+    "サムネイルは画面収録の許可が必要です。許可するまではアイコンだけで表示します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thumbnails need Screen Recording permission. Until it’s allowed, only icons are shown."
+          }
+        }
+      }
+    },
+    "システム設定の「ログイン項目」で許可すると、ログイン時に起動します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Pinstage in Login Items in System Settings to open it at login."
+          }
+        }
+      }
+    },
+    "システム設定を開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open System Settings"
+          }
+        }
+      }
+    },
+    "ショートカット" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts"
+          }
+        }
+      }
+    },
+    "ショートカットで開いたときの確定方法。⌥ を離して確定するか、Enter またはクリックで確定するかを選びます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to confirm when opened with the shortcut: release ⌥, or press Enter or click."
+          }
+        }
+      }
+    },
+    "ショートカットを外す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Shortcut"
+          }
+        }
+      }
+    },
+    "ステージ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage"
+          }
+        }
+      }
+    },
+    "ステージいっぱい" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill Stage"
+          }
+        }
+      }
+    },
+    "ステージから外す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Stage"
+          }
+        }
+      }
+    },
+    "ステージとの間" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gap to Stage"
+          }
+        }
+      }
+    },
+    "ステージにウインドウがありません。ウインドウバーでウインドウを選んでから保存してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no windows on the Stage. Select windows in the Window Bar, then save."
+          }
+        }
+      }
+    },
+    "ステージに出したウインドウを、見出しの ＋ から「ステージをグループとして保存」すると、ここに並びます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows you put on the Stage appear here as a group when you choose “Save Stage as Group” from ＋ above"
+          }
+        }
+      }
+    },
+    "ステージに出しています" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the Stage"
+          }
+        }
+      }
+    },
+    "ステージに出ています" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the Stage"
+          }
+        }
+      }
+    },
+    "ステージに落とすと入れて閉じる・グループに落とすと足す・esc でやめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop on the Stage to add and close · Drop on a group to add · esc to cancel"
+          }
+        }
+      }
+    },
+    "ステージを ${name} という名前で保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Stage as ${name}"
+          }
+        }
+      }
+    },
+    "ステージをグループとして保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Stage as Group"
+          }
+        }
+      }
+    },
+    "ステージマネージャ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage Manager"
+          }
+        }
+      }
+    },
+    "ステージマネージャがオンです" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage Manager is on"
+          }
+        }
+      }
+    },
+    "ステージ・グループへ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To Stage or group"
+          }
+        }
+      }
+    },
+    "ディスプレイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
+          }
+        }
+      }
+    },
+    "ディスプレイ %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display %lld"
+          }
+        }
+      }
+    },
+    "デスクトップ %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desktop %lld"
+          }
+        }
+      }
+    },
+    "デスクトップへ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to desktop"
+          }
+        }
+      }
+    },
+    "デスクトップボタン" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desktop Buttons"
+          }
+        }
+      }
+    },
+    "デスクトップボタンの並べ方" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desktop Button Layout"
+          }
+        }
+      }
+    },
+    "デスクトップボタンを表示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Desktop Buttons"
+          }
+        }
+      }
+    },
+    "デスクトップ不明" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown desktop"
+          }
+        }
+      }
+    },
+    "デスクトップ別" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By desktop"
+          }
+        }
+      }
+    },
+    "ドラッグ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag"
+          }
+        }
+      }
+    },
+    "ドラッグして幅を変える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to change the width"
+          }
+        }
+      }
+    },
+    "ドラッグで並べ替えられます。閉じているアプリのウインドウは、呼び出したときに起動し直します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag to reorder. Windows of apps that are closed are opened again when you recall the group."
+          }
+        }
+      }
+    },
+    "バージョン" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "フルスクリーン" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full Screen"
+          }
+        }
+      }
+    },
+    "ボタンを押してからキーを押すと割り当てられます（⌘・⌥・⌃ のどれかと一緒に）。どのアプリを使っていても効きます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a button, then press the keys to assign them (together with ⌘, ⌥, or ⌃). Shortcuts work in any app."
+          }
+        }
+      }
+    },
+    "ポインタのあるディスプレイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display with the pointer"
+          }
+        }
+      }
+    },
+    "ポインタのあるディスプレイのステージに出ているウインドウを、グループとして保存します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves the windows on the Stage of the display with the pointer as a group."
+          }
+        }
+      }
+    },
+    "マイ型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Layout"
+          }
+        }
+      }
+    },
+    "メインのディスプレイだけ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main display only"
+          }
+        }
+      }
+    },
+    "メニューバーが自動で隠れる設定です。メニューバーが出ている間は、ウインドウバーの上の端がメニューバーの後ろに隠れます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The menu bar is set to hide automatically. While the menu bar is showing, the top of the Window Bar is hidden behind it."
+          }
+        }
+      }
+    },
+    "メニューバーの設定を開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Menu Bar Settings"
+          }
+        }
+      }
+    },
+    "メンバーが別のデスクトップに分かれています（%@にいるのは %@）。右クリックか印から、別のデスクトップのメンバーを外せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members are split across desktops (%2$@ on %1$@). Control-click or use the badge to remove members on other desktops"
+          }
+        }
+      }
+    },
+    "メンバーが別のデスクトップに分かれています（このデスクトップにいる数 / 開いている数）。押すと、別のデスクトップのメンバーを外せます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members are split across desktops (on this desktop / open). Click to remove members on other desktops"
+          }
+        }
+      }
+    },
+    "ランチャーのアプリ・ボタン操作のデバイス・ターミナルの open コマンドなどから開くと、そのグループを呼び出します。グループの名前を変えたら、URL も変わります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening a URL from a launcher app, a button device, the open command in Terminal, and so on recalls that group. If you rename a group, its URL changes too."
+          }
+        }
+      }
+    },
+    "ログイン時に起動" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at login"
+          }
+        }
+      }
+    },
+    "ログイン項目を開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Login Items"
+          }
+        }
+      }
+    },
+    "・" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · "
+          }
+        }
+      }
+    },
+    "・%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · %@"
+          }
+        }
+      }
+    },
+    "一般" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "General"
+          }
+        }
+      }
+    },
+    "一覧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        }
+      }
+    },
+    "上" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top"
+          }
+        }
+      }
+    },
+    "上へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Up"
+          }
+        }
+      }
+    },
+    "上下に並べる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top and bottom"
+          }
+        }
+      }
+    },
+    "下" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom"
+          }
+        }
+      }
+    },
+    "下へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Down"
+          }
+        }
+      }
+    },
+    "不具合の報告・改善の依頼…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Bug or Request a Feature…"
+          }
+        }
+      }
+    },
+    "不明" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "?"
+          }
+        }
+      }
+    },
+    "並びの見本" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        }
+      }
+    },
+    "並べるウインドウ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Windows"
+          }
+        }
+      }
+    },
+    "並べ方" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout"
+          }
+        }
+      }
+    },
+    "並べ方: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout: %@"
+          }
+        }
+      }
+    },
+    "中" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium"
+          }
+        }
+      }
+    },
+    "中身（上から順に並べる。下ほど前面）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contents (arranged from the top; lower items are in front)"
+          }
+        }
+      }
+    },
+    "位置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position"
+          }
+        }
+      }
+    },
+    "例: オートメーションで「Xcode を開いたとき」を選び、Pinstage の「グループを呼び出す」で「開発」を選ぶと、Xcode を開くたびに「開発」グループが並びます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: create an Automation for “When Xcode is opened” and choose the “Development” group in Pinstage’s “Recall Group” action. The “Development” group is then arranged every time you open Xcode."
+          }
+        }
+      }
+    },
+    "保存" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "修飾キーを離して確定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release modifier to confirm"
+          }
+        }
+      }
+    },
+    "全画面" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full"
+          }
+        }
+      }
+    },
+    "出し方" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visibility"
+          }
+        }
+      }
+    },
+    "出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "出すディスプレイ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Displays"
+          }
+        }
+      }
+    },
+    "出すデスクトップ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show On"
+          }
+        }
+      }
+    },
+    "切り替え" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cycle"
+          }
+        }
+      }
+    },
+    "切り替える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle"
+          }
+        }
+      }
+    },
+    "別のデスクトップ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another desktop"
+          }
+        }
+      }
+    },
+    "別のデスクトップにいるメンバー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members on Other Desktops"
+          }
+        }
+      }
+    },
+    "別のデスクトップのメンバーを外す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Members on Other Desktops"
+          }
+        }
+      }
+    },
+    "削除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "前のウインドウを出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Previous Window"
+          }
+        }
+      }
+    },
+    "前のグループを呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recall Previous Group"
+          }
+        }
+      }
+    },
+    "右" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right"
+          }
+        }
+      }
+    },
+    "右へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Right"
+          }
+        }
+      }
+    },
+    "同じアプリのウインドウをまとめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep windows from the same app together"
+          }
+        }
+      }
+    },
+    "同じグループのアイコンへドラッグで並び順を変える・グループの外へドラッグで外す・ほかのグループへドラッグで移す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag onto an icon in the same group to reorder · Drag out of the group to remove · Drag to another group to move"
+          }
+        }
+      }
+    },
+    "名前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "名前で絞り込む（⌫ で 1 文字戻す）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by name (⌫ deletes a character)"
+          }
+        }
+      }
+    },
+    "名前のないアプリ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untitled app"
+          }
+        }
+      }
+    },
+    "名前を変更…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename…"
+          }
+        }
+      }
+    },
+    "型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layouts"
+          }
+        }
+      }
+    },
+    "型の名前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout Name"
+          }
+        }
+      }
+    },
+    "型は並べ方の形だけを覚えます（どのアプリかは覚えません）。重ねたり、間を空けたりした形も作れます。消した型を使っていたグループは「自動（枚数に合わせる）」になります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A layout remembers only the shape of the arrangement (not which apps). You can also make shapes with overlapping windows or gaps. Groups that used a deleted layout switch to “Automatic (by window count)”."
+          }
+        }
+      }
+    },
+    "型を管理…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Layouts…"
+          }
+        }
+      }
+    },
+    "型を編集" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Layout"
+          }
+        }
+      }
+    },
+    "外すと、グループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing it leaves the group with one window or none, so the group will be ungrouped. No windows will be closed."
+          }
+        }
+      }
+    },
+    "外すと、次のグループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing it leaves the following groups with one window or none, so they will be ungrouped. No windows will be closed."
+          }
+        }
+      }
+    },
+    "大" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large"
+          }
+        }
+      }
+    },
+    "大きさ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size"
+          }
+        }
+      }
+    },
+    "大きさ：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size: %@"
+          }
+        }
+      }
+    },
+    "小" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small"
+          }
+        }
+      }
+    },
+    "左" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left"
+          }
+        }
+      }
+    },
+    "左へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Left"
+          }
+        }
+      }
+    },
+    "左を大きく" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large on the left"
+          }
+        }
+      }
+    },
+    "左右に並べる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Side by side"
+          }
+        }
+      }
+    },
+    "常に出しています。押すと、画面の上の端に寄せたときだけ出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always shown. Click to show only when the pointer moves to the top edge of the screen"
+          }
+        }
+      }
+    },
+    "常に出しています。押すと、画面の下の端に寄せたときだけ出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always shown. Click to show only when the pointer moves to the bottom edge of the screen"
+          }
+        }
+      }
+    },
+    "常に出しています。押すと、画面の右の端に寄せたときだけ出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always shown. Click to show only when the pointer moves to the right edge of the screen"
+          }
+        }
+      }
+    },
+    "常に出しています。押すと、画面の左の端に寄せたときだけ出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always shown. Click to show only when the pointer moves to the left edge of the screen"
+          }
+        }
+      }
+    },
+    "常に出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always show"
+          }
+        }
+      }
+    },
+    "形式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style"
+          }
+        }
+      }
+    },
+    "操作" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actions"
+          }
+        }
+      }
+    },
+    "文字" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        }
+      }
+    },
+    "新しいバージョン %@ があります…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@ Is Available…"
+          }
+        }
+      }
+    },
+    "新しい型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Layout"
+          }
+        }
+      }
+    },
+    "新しい型…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Layout…"
+          }
+        }
+      }
+    },
+    "新しい版を自動で確かめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically check for updates"
+          }
+        }
+      }
+    },
+    "日本語" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本語"
+          }
+        }
+      }
+    },
+    "最前面へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring to Front"
+          }
+        }
+      }
+    },
+    "最後に確かめた日時：%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last checked: %@"
+          }
+        }
+      }
+    },
+    "最背面へ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send to Back"
+          }
+        }
+      }
+    },
+    "枠の番号の順に、グループのウインドウを当てはめます（大きい番号ほど前面）。枠より多いウインドウは、少しずつずらして重ねます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The group’s windows are placed in frame number order (higher numbers are in front). Windows beyond the number of frames are stacked with a slight offset."
+          }
+        }
+      }
+    },
+    "枠を消す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove Frame"
+          }
+        }
+      }
+    },
+    "枠を足す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Frame"
+          }
+        }
+      }
+    },
+    "検索" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
+          }
+        }
+      }
+    },
+    "検索…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search…"
+          }
+        }
+      }
+    },
+    "検索の欄を出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the search field"
+          }
+        }
+      }
+    },
+    "次のウインドウを出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Next Window"
+          }
+        }
+      }
+    },
+    "次のグループを呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recall Next Group"
+          }
+        }
+      }
+    },
+    "次回からこの確認を出さない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don’t ask again"
+          }
+        }
+      }
+    },
+    "現在" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current"
+          }
+        }
+      }
+    },
+    "現在のデスクトップ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current Desktop"
+          }
+        }
+      }
+    },
+    "用意した型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in Layouts"
+          }
+        }
+      }
+    },
+    "画面の上の端に寄せたときだけ出しています。押すと、常に出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown only when the pointer moves to the top edge of the screen. Click to always show"
+          }
+        }
+      }
+    },
+    "画面の下にも、同じ案内が出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same hints appear at the bottom of the switcher."
+          }
+        }
+      }
+    },
+    "画面の下の端に寄せたときだけ出しています。押すと、常に出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown only when the pointer moves to the bottom edge of the screen. Click to always show"
+          }
+        }
+      }
+    },
+    "画面の右の端に寄せたときだけ出しています。押すと、常に出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown only when the pointer moves to the right edge of the screen. Click to always show"
+          }
+        }
+      }
+    },
+    "画面の左の端に寄せたときだけ出しています。押すと、常に出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown only when the pointer moves to the left edge of the screen. Click to always show"
+          }
+        }
+      }
+    },
+    "画面収録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording"
+          }
+        }
+      }
+    },
+    "画面収録の許可がないため、サムネイルを出せません（アイコンで出しています）。許可したあと、Pinstage を開き直してください。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thumbnails can’t be shown without Screen Recording permission (icons are shown instead). After allowing it, reopen Pinstage."
+          }
+        }
+      }
+    },
+    "画面収録の許可がない間は、アイコンだけで表示します。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until Screen Recording is allowed, only icons are shown."
+          }
+        }
+      }
+    },
+    "画面収録を開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Screen Recording"
+          }
+        }
+      }
+    },
+    "登録した型" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved Layouts"
+          }
+        }
+      }
+    },
+    "目盛りに合わせる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snap to Grid"
+          }
+        }
+      }
+    },
+    "確定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm"
+          }
+        }
+      }
+    },
+    "確定のしかた" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm with"
+          }
+        }
+      }
+    },
+    "確定方法" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm with"
+          }
+        }
+      }
+    },
+    "空のときは「グループ 1」のような仮の名前にします。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If empty, a temporary name like “Group 1” is used."
+          }
+        }
+      }
+    },
+    "終了" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit"
+          }
+        }
+      }
+    },
+    "絞り込み" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter"
+          }
+        }
+      }
+    },
+    "絞り込み: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter: %@"
+          }
+        }
+      }
+    },
+    "編集…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit…"
+          }
+        }
+      }
+    },
+    "縦いっぱい（幅はそのまま）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full height (keep width)"
+          }
+        }
+      }
+    },
+    "置き方" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placement"
+          }
+        }
+      }
+    },
+    "自動" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
+    "自動で隠す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-hide"
+          }
+        }
+      }
+    },
+    "自動化" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automation"
+          }
+        }
+      }
+    },
+    "自動（枚数に合わせる）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic (by window count)"
+          }
+        }
+      }
+    },
+    "表示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "表示する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "複製" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        }
+      }
+    },
+    "見えている画面で上書き記録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace with Visible Screen"
+          }
+        }
+      }
+    },
+    "見えている画面をグループとして記録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Visible Screen as Group"
+          }
+        }
+      }
+    },
+    "見えている画面を記録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Visible Screen"
+          }
+        }
+      }
+    },
+    "見た目" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "見た目: %@・%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance: %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "見た目を変える（一覧・アイコンだけ・サムネイル）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change appearance (list, icons only, thumbnails)"
+          }
+        }
+      }
+    },
+    "見た目（⌘1 一覧・⌘2 アイコンだけ・⌘3 サムネイル）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance (⌘1 List · ⌘2 Icons only · ⌘3 Thumbnails)"
+          }
+        }
+      }
+    },
+    "見つかりません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results"
+          }
+        }
+      }
+    },
+    "解消する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungroup"
+          }
+        }
+      }
+    },
+    "言語" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
+    "記録した配置" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recorded arrangement"
+          }
+        }
+      }
+    },
+    "設定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "設定…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        }
+      }
+    },
+    "許可しています" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        }
+      }
+    },
+    "説明を見る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show description"
+          }
+        }
+      }
+    },
+    "起動" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Launch"
+          }
+        }
+      }
+    },
+    "足せるウインドウがありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No windows to add"
+          }
+        }
+      }
+    },
+    "通知 %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications: %@"
+          }
+        }
+      }
+    },
+    "通知あり" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        }
+      }
+    },
+    "選ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select"
+          }
+        }
+      }
+    },
+    "選ぶ（⇧Tab で戻る）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select (⇧Tab to go back)"
+          }
+        }
+      }
+    },
+    "選んだウインドウに切り替える（修飾キーを離しても）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to the selected window (or release the modifier key)"
+          }
+        }
+      }
+    },
+    "選んでいます（↩ でステージに並べる）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected (press ↩ to arrange on the Stage)"
+          }
+        }
+      }
+    },
+    "選んでおき、↩ でまとめてステージに並べる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select windows, then press ↩ to arrange them all on the Stage"
+          }
+        }
+      }
+    },
+    "選んで並べる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select to arrange"
+          }
+        }
+      }
+    },
+    "重ねる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overlap"
+          }
+        }
+      }
+    },
+    "閉じる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "閉じる（絞り込み・選んだものがあれば、先にそれを消す）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close (clears the filter and selection first, if any)"
+          }
+        }
+      }
+    },
+    "開いていない・いる所が分からない" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not open, or location unknown"
+          }
+        }
+      }
+    },
+    "開いているときに使えるキー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keys while the switcher is open"
+          }
+        }
+      }
+    },
+    "開き方" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening"
+          }
+        }
+      }
+    },
+    "開き直す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen"
+          }
+        }
+      }
+    },
+    "開く" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "隠す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        }
+      }
+    },
+    "（%@）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (%@)"
+          }
+        }
+      }
+    },
+    "（起動していません。呼び出すと起動します）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (not running; it opens when you recall the group)"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

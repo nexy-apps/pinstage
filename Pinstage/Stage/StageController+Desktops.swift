@@ -28,7 +28,7 @@ struct DesktopListSpace: Identifiable, Equatable {
         return name.title
     }
 
-    var helpTitle: String { isCurrent ? "\(title)（現在）" : title }
+    var helpTitle: String { isCurrent ? String(localized: "\(title)（現在）") : title }
 }
 
 extension StageController {
@@ -57,7 +57,7 @@ extension StageController {
                 (nameCounts[name] ?? 0) > 1 ? "\(name)（\(index + 1)）" : name
             }
             let info = displayed.count > 1
-                ? DesktopListDisplay(number: index + 1, title: displayName ?? "ディスプレイ \(index + 1)")
+                ? DesktopListDisplay(number: index + 1, title: displayName ?? String(localized: "ディスプレイ \(index + 1)"))
                 : nil
             return source.spaces.compactMap { space in
                 desktopNames[space.id].map { name in

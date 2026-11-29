@@ -377,10 +377,11 @@ struct SearchShortcutTests {
 
 @Suite("型のひな形")
 struct LayoutTemplateTests {
-    @Test("前の 5 つは、用意した並べ方と同じ順番・同じ名前（「自動」は除く）")
+    @Test("前の 5 つは、用意した並べ方と同じ順番（「自動」は除く）。最後の「重ねる」は型でしか作れない")
     func matchesBuiltInOrder() {
-        let builtIn = LayoutKind.allCases.filter { $0 != .auto }.map(\.title)
-        #expect(LayoutEditing.templates.prefix(builtIn.count).map(\.title) == builtIn)
+        let builtIn = LayoutKind.allCases.filter { $0 != .auto }
+        #expect(LayoutEditing.templates.prefix(builtIn.count).map(\.kind) == builtIn)
+        #expect(LayoutEditing.templates.last?.kind == nil)
     }
 
     @Test("形も、用意した並べ方と同じ（枠の数だけ並べたとき）")

@@ -61,7 +61,7 @@ enum WindowCatalog {
                     id: window,
                     pid: app.processIdentifier,
                     bundleID: app.bundleIdentifier,
-                    appName: app.localizedName ?? "名前のないアプリ",
+                    appName: app.localizedName ?? String(localized: "名前のないアプリ"),
                     title: AXWindow.attribute(window, kAXTitleAttribute) ?? "",
                     icon: app.icon,
                     isMinimized: AXWindow.attribute(window, kAXMinimizedAttribute) ?? false,
@@ -118,7 +118,7 @@ extension NSScreen {
 
     /// その UUID のディスプレイの名前（グループを出すディスプレイとして見せる）
     static func displayName(forDisplayUUID id: String) -> String {
-        screen(withDisplayUUID: id)?.localizedName ?? "つながっていないディスプレイ"
+        screen(withDisplayUUID: id)?.localizedName ?? String(localized: "つながっていないディスプレイ")
     }
 }
 

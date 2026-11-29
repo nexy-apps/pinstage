@@ -6,12 +6,12 @@ final class EditorWindow {
     private var window: NSWindow?
 
     /// 開く（前に開いていたものは閉じる）。大きさは中身に合わせる
-    func present(title: String, rootView: some View) {
+    func present(title: LocalizedStringResource, rootView: some View) {
         close()
         let controller = NSHostingController(rootView: rootView)
         controller.sizingOptions = [.preferredContentSize]
         let window = NSWindow(contentViewController: controller)
-        window.title = title
+        window.title = String(localized: title)
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.center()

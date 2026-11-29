@@ -57,7 +57,7 @@ enum SystemBars {
 
 extension StripEdgeConflict {
     /// 設定に出す説明
-    var message: String {
+    var message: LocalizedStringResource {
         switch self {
         case .autoHidingDock:
             "この辺には、自動で隠れる Dock があります。Dock が出ている間は、ウインドウバーが Dock の後ろに隠れます。ほかの辺を選ぶか、Dock を常に表示すると、重なりません（常に表示した Dock の内側に並びます）。"

@@ -44,7 +44,7 @@ final class SearchModel {
             SearchItem(
                 id: SearchTarget.group(group.id),
                 title: group.name,
-                subtitle: group.members.map { AppIcons.name(for: $0.bundleID) }.joined(separator: "・")
+                subtitle: group.members.map { AppIcons.name(for: $0.bundleID) }.joined(separator: String(localized: "・"))
             )
         }
         let windows = stage.windows.map { window in

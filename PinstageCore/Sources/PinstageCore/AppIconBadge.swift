@@ -9,7 +9,10 @@ public struct AppIconBadge: Equatable, Identifiable, Sendable {
 
     public let corner: Corner
     public let text: String
-    public let description: String
+    /// 公開元が付けた状態名（「未読」など。Dock の印は nil）。説明の文（「未読 3 件」「通知あり」）はアプリの側で訳して作る
+    public let label: String?
+    /// 公開元が知らせた件数（Dock の印は nil）
+    public let count: Int?
     public let rgb: UInt32?
     public let isPublished: Bool
     public var id: Corner { corner }
@@ -17,7 +20,7 @@ public struct AppIconBadge: Equatable, Identifiable, Sendable {
     public static func dock(_ text: String) -> Self {
         let isDot = text == "•" || text.trimmingCharacters(in: .whitespaces).isEmpty
         return Self(corner: .topRight, text: isDot ? "•" : text,
-                    description: isDot ? "通知あり" : "通知 \(text)", rgb: nil, isPublished: false)
+                    label: nil, count: nil, rgb: nil, isPublished: false)
     }
 
     public static func merge(standard: [String: String], published: [String: [Self]]) -> [String: [Self]] {
@@ -27,7 +30,7 @@ public struct AppIconBadge: Equatable, Identifiable, Sendable {
 
     fileprivate static func published(corner: Corner, count: Int, label: String, rgb: UInt32?) -> Self {
         Self(corner: corner, text: count > 99 ? "99+" : String(count),
-             description: "\(label) \(count) 件", rgb: rgb, isPublished: true)
+             label: label, count: count, rgb: rgb, isPublished: true)
     }
 }
 

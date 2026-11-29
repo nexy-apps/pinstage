@@ -1,22 +1,13 @@
 /// デスクトップの名前（「デスクトップ 3」・「フルスクリーン」）
 ///
-/// 番号を持っておき、名前と短い印はそこから作る（名前の文字から番号を読み戻さない）
+/// 番号を持っておき、名前と短い印はそこから作る（名前の文字から番号を読み戻さない）。
+/// 画面に出す言葉（「デスクトップ 3」「フルスクリーン」）は、アプリの側で訳して作る
 public struct DesktopName: Hashable, Sendable {
     /// ディスプレイごとに左から数えた番号（1 から。フルスクリーンのアプリのデスクトップは nil）
     public let number: Int?
 
     public init(number: Int?) {
         self.number = number
-    }
-
-    /// 名前（「デスクトップ 3」。フルスクリーンのものは「フルスクリーン」）
-    public var title: String {
-        number.map { "デスクトップ \($0)" } ?? "フルスクリーン"
-    }
-
-    /// ストリップの行に添える短い印（「3」。フルスクリーンのものは「フルスクリーン」）
-    public var shortLabel: String {
-        number.map(String.init) ?? "フルスクリーン"
     }
 }
 
