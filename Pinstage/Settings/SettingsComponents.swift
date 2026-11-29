@@ -17,9 +17,9 @@ struct SettingsPane<Content: View>: View {
 
 /// 項目の下に添える小さな説明
 struct SettingsNote: View {
-    let text: String
+    let text: LocalizedStringResource
 
-    init(_ text: String) {
+    init(_ text: LocalizedStringResource) {
         self.text = text
     }
 
@@ -33,10 +33,10 @@ struct SettingsNote: View {
 
 /// 項目名と、その横の ⓘ（押すと説明が出る）。長い説明を並べず、画面を短く保つ
 struct SettingTitle: View {
-    let title: String
-    let info: String?
+    let title: LocalizedStringResource
+    let info: LocalizedStringResource?
 
-    init(_ title: String, info: String? = nil) {
+    init(_ title: LocalizedStringResource, info: LocalizedStringResource? = nil) {
         self.title = title
         self.info = info
     }
@@ -53,10 +53,10 @@ struct SettingTitle: View {
 
 /// 押すと説明を吹き出しで出す ⓘ のボタン
 struct InfoButton: View {
-    let text: String
+    let text: LocalizedStringResource
     @State private var isShown = false
 
-    init(_ text: String) {
+    init(_ text: LocalizedStringResource) {
         self.text = text
     }
 
@@ -81,18 +81,18 @@ struct InfoButton: View {
 
 /// 設定の選択肢（名前を持ち、すべての値を並べられる）
 protocol SettingsOption: CaseIterable, Hashable {
-    var title: String { get }
+    var title: LocalizedStringResource { get }
 }
 
 /// 選択肢をすべて並べた Picker
 struct OptionPicker<Option: SettingsOption>: View where Option.AllCases: RandomAccessCollection {
-    let title: String
-    let info: String?
+    let title: LocalizedStringResource
+    let info: LocalizedStringResource?
     @Binding var selection: Option
     /// 選択肢をボタンの形で横に並べるか（選択肢が少なく、短いとき。開かずに一目で選べる）。false ならメニュー
     let segmented: Bool
 
-    init(_ title: String, info: String? = nil, selection: Binding<Option>, segmented: Bool = false) {
+    init(_ title: LocalizedStringResource, info: LocalizedStringResource? = nil, selection: Binding<Option>, segmented: Bool = false) {
         self.title = title
         self.info = info
         _selection = selection
@@ -103,7 +103,7 @@ struct OptionPicker<Option: SettingsOption>: View where Option.AllCases: RandomA
         if segmented {
             // 右端を、ほかの行のスイッチ・メニューの右端にそろえる（幅は選択肢に合わせる）
             LabeledContent {
-                Picker(title, selection: $selection) { options }
+                Picker(selection: $selection) { options } label: { Text(title) }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                     .fixedSize()
@@ -129,19 +129,19 @@ struct OptionPicker<Option: SettingsOption>: View where Option.AllCases: RandomA
 /// 案内の 1 行（注意の印つきの説明と、その下の右に、システム設定を開くボタン）。
 /// 説明が長くても細く折り返さないよう、ボタンは説明の下に置く
 struct NoticeRow: View {
-    let text: String
-    let button: String
+    let text: LocalizedStringResource
+    let button: LocalizedStringResource
     let action: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label(text, systemImage: "exclamationmark.triangle.fill")
+            Label { Text(text) } icon: { Image(systemName: "exclamationmark.triangle.fill") }
                 .symbolRenderingMode(.multicolor)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Spacer()
-                Button(button, action: action)
+                Button(action: action) { Text(button) }
             }
         }
     }
@@ -149,7 +149,7 @@ struct NoticeRow: View {
 
 /// 画面収録の許可がない間の案内（サムネイルの代わりにアイコンで表示していること。システム設定を開くボタン付き）
 struct ScreenCapturePermissionNotice: View {
-    let text: String
+    let text: LocalizedStringResource
 
     var body: some View {
         NoticeRow(text: text, button: "画面収録を開く", action: ThumbnailStore.openSettings)

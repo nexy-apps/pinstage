@@ -93,15 +93,22 @@ public enum LayoutChoice: Codable, Equatable, Hashable, Sendable {
         .recorded(frames.map { UnitRect(frame: $0, in: stage) })
     }
 
-    /// 記録した配置の、メニューなどに出す名前
-    public static let recordedTitle = "記録した配置"
+    /// 並べ方の名前のもと（画面に出す言葉は、アプリの側で訳して作る）
+    public enum Name: Equatable, Sendable {
+        /// 用意した並べ方（消した型も「自動」として、ここに入る）
+        case builtIn(LayoutKind)
+        /// 登録した型（名前は利用者が付けたもの）
+        case custom(String)
+        /// 記録した配置
+        case recorded
+    }
 
-    /// 並べ方の名前（消した型は「自動」）
-    public func title(customLayouts: [CustomLayout]) -> String {
+    /// 並べ方の名前のもと（消した型は「自動」）
+    public func name(customLayouts: [CustomLayout]) -> Name {
         switch self {
-        case .builtIn(let kind): kind.title
-        case .custom(let id): customLayouts.first { $0.id == id }?.name ?? LayoutKind.auto.title
-        case .recorded: Self.recordedTitle
+        case .builtIn(let kind): .builtIn(kind)
+        case .custom(let id): customLayouts.first { $0.id == id }.map { .custom($0.name) } ?? .builtIn(.auto)
+        case .recorded: .recorded
         }
     }
 

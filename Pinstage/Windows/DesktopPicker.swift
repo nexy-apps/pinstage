@@ -271,7 +271,7 @@ final class DesktopPickerModel {
         let items = dragRules.carried(grabbing: window.id, marked: marked).compactMap(stage.item(for:))
         guard !items.isEmpty else {
             NSSound.beep()
-            dragNotice = "ほかのデスクトップのウインドウは、いまのデスクトップへ連れてこられないので運べません"
+            dragNotice = String(localized: "ほかのデスクトップのウインドウは、いまのデスクトップへ連れてこられないので運べません")
             return
         }
         clearDragNotice()
@@ -296,13 +296,13 @@ final class DesktopPickerModel {
             onClose()
             stage.present(drag.items, on: screen)
         case .group(let id):
-            let name = stage.library.group(id: id)?.name ?? "グループ"
+            let name = stage.library.group(id: id)?.name ?? String(localized: singleGroupWord)
             let added = stage.addWindows(drag.items, toGroup: id)
             if added > 0 {
                 flash(id)
-                dragNotice = "「\(name)」に \(added) 個足しました（↩ か esc で閉じる）"
+                dragNotice = String(localized: "「\(name)」に \(added) 個足しました（↩ か esc で閉じる）")
             } else {
-                dragNotice = "もう「\(name)」に入っています"
+                dragNotice = String(localized: "もう「\(name)」に入っています")
             }
         case nil:
             break
@@ -353,7 +353,7 @@ final class DesktopPickerModel {
                 windows.filter { stage.currentSpaceIDs.contains($0.id) },
                 windows.filter { !stage.currentSpaceIDs.contains($0.id) }
             )
-            let current = DesktopPickerSection(id: .current, title: "現在のデスクトップ", isCurrent: true, windows: here)
+            let current = DesktopPickerSection(id: .current, title: String(localized: "現在のデスクトップ"), isCurrent: true, windows: here)
             return unlabelledGroup([current] + unassignedSection(other))
         }
         let ids = windows.map(\.id)
@@ -394,9 +394,9 @@ final class DesktopPickerModel {
             let known = membership[window.id, default: []]
             if !known.isDisjoint(with: current) { continue }
             if let space = spaces.first(where: { known.contains($0.id) }) {
-                badges[window.id] = DesktopPickerBadge(text: space.name.number.map(String.init) ?? "全画面", title: space.title)
+                badges[window.id] = DesktopPickerBadge(text: space.name.number.map(String.init) ?? String(localized: "全画面"), title: space.title)
             } else if !stage.currentSpaceIDs.contains(window.id) {
-                badges[window.id] = DesktopPickerBadge(text: "不明", title: "デスクトップ不明")
+                badges[window.id] = DesktopPickerBadge(text: String(localized: "不明"), title: String(localized: "デスクトップ不明"))
             }
         }
         return DesktopPickerSection(id: .flat, title: "", isCurrent: false, windows: ordered, badges: badges)
@@ -404,7 +404,7 @@ final class DesktopPickerModel {
 
     private func unassignedSection(_ windows: [WindowItem]) -> [DesktopPickerSection] {
         guard !windows.isEmpty else { return [] }
-        return [DesktopPickerSection(id: .unassigned, title: "デスクトップ不明", isCurrent: false, windows: windows)]
+        return [DesktopPickerSection(id: .unassigned, title: String(localized: "デスクトップ不明"), isCurrent: false, windows: windows)]
     }
 
     private func position(in sections: [DesktopPickerSection]) -> WindowSwitcherNavigation.Position? {

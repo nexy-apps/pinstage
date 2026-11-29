@@ -128,7 +128,7 @@ private struct SearchRow: View {
     private var trailing: some View {
         switch item.id {
         case .group:
-            Text("グループ")
+            Text(singleGroupWord)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         case .window(let id):

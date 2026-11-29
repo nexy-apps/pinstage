@@ -190,7 +190,7 @@ enum ReadmeImages {
             var saved: StageGroup?
             sample.stage.editPreviewLibrary { library in
                 let content = StageGroup.Content(members: pair.compactMap(\.signature), layout: .builtIn(.auto), displayID: nil)
-                saved = library.addGroup(name: nil, content: content)
+                saved = library.addGroup(name: nil, defaultPrefix: .group, content: content)
             }
             guard let saved else { throw CocoaError(.fileWriteUnknown) }
             let afterSave = try strip(selection: pair, on: desk)

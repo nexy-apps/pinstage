@@ -89,7 +89,7 @@ APPCAST_FILE := pinstage/appcast.xml
 UPDATE_TEST_PORT ?= 8767
 
 .PHONY: generate build release dist dist-in-vault publish publish-in-vault appcast-site run stop install install-build uninstall \
-	test clean cert setup icon preview readme-images sparkle update-test update-test-log dev-signing
+	test l10n-check clean cert setup icon preview readme-images sparkle update-test update-test-log dev-signing
 
 # アイコンを描くスクリプトをビルドする場所
 ICON_TOOL_DIR := $(DERIVED_DATA)/icon-tool
@@ -128,9 +128,11 @@ else
 	@echo "署名: $(DEV_SIGN)"
 endif
 
-# 開発用（Debug）にビルドする（ID は app.nexy.Pinstage.dev・画面の名前は Pinstage Dev・開発用の証明書）
+# 開発用（Debug）にビルドする（ID は app.nexy.Pinstage.dev・画面の名前は Pinstage Dev・開発用の証明書）。
+# 署名の証明書はコマンドラインで渡すので、すべてのターゲットにかかる。フォームの部品の翻訳表の束（FeedbackKit_FeedbackKit）も
+# 同じ証明書で署名するよう、CODE_SIGN_STYLE=Manual も一緒に渡す（渡さないと、部品の側は自動の署名のままで、Team を求めて止まる）
 build: generate dev-signing
-	$(XCODEBUILD) -configuration Debug CODE_SIGN_IDENTITY="$(DEV_SIGN)" build
+	$(XCODEBUILD) -configuration Debug CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(DEV_SIGN)" build
 	@$(call check_dev_signed,$(APP))
 
 # 配る版の設定（Release）でビルドする。Intel と Apple Silicon の両方で動く形にする。
@@ -255,7 +257,7 @@ install: install-build stop
 	@echo "$(DEV_APP) に入れました。アプリケーションフォルダから Pinstage Dev を開いてください。"
 
 install-build: generate dev-signing
-	$(XCODEBUILD) -configuration Install ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY="$(DEV_SIGN)" build
+	$(XCODEBUILD) -configuration Install ONLY_ACTIVE_ARCH=NO CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$(DEV_SIGN)" build
 	@$(call check_dev_signed,$(INSTALL_BUILT_APP))
 
 # アプリケーションフォルダから Pinstage Dev を消す（make run・make install のどちらで入れたものも。グループと設定は残る）
@@ -270,6 +272,15 @@ SWIFT_TEST_FLAGS ?= --disable-sandbox -Xswiftc -disable-sandbox
 export CLANG_MODULE_CACHE_PATH ?= $(or $(TMPDIR),/tmp)/clang-module-cache
 test:
 	cd PinstageCore && swift test $(SWIFT_TEST_FLAGS)
+
+# 画面の言葉の訳の抜けを確かめる（開発用にビルドしてから、翻訳表 Pinstage/Localizable.xcstrings と比べる）。
+# 言葉を足したり変えたりしたら流す。make build（xcodebuild）では翻訳表に言葉が自動で足されないので、出てきた言葉を英語の訳と一緒に書き足す。
+# 「ショートカット」アプリ・Siri の言い方（Pinstage/AppShortcuts.xcstrings）は、引数のある言い方がビルドの一覧に出ないので、ここでは見ない（言い方を変えたら手で直す）
+L10N_TOOL_DIR := $(DERIVED_DATA)/l10n-tool
+l10n-check: build
+	mkdir -p $(L10N_TOOL_DIR)
+	swiftc -O -module-cache-path $(L10N_TOOL_DIR)/cache scripts/check-localizations.swift -o $(L10N_TOOL_DIR)/check-localizations
+	$(L10N_TOOL_DIR)/check-localizations $(DERIVED_DATA)/Build/Intermediates.noindex/Pinstage.build/Debug/Pinstage.build/Objects-normal/* Pinstage/Localizable.xcstrings
 
 # 最初に 1 回だけ流す: GitHub に送る前（push の前）に自動テストを流す git hooks（.githooks/pre-push）を有効にする
 setup:

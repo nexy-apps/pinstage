@@ -18,18 +18,6 @@ public enum LayoutKind: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var id: String { rawValue }
 
-    /// メニューに出す名前
-    public var title: String {
-        switch self {
-        case .auto: "自動（枚数に合わせる）"
-        case .columns: "左右に並べる"
-        case .rows: "上下に並べる"
-        case .quarters: "4 分割"
-        case .sixths: "6 分割"
-        case .mainLeft: "左を大きく"
-        }
-    }
-
     /// 保存した値から読む。なくした型（「重ねる」）と知らない値は「自動」として読む（グループを読めなくしないため）
     public init(from decoder: Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
@@ -47,14 +35,6 @@ public enum SingleWindowSize: String, CaseIterable, Codable, Sendable, Identifia
     case fill
 
     public var id: String { rawValue }
-
-    public var title: String {
-        switch self {
-        case .keep: "そのまま"
-        case .fullHeight: "縦いっぱい（幅はそのまま）"
-        case .fill: "ステージいっぱい"
-        }
-    }
 
     public static let `default` = SingleWindowSize.fullHeight
     private static let key = "stage.singleWindowSize"

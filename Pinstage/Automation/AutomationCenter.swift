@@ -72,9 +72,9 @@ enum AutomationError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .groupNotFound(let key): "グループ「\(key)」が見つかりません。"
-        case .emptyStage: "ステージにウインドウがありません。ウインドウバーでウインドウを選んでから保存してください。"
-        case .notReady: "Pinstage の用意ができていません。少し待ってから、もう一度お試しください。"
+        case .groupNotFound(let key): String(localized: "グループ「\(key)」が見つかりません。")
+        case .emptyStage: String(localized: "ステージにウインドウがありません。ウインドウバーでウインドウを選んでから保存してください。")
+        case .notReady: String(localized: "Pinstage の用意ができていません。少し待ってから、もう一度お試しください。")
         }
     }
 }

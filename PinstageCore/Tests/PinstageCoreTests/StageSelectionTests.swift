@@ -186,8 +186,17 @@ struct RecentOrderTests {
 struct GroupNamingTests {
     @Test("使っていないいちばん小さい番号")
     func nextName() {
-        #expect(GroupNaming.nextName(existing: []) == "グループ 1")
-        #expect(GroupNaming.nextName(existing: ["グループ 1", "グループ 3"]) == "グループ 2")
+        #expect(GroupNaming.nextName(prefix: .testGroup, existing: []) == "グループ 1")
+        #expect(GroupNaming.nextName(prefix: .testGroup, existing: ["グループ 1", "グループ 3"]) == "グループ 2")
+    }
+
+    @Test("ほかの言語の頭で付いた名前の番号も、使っている番号として数える")
+    func nextNameCountsOtherLanguages() {
+        let english = GroupNaming.Prefix(current: "Group", counted: ["グループ", "Group"])
+        #expect(GroupNaming.nextName(prefix: english, existing: ["グループ 1", "Group 2"]) == "Group 3")
+        #expect(GroupNaming.nextName(prefix: .testGroup, existing: ["Group 1"]) == "グループ 2")
+        // 頭が違うだけの名前（「グループ1」「Groups 1」）は数えない
+        #expect(GroupNaming.nextName(prefix: english, existing: ["グループ1", "Groups 1"]) == "Group 1")
     }
 
     @Test("空白だけの名前は使わない")
@@ -522,4 +531,10 @@ struct DisplayAssignmentTests {
         #expect(DisplayAssignment.displayIndex(for: CGRect(x: -900, y: 100, width: 300, height: 300), displays: displays) == 0)
         #expect(DisplayAssignment.displayIndex(for: .zero, displays: []) == nil)
     }
+}
+
+extension GroupNaming.Prefix {
+    /// テストで使う仮の名前の頭（アプリでは、画面の言語に訳したものを渡す）
+    static let testGroup = GroupNaming.Prefix(current: "グループ", counted: ["グループ", "Group"])
+    static let testLayout = GroupNaming.Prefix(current: "マイ型", counted: ["マイ型", "My Layout"])
 }

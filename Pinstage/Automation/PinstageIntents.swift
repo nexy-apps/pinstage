@@ -9,7 +9,8 @@ import PinstageCore
 
 /// 「ショートカット」アプリで選べるグループ
 nonisolated struct GroupEntity: AppEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "グループ"
+    // 見出しの「グループ」（英語は Groups）と訳し分けるため、1 つを指すキーにする（DisplayNames の singleGroupWord と同じ）
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("グループ（1 つ）", defaultValue: "グループ"))
     static let defaultQuery = GroupEntityQuery()
 
     let id: UUID
@@ -47,7 +48,7 @@ struct RecallGroupIntent: AppIntent {
     static let title: LocalizedStringResource = "グループを呼び出す"
     static let description = IntentDescription("Pinstage のグループのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。")
 
-    @Parameter(title: "グループ")
+    @Parameter(title: LocalizedStringResource("グループ（1 つ）", defaultValue: "グループ"))
     var group: GroupEntity
 
     static var parameterSummary: some ParameterSummary {

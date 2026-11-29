@@ -68,29 +68,30 @@ public enum LayoutEditing {
     /// 編集を始めるときのひな形
     public struct Template: Sendable, Identifiable {
         public let id: String
-        public let title: String
+        /// 同じ形の用意した並べ方（名前もそれと同じにする）。型でしか作れない形（「重ねる」）は nil。名前はアプリの側で訳して出す
+        public let kind: LayoutKind?
         public let slots: [UnitRect]
     }
 
     /// ひな形。前の 5 つは、用意した並べ方（LayoutKind）と同じ形・同じ順番・同じ名前（「自動」は枚数で形が変わるので除く）。
     /// 最後の「重ねる」は、型でしか作れない形
     public static let templates: [Template] = [
-        Template(id: "columns", title: LayoutKind.columns.title, slots: [
+        Template(id: "columns", kind: .columns, slots: [
             UnitRect(x: 0, y: 0, width: 0.5, height: 1),
             UnitRect(x: 0.5, y: 0, width: 0.5, height: 1),
         ]),
-        Template(id: "rows", title: LayoutKind.rows.title, slots: [
+        Template(id: "rows", kind: .rows, slots: [
             UnitRect(x: 0, y: 0, width: 1, height: 0.5),
             UnitRect(x: 0, y: 0.5, width: 1, height: 0.5),
         ]),
-        Template(id: "quarters", title: LayoutKind.quarters.title, slots: grid(columns: 2, rows: 2)),
-        Template(id: "sixths", title: LayoutKind.sixths.title, slots: grid(columns: 3, rows: 2)),
-        Template(id: "mainLeft", title: LayoutKind.mainLeft.title, slots: [
+        Template(id: "quarters", kind: .quarters, slots: grid(columns: 2, rows: 2)),
+        Template(id: "sixths", kind: .sixths, slots: grid(columns: 3, rows: 2)),
+        Template(id: "mainLeft", kind: .mainLeft, slots: [
             UnitRect(x: 0, y: 0, width: 0.6, height: 1),
             UnitRect(x: 0.6, y: 0, width: 0.4, height: 0.5),
             UnitRect(x: 0.6, y: 0.5, width: 0.4, height: 0.5),
         ]),
-        Template(id: "overlap", title: "重ねる", slots: [
+        Template(id: "overlap", kind: nil, slots: [
             UnitRect(x: 0.05, y: 0.08, width: 0.6, height: 0.7),
             UnitRect(x: 0.3, y: 0.2, width: 0.6, height: 0.7),
         ]),

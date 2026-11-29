@@ -78,7 +78,15 @@ struct ShortcutRecorder: View {
                 Button {
                     model.toggle(action)
                 } label: {
-                    Text(isRecording ? "キーを押してください…" : (current?.displayString ?? "なし"))
+                    Group {
+                        if isRecording {
+                            Text("キーを押してください…")
+                        } else if let current {
+                            Text(verbatim: current.displayString)
+                        } else {
+                            Text("なし")
+                        }
+                    }
                         .foregroundStyle(current == nil && !isRecording ? .secondary : .primary)
                         .frame(minWidth: 130)
                 }
@@ -112,7 +120,7 @@ struct ShortcutRecorder: View {
 @Observable
 final class ShortcutRecorderModel {
     /// 記録の案内や、ほかの操作から外したことを知らせる文（どの操作の行に出すか）
-    private(set) var message: (action: ShortcutAction, text: String)?
+    private(set) var message: (action: ShortcutAction, text: LocalizedStringResource)?
     /// 設定のウインドウ。記録するのは、このウインドウで押したキーだけ（ほかのウインドウのキーは横取りしない）
     @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored private let shortcuts: ShortcutCenter
@@ -156,7 +164,7 @@ final class ShortcutRecorderModel {
         }
         stop()
         if let removed = shortcuts.set(shortcut, for: action) {
-            message = (action, "「\(removed.title)」から外して、ここに割り当てました")
+            message = (action, "「\(String(localized: removed.title))」から外して、ここに割り当てました")
         }
         return true
     }

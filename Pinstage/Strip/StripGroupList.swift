@@ -93,8 +93,8 @@ struct GroupSection: View {
             }
             if visible.isEmpty, !isIconOnly {
                 Text(stage.library.groups.isEmpty
-                    ? "ステージに出したウインドウを、見出しの ＋ から「ステージをグループとして保存」すると、ここに並びます"
-                    : "このデスクトップのグループはありません。ここで ＋ から保存すると、このデスクトップのグループになります")
+                    ? String(localized: "ステージに出したウインドウを、見出しの ＋ から「ステージをグループとして保存」すると、ここに並びます")
+                    : String(localized: "このデスクトップのグループはありません。ここで ＋ から保存すると、このデスクトップのグループになります"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -203,9 +203,9 @@ private struct GroupRow: View {
                 .disabled(stage.stage(on: screen).selection.isEmpty)
             Button("見えている画面で上書き記録") { stage.rerecordGroup(group.id, on: screen) }
             Divider()
-            Button(strip.isHorizontal ? "左へ" : "上へ") { move(to: position - 1) }
+            Button(strip.isHorizontal ? String(localized: "左へ") : String(localized: "上へ")) { move(to: position - 1) }
                 .disabled(position == 0)
-            Button(strip.isHorizontal ? "右へ" : "下へ") { move(to: position + 2) }
+            Button(strip.isHorizontal ? String(localized: "右へ") : String(localized: "下へ")) { move(to: position + 2) }
                 .disabled(position == visibleCount - 1)
             Divider()
             Button("削除", role: .destructive) { stage.deleteGroup(group.id) }
@@ -315,7 +315,7 @@ private struct GroupRow: View {
         let here = strip.spaceID
         let name = here.flatMap { stage.desktopNames[$0]?.title }
         return Menu("出すデスクトップ") {
-            Toggle(name.map { "このデスクトップだけ（\($0)）" } ?? "このデスクトップだけ", isOn: Binding(
+            Toggle(name.map { String(localized: "このデスクトップだけ（\($0)）") } ?? String(localized: "このデスクトップだけ"), isOn: Binding(
                 get: { stage.isGroup(group, onlyOnDesktop: here) },
                 set: { if $0 { stage.setDesktop(here, ofGroup: group.id) } }
             ))
@@ -366,21 +366,21 @@ private struct GroupRow: View {
     private func helpText(running: Set<String>) -> String {
         let status = desktopStatus
         let lines = group.members.enumerated().map { index, member in
-            let note = running.contains(member.bundleID) ? "" : "（起動していません。呼び出すと起動します）"
-            let desktop = status.isSplit ? desktopLabel(status, at: index).map { "・\($0)" } ?? "" : ""
+            let note = running.contains(member.bundleID) ? "" : String(localized: "（起動していません。呼び出すと起動します）")
+            let desktop = status.isSplit ? desktopLabel(status, at: index).map { String(localized: "・\($0)") } ?? "" : ""
             return "\(index + 1). \(memberLabel(member))\(note)\(desktop)"
         }
-        var header = ["\(group.name)・\(stage.layoutTitle(group.layout))"]
+        var header = [String(localized: "\(group.name)・\(stage.layoutTitle(group.layout))")]
         if let badge = status.badge {
-            let here = status.desktopID.flatMap(stage.desktopName(forDesktopID:)) ?? "このグループのデスクトップ"
-            header.append("メンバーが別のデスクトップに分かれています（\(here)にいるのは \(badge)）。右クリックか印から、別のデスクトップのメンバーを外せます")
+            let here = status.desktopID.flatMap(stage.desktopName(forDesktopID:)) ?? String(localized: "このグループのデスクトップ")
+            header.append(String(localized: "メンバーが別のデスクトップに分かれています（\(here)にいるのは \(badge)）。右クリックか印から、別のデスクトップのメンバーを外せます"))
         }
         return (header + lines).joined(separator: "\n")
     }
 
     /// メンバーの名前（「Safari「資料」」）
     private func memberLabel(_ member: WindowSignature) -> String {
-        AppIcons.name(for: member.bundleID) + (member.title.isEmpty ? "" : "「\(member.title)」")
+        AppIcons.name(for: member.bundleID) + (member.title.isEmpty ? "" : String(localized: "「\(member.title)」"))
     }
 
     /// その番号のメンバーのいる所の名前（ポインタを乗せたときの説明・分かれた印のメニュー）。
@@ -388,9 +388,9 @@ private struct GroupRow: View {
     private func desktopLabel(_ status: GroupDesktopStatus, at index: Int) -> String? {
         guard status.members.indices.contains(index) else { return nil }
         return switch status.members[index] {
-        case .desktop(let id): stage.desktopName(forDesktopID: id) ?? "別のデスクトップ"
-        case .allDesktops: "すべてのデスクトップ"
-        case .unknown: "開いていない・いる所が分からない"
+        case .desktop(let id): stage.desktopName(forDesktopID: id) ?? String(localized: "別のデスクトップ")
+        case .allDesktops: String(localized: "すべてのデスクトップ")
+        case .unknown: String(localized: "開いていない・いる所が分からない")
         }
     }
 
@@ -399,7 +399,7 @@ private struct GroupRow: View {
         let status = desktopStatus
         return status.strayIndices.compactMap { index in
             guard group.members.indices.contains(index), let desktop = desktopLabel(status, at: index) else { return nil }
-            return "\(memberLabel(group.members[index]))・\(desktop)"
+            return String(localized: "\(memberLabel(group.members[index]))・\(desktop)")
         }
     }
 }

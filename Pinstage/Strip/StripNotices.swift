@@ -5,10 +5,10 @@ struct StripNotice: View {
     /// アイコンだけのストリップか
     let compact: Bool
     let symbol: String
-    let title: String
-    let message: String
+    let title: LocalizedStringResource
+    let message: LocalizedStringResource
     /// アイコンだけのときに、ポインタを乗せると出す説明
-    let compactHelp: String
+    let compactHelp: LocalizedStringResource
     let openSettings: () -> Void
     /// × で閉じたときにすること（nil なら × を出さない）
     var onDismiss: (() -> Void)?
@@ -22,7 +22,7 @@ struct StripNotice: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.plain)
-            .help(compactHelp)
+            .help(Text(compactHelp))
         } else {
             VStack(alignment: .leading, spacing: 6) {
                 heading
@@ -40,7 +40,7 @@ struct StripNotice: View {
 
     @ViewBuilder
     private var heading: some View {
-        let label = Label(title, systemImage: symbol)
+        let label = Label { Text(title) } icon: { Image(systemName: symbol) }
             .font(.callout.weight(.semibold))
             .foregroundStyle(.orange)
         if let onDismiss {

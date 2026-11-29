@@ -3,18 +3,9 @@ import Foundation
 
 /// ウインドウスイッチャーの表示と操作の設定（ウインドウバーとは別）。
 public struct WindowSwitcherSettings: Equatable, Sendable {
-    public static let title = "ウインドウスイッチャー"
-
     public enum Grouping: String, CaseIterable, Sendable {
         case byDesktop
         case flat
-
-        public var title: String {
-            switch self {
-            case .byDesktop: "デスクトップ別"
-            case .flat: "まとめて表示"
-            }
-        }
 
         /// もう一方のグループ分け（切り替え画面の中の ⌘G で入れ替える）
         public var toggled: Self {
@@ -26,14 +17,6 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
         case list
         case icons
         case thumbnails
-
-        public var title: String {
-            switch self {
-            case .list: "一覧"
-            case .icons: "アイコンだけ"
-            case .thumbnails: "サムネイル"
-            }
-        }
 
         /// 切り替え画面の中で選ぶときの印（ウインドウバーの形式の印と同じ形）
         public var symbolName: String {
@@ -62,14 +45,6 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
         case medium
         case large
 
-        public var title: String {
-            switch self {
-            case .small: "小"
-            case .medium: "中"
-            case .large: "大"
-            }
-        }
-
         fileprivate func scaled(_ value: CGFloat) -> CGFloat {
             switch self {
             case .small: (value * 0.75).rounded()
@@ -83,12 +58,6 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
         case onModifierRelease
         case explicit
 
-        public var title: String {
-            switch self {
-            case .onModifierRelease: "修飾キーを離して確定"
-            case .explicit: "Enter で確定"
-            }
-        }
     }
 
     public var grouping: Grouping = .byDesktop
@@ -346,39 +315,53 @@ public enum WindowSwitcherNavigation {
     }
 }
 
-/// ウインドウスイッチャーを開いているときに使えるキーの説明。画面の下の案内と、設定のタブの一覧を、この 1 つから作る（片方だけ直してずれないように）
+/// ウインドウスイッチャーを開いているときに使えるキーの説明。画面の下の案内と、設定のタブの一覧を、この 1 つから作る（片方だけ直してずれないように）。
+/// キー・説明の言葉は、アプリの側で訳して出す
 public enum WindowSwitcherKeyGuide {
-    public struct Entry: Equatable, Sendable {
-        /// キー（「⌘W」など）
-        public let keys: String
-        /// 画面の下の案内に出す、短い説明
-        public let short: String
-        /// 設定のタブに出す、くわしい説明
-        public let detail: String
+    public enum Entry: CaseIterable, Sendable {
+        /// ↑↓←→・Tab で選ぶ
+        case select
+        /// ↩ で開く
+        case open
+        /// space で選んで並べる
+        case pick
+        /// ドラッグでステージ・グループへ
+        case drag
+        /// 文字で絞り込む
+        case filter
+        /// 1〜9 でデスクトップへ
+        case desktop
+        /// esc で閉じる
+        case close
+        /// ⌘W でウインドウを閉じる
+        case closeWindow
+        /// ⌘Q でアプリを終了する
+        case quitApp
+        /// ⌘M でウインドウをしまう
+        case minimize
+        /// ⌘G でグループ分けを切り替える
+        case grouping
+        /// ⌘1〜3 で見た目を変える
+        case appearance
+
         /// 画面の下の案内では、右寄せの組（⌘ との組み合わせ）
-        public let isCommand: Bool
+        public var isCommand: Bool {
+            switch self {
+            case .closeWindow, .quitApp, .minimize, .grouping, .appearance: true
+            default: false
+            }
+        }
+
         /// 画面の下の案内にも出すか（幅が足りないので、設定のタブだけに出すものがある）
-        public let showsInHints: Bool
+        public var showsInHints: Bool {
+            switch self {
+            case .drag, .desktop: false
+            default: true
+            }
+        }
     }
 
-    public static let entries: [Entry] = [
-        Entry(keys: "↑↓←→・Tab", short: "選ぶ", detail: "選ぶ（⇧Tab で戻る）", isCommand: false, showsInHints: true),
-        Entry(keys: "↩", short: "開く", detail: "選んだウインドウに切り替える（修飾キーを離しても）", isCommand: false, showsInHints: true),
-        Entry(keys: "space", short: "選んで並べる", detail: "選んでおき、↩ でまとめてステージに並べる", isCommand: false, showsInHints: true),
-        Entry(
-            keys: "ドラッグ", short: "ステージ・グループへ",
-            detail: "いまのデスクトップのウインドウを、下の帯のステージ（入れて閉じる）かグループ（足す）へ落とす。印の付いたものをつかむと、まとめて運ぶ。スイッチャーの中をマウスで押したら、修飾キーを離しても決まらない（↩・esc で閉じる）",
-            isCommand: false, showsInHints: false
-        ),
-        Entry(keys: "文字", short: "絞り込み", detail: "名前で絞り込む（⌫ で 1 文字戻す）", isCommand: false, showsInHints: true),
-        Entry(keys: "1〜9", short: "デスクトップへ", detail: "そのデスクトップへ移る（デスクトップ別のとき）", isCommand: false, showsInHints: false),
-        Entry(keys: "esc", short: "閉じる", detail: "閉じる（絞り込み・選んだものがあれば、先にそれを消す）", isCommand: false, showsInHints: true),
-        Entry(keys: "⌘W", short: "閉じる", detail: "ウインドウを閉じる", isCommand: true, showsInHints: true),
-        Entry(keys: "⌘Q", short: "終了", detail: "アプリを終了する", isCommand: true, showsInHints: true),
-        Entry(keys: "⌘M", short: "しまう", detail: "ウインドウをしまう", isCommand: true, showsInHints: true),
-        Entry(keys: "⌘G", short: "グループ分け", detail: "グループ分けを切り替える", isCommand: true, showsInHints: true),
-        Entry(keys: "⌘1〜3", short: "見た目", detail: "見た目を変える（一覧・アイコンだけ・サムネイル）", isCommand: true, showsInHints: true),
-    ]
+    public static let entries: [Entry] = Entry.allCases
 
     /// 画面の下の案内に出すもの（左の組・右の組）
     public static var hints: (leading: [Entry], trailing: [Entry]) {

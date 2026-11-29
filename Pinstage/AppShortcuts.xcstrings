@@ -1,0 +1,46 @@
+{
+  "sourceLanguage" : "ja",
+  "strings" : {
+    "${applicationName} で ${group} を呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recall ${group} in ${applicationName}"
+          }
+        }
+      }
+    },
+    "${applicationName} でグループを呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recall a group in ${applicationName}"
+          }
+        }
+      }
+    },
+    "${applicationName} で検索する" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search in ${applicationName}"
+          }
+        }
+      }
+    },
+    "${applicationName} のウインドウバーを切り替える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle the ${applicationName} Window Bar"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

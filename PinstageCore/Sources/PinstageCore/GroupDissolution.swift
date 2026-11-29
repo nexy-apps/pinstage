@@ -44,40 +44,6 @@ public struct GroupMemberEdit: Sendable {
     }
 }
 
-/// グループを解消する前の確かめの文
-public enum GroupDissolutionText {
-    /// 名前を並べる数の上限（多いときは、残りを「ほか 2 つ」にする）
-    public static let nameLimit = 5
-
-    /// 題名（1 つ:「グループ「作業」を解消しますか？」。2 つ以上:「3 つのグループを解消しますか？」）
-    public static func title(for groups: [StageGroup]) -> String {
-        if groups.count == 1 {
-            return "グループ「\(groups[0].name)」を解消しますか？"
-        }
-        return "\(groups.count) つのグループを解消しますか？"
-    }
-
-    /// 説明（2 つ以上のときは、解消するグループの名前を並べる）
-    public static func message(for groups: [StageGroup]) -> String {
-        if groups.count <= 1 {
-            return "外すと、グループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。"
-        }
-        return "外すと、次のグループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。\n\n" + names(groups)
-    }
-
-    /// グループの名前の並び（「「作業」「調べもの」ほか 2 つ」）
-    public static func names(_ groups: [StageGroup]) -> String {
-        let shown = groups.prefix(nameLimit).map { "「\($0.name)」" }.joined()
-        let rest = groups.count - nameLimit
-        return rest > 0 ? "\(shown)ほか \(rest) つ" : shown
-    }
-
-    /// 確かめのダイアログのボタン
-    public static let action = "解消する"
-    /// 「次回からこの確認を出さない」のチェック
-    public static let suppression = "次回からこの確認を出さない"
-}
-
 /// グループを解消する前に確かめるか（設定。既定はオン）
 public enum GroupDissolutionSetting {
     static let key = "groups.confirmsDissolution"

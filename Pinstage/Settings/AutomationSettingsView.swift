@@ -9,16 +9,16 @@ struct AutomationSettingsView: View {
     /// 動いているアプリの URL スキーム（配る版は pinstage、開発のビルドは pinstage-dev）
     private static let scheme = Bundle.main.urlScheme
 
-    /// グループ以外の操作の URL
-    private static let commandURLs: [(title: String, url: String)] = [
+    /// グループ以外の操作の URL（URL の操作の名前は訳さない。配ったあとに変えないもの。説明と、名前の見本だけを訳す）
+    private static let commandURLs: [(title: String, url: String)] = ([
         ("ウインドウバーを切り替える", "strip/toggle"),
         ("ウインドウバーを出す", "strip/show"),
         ("ウインドウバーを隠す", "strip/hide"),
         ("検索の欄を出す", "search"),
         ("次のグループを呼び出す", "group/next"),
         ("前のグループを呼び出す", "group/previous"),
-        ("ステージをグループとして保存", "save?name=名前"),
-    ].map { (title: $0.0, url: "\(scheme)://\($0.1)") }
+        ("ステージをグループとして保存", "save?name=\(String(localized: "名前"))"),
+    ] as [(LocalizedStringResource, String)]).map { (title: String(localized: $0.0), url: "\(scheme)://\($0.1)") }
 
     var body: some View {
         SettingsPane {

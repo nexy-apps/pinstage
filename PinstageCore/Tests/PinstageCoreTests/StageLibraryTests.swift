@@ -15,9 +15,9 @@ struct StageLibraryGroupTests {
     @Test("グループを足す。名前が空なら仮の名前、あれば前後の空白を除く")
     func addGroup() {
         var library = StageLibrary()
-        let first = library.addGroup(name: nil, content: content([safari]))
-        let second = library.addGroup(name: "  開発  ", content: content([notes], layout: .builtIn(.rows)))
-        let third = library.addGroup(name: "   ", content: content([safari]))
+        let first = library.addGroup(name: nil, defaultPrefix: .testGroup, content: content([safari]))
+        let second = library.addGroup(name: "  開発  ", defaultPrefix: .testGroup, content: content([notes], layout: .builtIn(.rows)))
+        let third = library.addGroup(name: "   ", defaultPrefix: .testGroup, content: content([safari]))
         #expect(first.name == "グループ 1")
         #expect(second.name == "開発")
         #expect(third.name == "グループ 2")
@@ -28,8 +28,8 @@ struct StageLibraryGroupTests {
     @Test("中身を入れ替えても、名前と並び順はそのまま")
     func setContent() {
         var library = StageLibrary()
-        let first = library.addGroup(name: "開発", content: content([safari]))
-        let second = library.addGroup(name: "資料", content: content([notes]))
+        let first = library.addGroup(name: "開発", defaultPrefix: .testGroup, content: content([safari]))
+        let second = library.addGroup(name: "資料", defaultPrefix: .testGroup, content: content([notes]))
         let recorded = StageGroup.Content(members: [notes, safari], layout: .recorded([]), displayID: "D2")
         let replaced = library.setContent(recorded, ofGroup: first.id)
         #expect(replaced)
@@ -43,7 +43,7 @@ struct StageLibraryGroupTests {
     @Test("編集したグループで置き換える。名前を空にしたら、前の名前のまま")
     func updateGroup() {
         var library = StageLibrary()
-        var group = library.addGroup(name: "開発", content: content([safari]))
+        var group = library.addGroup(name: "開発", defaultPrefix: .testGroup, content: content([safari]))
         group.name = "  "
         group.members = [notes]
         let updated = library.updateGroup(group)
@@ -60,7 +60,7 @@ struct StageLibraryGroupTests {
     @Test("編集画面で置き換えても、出すデスクトップはいまの値のまま（開いている間についていった先を戻さない）")
     func updateGroupKeepsDesktop() {
         var library = StageLibrary()
-        var group = library.addGroup(name: "開発", content: StageGroup.Content(members: [safari], layout: .builtIn(.auto), displayID: "D1", desktopID: "A"))
+        var group = library.addGroup(name: "開発", defaultPrefix: .testGroup, content: StageGroup.Content(members: [safari], layout: .builtIn(.auto), displayID: "D1", desktopID: "A"))
         library.setDesktop("B", ofGroup: group.id)
         group.members = [safari, notes]
         library.updateGroup(group)
@@ -71,7 +71,7 @@ struct StageLibraryGroupTests {
     @Test("名前を変える・消す・ID で探す")
     func renameAndRemove() {
         var library = StageLibrary()
-        let group = library.addGroup(name: "開発", content: content([safari]))
+        let group = library.addGroup(name: "開発", defaultPrefix: .testGroup, content: content([safari]))
         let blank = library.renameGroup(group.id, to: "  ")
         let renamed = library.renameGroup(group.id, to: " 仕事 ")
         #expect(!blank)
@@ -86,10 +86,10 @@ struct StageLibraryGroupTests {
     @Test("見えているグループの中で並べ替えても、見えていないグループの並びは崩さない")
     func moveGroup() {
         var library = StageLibrary()
-        let a = library.addGroup(name: "A", content: content([safari]))
-        let hidden = library.addGroup(name: "ほかのディスプレイ", content: content([safari]))
-        let b = library.addGroup(name: "B", content: content([safari]))
-        let c = library.addGroup(name: "C", content: content([safari]))
+        let a = library.addGroup(name: "A", defaultPrefix: .testGroup, content: content([safari]))
+        let hidden = library.addGroup(name: "ほかのディスプレイ", defaultPrefix: .testGroup, content: content([safari]))
+        let b = library.addGroup(name: "B", defaultPrefix: .testGroup, content: content([safari]))
+        let c = library.addGroup(name: "C", defaultPrefix: .testGroup, content: content([safari]))
         // 見えているのは A・B・C。C をいちばん上へ
         library.moveGroup(visible: [a.id, b.id, c.id], from: 2, dropIndex: 0)
         #expect(library.groups.map(\.name) == ["C", "A", "ほかのディスプレイ", "B"])
@@ -104,18 +104,18 @@ struct StageLibraryLayoutTests {
     @Test("仮の名前で登録する")
     func addCustomLayout() {
         var library = StageLibrary()
-        let first = library.addCustomLayout(slots: [slot])
-        let second = library.addCustomLayout(slots: [slot])
+        let first = library.addCustomLayout(slots: [slot], defaultPrefix: .testLayout)
+        let second = library.addCustomLayout(slots: [slot], defaultPrefix: .testLayout)
         #expect(first.name == "マイ型 1")
         #expect(second.name == "マイ型 2")
-        #expect(library.nextCustomLayoutName == "マイ型 3")
+        #expect(library.nextCustomLayoutName(prefix: .testLayout) == "マイ型 3")
         #expect(library.customLayout(id: second.id) == second)
     }
 
     @Test("同じ ID の型は置き換え、なければ足す")
     func saveCustomLayout() {
         var library = StageLibrary()
-        var layout = library.addCustomLayout(slots: [slot])
+        var layout = library.addCustomLayout(slots: [slot], defaultPrefix: .testLayout)
         layout.slots = [slot, slot]
         library.saveCustomLayout(layout)
         #expect(library.customLayouts.count == 1)
@@ -127,7 +127,7 @@ struct StageLibraryLayoutTests {
     @Test("名前を変える（空の名前には変えない）")
     func renameCustomLayout() {
         var library = StageLibrary()
-        let layout = library.addCustomLayout(slots: [slot])
+        let layout = library.addCustomLayout(slots: [slot], defaultPrefix: .testLayout)
         let blank = library.renameCustomLayout(layout.id, to: "")
         let renamed = library.renameCustomLayout(layout.id, to: "左右")
         #expect(!blank)
@@ -138,10 +138,10 @@ struct StageLibraryLayoutTests {
     @Test("型を消すと、その型を使っていたグループは「自動」になる")
     func removeCustomLayout() {
         var library = StageLibrary()
-        let layout = library.addCustomLayout(slots: [slot])
+        let layout = library.addCustomLayout(slots: [slot], defaultPrefix: .testLayout)
         let member = WindowSignature(bundleID: "com.apple.Safari", title: "")
-        library.addGroup(name: "型を使う", content: StageGroup.Content(members: [member], layout: .custom(layout.id), displayID: nil))
-        library.addGroup(name: "使わない", content: StageGroup.Content(members: [member], layout: .builtIn(.rows), displayID: nil))
+        library.addGroup(name: "型を使う", defaultPrefix: .testGroup, content: StageGroup.Content(members: [member], layout: .custom(layout.id), displayID: nil))
+        library.addGroup(name: "使わない", defaultPrefix: .testGroup, content: StageGroup.Content(members: [member], layout: .builtIn(.rows), displayID: nil))
         library.removeCustomLayout(layout.id)
         #expect(library.customLayouts.isEmpty)
         #expect(library.groups.map(\.layout) == [.builtIn(.auto), .builtIn(.rows)])
@@ -174,12 +174,12 @@ struct LayoutChoiceTests {
         #expect(frames == StageLayout.frames(count: 2, in: area, kind: .auto))
     }
 
-    @Test("名前")
-    func title() {
-        #expect(LayoutChoice.builtIn(.rows).title(customLayouts: []) == "上下に並べる")
-        #expect(LayoutChoice.custom(custom.id).title(customLayouts: [custom]) == "左右")
-        #expect(LayoutChoice.custom(custom.id).title(customLayouts: []) == "自動（枚数に合わせる）")
-        #expect(LayoutChoice.recorded([]).title(customLayouts: []) == "記録した配置")
+    @Test("名前のもと（消した型は「自動」）")
+    func name() {
+        #expect(LayoutChoice.builtIn(.rows).name(customLayouts: []) == .builtIn(.rows))
+        #expect(LayoutChoice.custom(custom.id).name(customLayouts: [custom]) == .custom("左右"))
+        #expect(LayoutChoice.custom(custom.id).name(customLayouts: []) == .builtIn(.auto))
+        #expect(LayoutChoice.recorded([]).name(customLayouts: []) == .recorded)
     }
 
     @Test("1 枚だけのとき、大きさを変えないのは、用意した型だけ")

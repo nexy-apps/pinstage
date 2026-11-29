@@ -35,8 +35,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// 起動を終える前に届いた URL（グループを読み込んでから行う）
     private var pendingURLs: [URL] = []
     private var didFinishLaunching = false
+    /// ステージ・ウインドウバーなどを動かし始めたか（開き直したときは、前の Pinstage を待ってから動き始める）
+    private var isStarted = false
 
     static func main() {
+        // 画面の言葉を読む前に、画面の言語を決める
+        InterfaceLanguage.apply()
         #if DEBUG
         // 開発用: ストリップの見た目を、見本のデータで画像に描き出して終わる（--render-strip-preview 書き出す場所 [見た目] [幅] [場面] [辺]）
         if let index = CommandLine.arguments.firstIndex(of: "--render-strip-preview"), CommandLine.arguments.count > index + 1 {
@@ -82,6 +86,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 確認の画面などに出すアイコンを、作ったアイコンにする（Dock に出すときは、DockIcon がもう一度設定する）
         AppIcon.applyToApp()
         handleTerminateSignal()
+        // 言語を変えて開き直したときは、前の Pinstage がウインドウの並び順を保存して終わるのを待ってから動き始める
+        Task { @MainActor in
+            await AppRelaunch.waitForPreviousInstance()
+            self.start()
+        }
+    }
+
+    /// ステージ・ウインドウバー・ショートカット・メニューバーのアイコン・更新の仕組みを動かし始める
+    private func start() {
+        isStarted = true
         actions.openSettings = { [weak self] tab in self?.settingsWindow.show(tab: tab) }
         actions.createLayout = { [weak self] slots in self?.editor.createNew(from: slots) }
         actions.openSearch = { [weak self] in self?.search.show() }
@@ -139,6 +153,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        // 動き始める前（前の Pinstage を待っている間）に終わるときは、何もしない（読み込む前の空の並び順で上書きしないように）
+        guard isStarted else { return }
         thumbnails.stop()
         stripAvoider.stop()
         desktopPicker.close()

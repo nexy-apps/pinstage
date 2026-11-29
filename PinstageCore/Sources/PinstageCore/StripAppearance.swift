@@ -26,14 +26,6 @@ public enum StripItemSize: String, CaseIterable, Codable, Sendable, Identifiable
         }
     }
 
-    public var title: String {
-        switch self {
-        case .grid: "アイコンの並び"
-        case .list: "一覧"
-        case .thumbnail: "サムネイル"
-        }
-    }
-
     /// 見出しのメニューに出す印
     public var symbolName: String {
         switch self {
@@ -58,12 +50,6 @@ public enum StripDisplays: String, CaseIterable, Codable, Sendable, Identifiable
 
     public var id: String { rawValue }
 
-    public var title: String {
-        switch self {
-        case .all: "すべてのディスプレイ"
-        case .mainOnly: "メインのディスプレイだけ"
-        }
-    }
 }
 
 /// ウインドウバーのデスクトップボタンの並べ方。ショートカットで開く一覧の設定とは別。
@@ -71,14 +57,6 @@ public enum StripDesktopButtons: String, CaseIterable, Sendable {
     case automatic
     case menuOnly
     case menuAndButtons
-
-    public var title: String {
-        switch self {
-        case .automatic: "自動"
-        case .menuOnly: "まとめボタンのみ"
-        case .menuAndButtons: "まとめ＋個別ボタン"
-        }
-    }
 
     public enum Presentation: Equatable {
         case overview, desktopNumbers, overviewAndDesktopNumbers

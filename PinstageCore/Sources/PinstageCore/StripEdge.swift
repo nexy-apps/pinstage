@@ -11,15 +11,6 @@ public enum StripEdge: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var id: String { rawValue }
 
-    public var title: String {
-        switch self {
-        case .left: "左"
-        case .right: "右"
-        case .top: "上"
-        case .bottom: "下"
-        }
-    }
-
     /// 横長の帯で出すか（上・下）
     public var isHorizontal: Bool {
         self == .top || self == .bottom

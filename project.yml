@@ -16,6 +16,9 @@ configs:
 settings:
   base:
     SWIFT_VERSION: "6.0"
+    # 画面の言葉を String Catalog（.xcstrings）から引く。SwiftUI の文字・String(localized:)・LocalizedStringResource の文字を、訳す対象として書き出す
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
 
 # 外の部品（Swift Package Manager）。版は exactVersion で 1 つに決める（Pinstage.xcodeproj を git に入れず、
 # 取り寄せた版の記録が残らないため。決まりは共通のノート「Pinシリーズの決まり」の 2 の節の 11・12）
@@ -23,7 +26,7 @@ packages:
   # 不具合の報告・改善の依頼のフォーム（Pin シリーズ共通の部品）
   FeedbackKit:
     url: https://github.com/nexy-apps/feedback-kit-swift.git
-    exactVersion: 0.1.4
+    exactVersion: 0.1.5
 
 targets:
   # 画面に依存しない中心のロジック（`swift test` でも同じソースを使う）。
@@ -56,9 +59,11 @@ targets:
         # 画面に出る名前。配る版は Pinstage、開発のビルドは Pinstage Dev（下の settings の PINSTAGE_DISPLAY_NAME で分ける）
         CFBundleDisplayName: $(PINSTAGE_DISPLAY_NAME)
         CFBundleDevelopmentRegion: ja
-        # 日本語のアプリだと宣言する（しないと、文字の欄の右クリックなど、macOS の部品が英語で出る）
+        # 対応する言語（Pin シリーズの決まり 16 の節）。画面の言語に合わせて切り替わり、macOS の部品（文字の欄の右クリックなど）もその言語で出る。
+        # 訳は Pinstage/Localizable.xcstrings（日本語が元で、英語を足す）
         CFBundleLocalizations:
           - ja
+          - en
         # アプリの版。1.0.0 より前は β 版（設定画面にも「0.1.0（β 版）」のように出る）。出すたびに上げる。CFBundleVersion（ビルド番号）も 1 つずつ上げる
         CFBundleShortVersionString: "0.2.6"
         CFBundleVersion: "8"

@@ -49,20 +49,20 @@ final class SettingsWindowController {
         let tabs = SettingsTabViewController()
         tabs.tabStyle = .toolbar
         let general = GeneralSettingsView(stage: stage, thumbnails: thumbnails, launchAtLogin: launchAtLogin, updates: updates)
-        tabs.addTabViewItem(makeTab("一般", symbol: "gearshape", view: general))
-        tabs.addTabViewItem(makeTab("ウインドウバー", symbol: "sidebar.left", view: StripSettingsView(stage: stage, thumbnails: thumbnails)))
-        tabs.addTabViewItem(makeTab(WindowSwitcherSettings.title, symbol: "square.grid.3x2",
+        tabs.addTabViewItem(makeTab(String(localized: "一般"), symbol: "gearshape", view: general))
+        tabs.addTabViewItem(makeTab(String(localized: "ウインドウバー"), symbol: "sidebar.left", view: StripSettingsView(stage: stage, thumbnails: thumbnails)))
+        tabs.addTabViewItem(makeTab(String(localized: WindowSwitcherSettings.title), symbol: "square.grid.3x2",
                                     view: SwitcherSettingsView(stage: stage, thumbnails: thumbnails, shortcuts: shortcuts, recorder: recorder)))
-        tabs.addTabViewItem(makeTab("型", symbol: "rectangle.split.3x1", view: LayoutsSettingsView(stage: stage, editor: editor)))
-        tabs.addTabViewItem(makeTab("ショートカット", symbol: "command", view: ShortcutSettingsView(shortcuts: shortcuts, recorder: recorder, stage: stage)))
-        tabs.addTabViewItem(makeTab("自動化", symbol: "gearshape.2", view: AutomationSettingsView(stage: stage)))
+        tabs.addTabViewItem(makeTab(String(localized: "型"), symbol: "rectangle.split.3x1", view: LayoutsSettingsView(stage: stage, editor: editor)))
+        tabs.addTabViewItem(makeTab(String(localized: "ショートカット"), symbol: "command", view: ShortcutSettingsView(shortcuts: shortcuts, recorder: recorder, stage: stage)))
+        tabs.addTabViewItem(makeTab(String(localized: "自動化"), symbol: "gearshape.2", view: AutomationSettingsView(stage: stage)))
         self.tabs = tabs
 
         let window = NSWindow(contentViewController: tabs)
         window.styleMask = [.titled, .closable]
         window.toolbarStyle = .preference
         // 最初のタブの名前を、ウインドウの名前にする（何もしないと「Untitled」になる）
-        window.title = tabs.tabViewItems.first?.label ?? "設定"
+        window.title = tabs.tabViewItems.first?.label ?? String(localized: "設定")
         window.isReleasedWhenClosed = false
         window.center()
         recorder.window = window
@@ -110,3 +110,4 @@ extension WindowSwitcherSettings.Grouping: SettingsOption {}
 extension WindowSwitcherSettings.Appearance: SettingsOption {}
 extension WindowSwitcherSettings.DisplaySize: SettingsOption {}
 extension WindowSwitcherSettings.Confirmation: SettingsOption {}
+extension AppLanguage: SettingsOption {}

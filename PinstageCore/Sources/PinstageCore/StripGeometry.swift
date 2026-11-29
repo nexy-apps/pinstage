@@ -9,12 +9,6 @@ public enum StripMode: String, CaseIterable, Codable, Sendable, Identifiable {
 
     public var id: String { rawValue }
 
-    public var title: String {
-        switch self {
-        case .alwaysShown: "常に出す"
-        case .autoHide: "自動で隠す"
-        }
-    }
 }
 
 /// ストリップとステージの位置の計算

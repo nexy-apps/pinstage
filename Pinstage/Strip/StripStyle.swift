@@ -40,7 +40,7 @@ struct StripIconLabel: View {
 
 /// 欄の見出し（名前と数）
 struct SectionHeader: View {
-    let title: String
+    let title: LocalizedStringResource
     var count: Int?
 
     var body: some View {
@@ -180,7 +180,7 @@ struct StripLookButton: View {
         Menu {
             Picker("形式", selection: Binding(get: { look }, set: { stage.stripSettings.itemSize = $0 })) {
                 ForEach(StripItemSize.allCases) { size in
-                    Label(size.title, systemImage: size.symbolName).tag(size)
+                    Label { Text(size.title) } icon: { Image(systemName: size.symbolName) }.tag(size)
                 }
             }
             .pickerStyle(.inline)
@@ -202,7 +202,7 @@ struct StripLookButton: View {
                     set: { stage.stripSettings.edge = $0 }
                 )) {
                     ForEach(StripEdge.allCases) { edge in
-                        Label(edge.title, systemImage: edge.symbolName).tag(edge)
+                        Label { Text(edge.title) } icon: { Image(systemName: edge.symbolName) }.tag(edge)
                     }
                 }
             }
@@ -211,7 +211,7 @@ struct StripLookButton: View {
         }
         .stripMenuButton()
         .fixedSize()
-        .help("見た目: \(look.title)・\(stage.stripSettings.iconSize.title)")
+        .help("見た目: \(String(localized: look.title))・\(String(localized: stage.stripSettings.iconSize.title))")
     }
 }
 
@@ -220,7 +220,6 @@ struct StripModeButton: View {
     let stage: StageController
 
     private var mode: StripMode { stage.stripSettings.mode }
-    private var edgeTitle: String { stage.stripSettings.edge.title }
 
     var body: some View {
         Button {
@@ -229,8 +228,20 @@ struct StripModeButton: View {
             StripIconLabel(systemName: mode == .alwaysShown ? "pin.fill" : "pin.slash", isActive: mode == .alwaysShown)
         }
         .buttonStyle(.plain)
-        .help(mode == .alwaysShown
-            ? "常に出しています。押すと、画面の\(edgeTitle)の端に寄せたときだけ出します"
-            : "画面の\(edgeTitle)の端に寄せたときだけ出しています。押すと、常に出します")
+        .help(Text(help))
+    }
+
+    /// ボタンの説明（英語では辺の名前の位置が変わるので、辺ごとに文で書く）
+    private var help: LocalizedStringResource {
+        switch (mode, stage.stripSettings.edge) {
+        case (.alwaysShown, .left): "常に出しています。押すと、画面の左の端に寄せたときだけ出します"
+        case (.alwaysShown, .right): "常に出しています。押すと、画面の右の端に寄せたときだけ出します"
+        case (.alwaysShown, .top): "常に出しています。押すと、画面の上の端に寄せたときだけ出します"
+        case (.alwaysShown, .bottom): "常に出しています。押すと、画面の下の端に寄せたときだけ出します"
+        case (.autoHide, .left): "画面の左の端に寄せたときだけ出しています。押すと、常に出します"
+        case (.autoHide, .right): "画面の右の端に寄せたときだけ出しています。押すと、常に出します"
+        case (.autoHide, .top): "画面の上の端に寄せたときだけ出しています。押すと、常に出します"
+        case (.autoHide, .bottom): "画面の下の端に寄せたときだけ出しています。押すと、常に出します"
+        }
     }
 }

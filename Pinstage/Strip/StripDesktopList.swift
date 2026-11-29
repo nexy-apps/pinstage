@@ -90,7 +90,7 @@ struct StripDesktopList: View {
             actions.openWindowSwitcher(nil, strip)
         } label: {
             if showsTitle {
-                Label(WindowSwitcherSettings.title, systemImage: Self.overviewSymbol)
+                Label { Text(WindowSwitcherSettings.title) } icon: { Image(systemName: Self.overviewSymbol) }
                     .font(.system(size: 11, weight: .semibold))
                     .stripPill(isHovering: false)
             } else {
@@ -98,8 +98,8 @@ struct StripDesktopList: View {
             }
         }
         .buttonStyle(.plain)
-        .help("\(WindowSwitcherSettings.title)を開く（⌥Tab と同じ画面）")
-        .accessibilityLabel(WindowSwitcherSettings.title)
+        .help("ウインドウスイッチャーを開く（⌥Tab と同じ画面）")
+        .accessibilityLabel(Text(WindowSwitcherSettings.title))
     }
 }
 
@@ -116,7 +116,7 @@ private struct DesktopListButton: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help("\(space.helpTitle)から\(WindowSwitcherSettings.title)を開く")
+        .help("\(space.helpTitle)からウインドウスイッチャーを開く")
         .accessibilityLabel(space.helpTitle)
     }
 
