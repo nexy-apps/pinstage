@@ -95,13 +95,15 @@ struct WindowSection: View {
                 VStack(spacing: 0) {
                     if tiles {
                         let arrangement = RowJoin.Arrangement.grid(columns: grid.columns)
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: grid.columns), spacing: spacing) {
+                        // LazyVGrid にしない（出入りの動きの途中のタイルが残り、間が空いたり枠が欠けたりするため。TileGrid のコメント）
+                        TileGrid(columns: grid.columns, spacing: spacing) {
                             rowViews(rows, rowHeight: rowHeight, arrangement: arrangement, spacing: spacing)
                         }
                         .modifier(reorderList(rows, layout: ReorderLayout(arrangement)))
                     } else {
-                        // 行の間は、行ごとに空ける（同じアプリのウインドウは詰めてつなぐ）
-                        LazyVStack(spacing: 0) {
+                        // 行の間は、行ごとに空ける（同じアプリのウインドウは詰めてつなぐ）。
+                        // 上下の帯の HStack と同じく、中身をすべて並べる（LazyVStack にしない。TileGrid のコメント）
+                        VStack(spacing: 0) {
                             rowViews(rows, rowHeight: rowHeight, arrangement: .vertical, spacing: spacing)
                         }
                         .modifier(reorderList(rows, layout: .rows))
@@ -408,6 +410,56 @@ private struct RowFrame: ViewModifier {
             content.frame(width: width, height: height, alignment: .leading)
         } else {
             content.frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+        }
+    }
+}
+
+/// アイコンの格子（決まった列の数で、左上から右へ、上から下へ並べる。列の数は StripRowSizing.gridLayout で決める）
+///
+/// LazyVGrid・LazyVStack は、閉じた・開いたウインドウの出入りの動き（transition）や並べ替えの動きの途中のタイルが残ることがあり、
+/// 間が大きく空いたり、同じアプリのまとまりの枠が途中で欠けたりした（2026-11-30）。上下の帯（HStack）では起きないので、
+/// 縦に並べるときも中身をすべて並べる入れ物にする（ウインドウの数は多くないので、すべて並べても重くない）。
+/// 並べ方は LazyVGrid の .flexible() の列と同じ（列の幅を等分し、行の高さはその行でいちばん高いタイル。タイルは行の中で上下の真ん中）
+private struct TileGrid: Layout {
+    let columns: Int
+    let spacing: CGFloat
+
+    /// 1 列の幅
+    private func cellWidth(_ width: CGFloat) -> CGFloat {
+        let count = CGFloat(max(columns, 1))
+        return max(0, (width - spacing * (count - 1)) / count)
+    }
+
+    /// 行ごとの高さ（その行でいちばん高いタイル）
+    private func lineHeights(_ subviews: Subviews, cellWidth: CGFloat) -> [CGFloat] {
+        let step = max(columns, 1)
+        return stride(from: 0, to: subviews.count, by: step).map { start in
+            subviews[start..<min(start + step, subviews.count)]
+                .map { $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }
+                .max() ?? 0
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        let heights = lineHeights(subviews, cellWidth: cellWidth(width))
+        let height = heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let step = max(columns, 1)
+        let cell = cellWidth(bounds.width)
+        var y = bounds.minY
+        for (line, height) in lineHeights(subviews, cellWidth: cell).enumerated() {
+            for column in 0..<step {
+                let index = line * step + column
+                guard index < subviews.count else { break }
+                let x = bounds.minX + CGFloat(column) * (cell + spacing) + cell / 2
+                subviews[index].place(at: CGPoint(x: x, y: y + height / 2), anchor: .center,
+                                      proposal: ProposedViewSize(width: cell, height: nil))
+            }
+            y += height + spacing
         }
     }
 }
