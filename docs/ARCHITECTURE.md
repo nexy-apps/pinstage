@@ -119,7 +119,7 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 ├── CaptureWindowMatcher       サムネイルを撮るため、アクセシビリティの API と画面収録の API のウインドウを結び付ける
 ├── Shortcuts                  ショートカット・割り当てられる操作・割り当て（保存と、ぶつかったときに外す）
 ├── LaunchAtLogin              ログイン時に起動（SMAppService。Pinshelf と同じ）
-├── FeedbackContext            不具合の報告に自動で付ける情報の並べ方（いつも送る設定 → 使っている様子 → 初期値から変えた設定）
+├── FeedbackContext            不具合の報告・改善の依頼に自動で付ける情報の並べ方（いつも送る設定 → 使っている様子 → 初期値から変えた設定）
 ├── AppUpdates                 更新の状態（使えるか・自動で確かめるか・知らせる新しい版）。更新そのものは AppUpdateService（アプリでは SparkleUpdater）が受け持つ（Pinshelf と同じ）
 ├── GroupDesktops              グループを出すデスクトップを、メンバーのいる所に合わせる決まり（MemberDesktop・GroupDesktopRule）・分かれたときの印と外すメンバー（GroupDesktopStatus）・
 │                              行き先が落ち着くまで待つ仕組み（DesktopFollowStabilizer）・ついていく・まとめて外す（StageLibrary.followDesktop・removeMembers）

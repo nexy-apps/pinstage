@@ -1,7 +1,7 @@
 import Testing
 @testable import PinstageCore
 
-@Suite("不具合の報告に自動で付ける情報")
+@Suite("不具合の報告・改善の依頼に自動で付ける情報")
 struct FeedbackContextTests {
     typealias Setting = FeedbackContext.Setting
     typealias Row = FeedbackContext.Row
