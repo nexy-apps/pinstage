@@ -182,9 +182,10 @@ publish: $(SPARKLE_STAMP)
 	$(MAKE) appcast-site
 	./scripts/vault.sh $(MAKE) publish-in-vault
 
-# 版の一覧の置き場所のリポジトリを、手元に取ってくる（前に取ってあれば、GitHub の最新に合わせる。歴史は要らないので最新だけ）
+# 版の一覧の置き場所のリポジトリを、手元に取ってくる（前に取ってあれば、GitHub の最新に合わせる。歴史は要らないので最新だけ）。
+# main のブランチごと合わせる（ブランチから外れた状態のままだと、あとで main を送っても版の一覧が入らないため）
 appcast-site:
-	if [ -d "$(APPCAST_SITE)/.git" ]; then git -C "$(APPCAST_SITE)" fetch -q --depth 1 origin main && git -C "$(APPCAST_SITE)" reset -q --hard origin/main; \
+	if [ -d "$(APPCAST_SITE)/.git" ]; then git -C "$(APPCAST_SITE)" fetch -q --depth 1 origin main && git -C "$(APPCAST_SITE)" checkout -q -f --no-track -B main origin/main; \
 	else rm -rf "$(APPCAST_SITE)" && git clone -q --depth 1 "$(APPCAST_REPO)" "$(APPCAST_SITE)"; fi
 
 # 金庫を開けたあとの、make publish の中身（make publish から使う。ひとりでは流さない）
@@ -197,9 +198,8 @@ publish-in-vault:
 	gh release create "v$(RELEASE_NAME)" "$(DIST_DMG)" "$(DIST_ZIP)" "$(DIST_BASE).sha256" --repo "$(GITHUB_REPO)" \
 		--target main --title "Pinstage $(RELEASE_NAME)$(if $(BETA), (β 版))" $(if $(BETA),--prerelease) \
 		--notes-file dist/release-notes.md
-	git -C "$(APPCAST_SITE)" add "$(APPCAST_FILE)"
-	git -C "$(APPCAST_SITE)" commit -q -m "chore: Pinstage の版の一覧を $(RELEASE_NAME) にする" -- "$(APPCAST_FILE)"
-	git -C "$(APPCAST_SITE)" push -q origin main
+	@# 置き場所は Pin シリーズで共有するので、送る直前に最新を取り直して置き直す（ほかのアプリと同時に出してもぶつからない）
+	./scripts/push-appcast.sh "$(APPCAST_SITE)" "$(APPCAST_FILE)" "chore: Pinstage の版の一覧を $(RELEASE_NAME) にする"
 	@echo ""
 	@echo "$(RELEASE_NAME) を公開しました。版の一覧は数分で https://nexy-apps.github.io/$(APPCAST_FILE) に出て、入れてもらったアプリに新しい版が届きます。"
 

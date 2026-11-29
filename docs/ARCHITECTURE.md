@@ -274,7 +274,7 @@ Developer ID に登録しない前提で、[Sparkle](https://sparkle-project.org
 - 1.0.0 より前は β 版。出すたびに、版とビルド番号（`project.yml`）を上げ、`scripts/release-changes.md`（この版の変更）を書き直す
 - `make publish BETA=1` で β 版としてプレリリースにする（タグは `v<版>-beta.1`）。正式版は `BETA` を付けずに `make publish`
 - 版は 0.1.0（ビルド 1）から出し直した。Release は `nexy-apps/pinstage` に作る（`Makefile` の `GITHUB_REPO`。手元には写しの `yzanbo` などほかの送り先もあるので、`gh` にはいつも `--repo` で渡す）
-- `make publish` は、先にコミット済みで GitHub の main と同じか・タグがまだないかを確かめ（`scripts/publish-check.sh git`）、版の一覧の置き場所のリポジトリを `build/appcast-site` に取ってくる。そのあと金庫を開けてから、金庫の更新の鍵が `project.yml` の公開鍵と合うかを確かめる（`publish-check.sh key`）。そろっていなければ何も作らずに止まる。そのあと、DMG と zip を作り、版の一覧を作って、Release を作り、版の一覧を置き場所のリポジトリにコミットして送る（アプリの main には何も送らない）
+- `make publish` は、先にコミット済みで GitHub の main と同じか・タグがまだないかを確かめ（`scripts/publish-check.sh git`）、版の一覧の置き場所のリポジトリを `build/appcast-site` に取ってくる。そのあと金庫を開けてから、金庫の更新の鍵が `project.yml` の公開鍵と合うかを確かめる（`publish-check.sh key`）。そろっていなければ何も作らずに止まる。そのあと、DMG と zip を作り、版の一覧を作って、Release を作り、版の一覧を置き場所のリポジトリにコミットして送る（アプリの main には何も送らない）。置き場所は Pin シリーズの 3 つで共有するので、送るのは `scripts/push-appcast.sh` が、送る直前に置き場所の最新を取り直し（main のブランチごと合わせる）、その上に `pinstage/appcast.xml` だけを置き直してから行い、断られたら 3 回までやり直す（取ってきてからビルドと署名の数分の間に、ほかのアプリが先に送ると、そのままでは断られて「Release は出たのに版の一覧が古い」になるため。2026-11 に 2 回起きた）。止まったときは、出てくるコマンドをもう一度流せば送り直せる
 - 更新ファイルの署名の鍵（EdDSA）は Pin シリーズで共通の 1 本で、作者の金庫の中にある。失くすと更新を届けられなくなるので、控えを Mac の外に保管してある（決まりは共通のノート「Pinシリーズの決まり」）
 - テストは手元だけで流す（GitHub Actions では流さない）。`make setup` で git hooks（`.githooks/pre-push`）を有効にすると、push の前に `make test` が流れ、失敗したら push を止める。`make test` は、AI の作業環境の砂場の中でも動くよう、いつも `--disable-sandbox` などを付けて流す
 - リリースの前と、更新まわり（Sparkle の版・署名・許可）を変えたときは、`make update-test` で入れ替えを通しで試す（[TESTING.md](TESTING.md) の「更新を通しで試す」）
