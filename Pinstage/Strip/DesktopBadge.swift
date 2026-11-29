@@ -13,7 +13,7 @@ struct DesktopBadge: View {
     private static let otherDesktopSymbolName = "rectangle.on.rectangle"
     /// すべてのデスクトップに割り当てたウインドウの印の絵（デスクトップが重なった形）
     private static let allDesktopsSymbolName = "rectangle.stack"
-    static var allDesktopsDescription: String { String(localized: "すべてのデスクトップに割り当てたウインドウ") }
+    static let allDesktopsDescription = String(localized: "すべてのデスクトップに割り当てたウインドウ")
 
     static func allDesktops(_ label: String? = String(localized: "すべて"), fontSize: CGFloat = 9) -> Self {
         Self(symbol: allDesktopsSymbolName, label: label, fontSize: fontSize)

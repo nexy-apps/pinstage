@@ -60,7 +60,7 @@ struct FeedbackReporter {
             .init(name: "ウインドウバー：\(item)", value: text(stage.stripSettings), initial: text(.default))
         }
         func fromSwitcher(_ item: String, _ text: (WindowSwitcherSettings) -> String) -> FeedbackContext.Setting {
-            .init(name: "ウインドウスイッチャー：\(item)", value: text(stage.windowSwitcherSettings), initial: text(WindowSwitcherSettings()))
+            .init(name: "\(WindowSwitcherSettings.title.localized(in: "ja"))：\(item)", value: text(stage.windowSwitcherSettings), initial: text(WindowSwitcherSettings()))
         }
 
         var settings: [FeedbackContext.Setting] = [
@@ -116,7 +116,7 @@ struct FeedbackReporter {
         let unavailable = ShortcutAction.allCases.filter(shortcuts.unavailable.contains)
         if !unavailable.isEmpty {
             rows.append(.init(name: "ショートカット：ほかのアプリが使っていて効かないもの",
-                              value: FeedbackContext.countWithNames(unavailable.map(Self.reportName))))
+                              value: FeedbackContext.countWithNames(unavailable.map(\.reportName))))
         }
         return rows
     }
@@ -127,11 +127,5 @@ struct FeedbackReporter {
         let dock = SystemBars.dockAutoHides ? "自動で隠す" : "常に表示"
         let menuBar = SystemBars.menuBarAutoHides ? "自動で隠す" : "常に表示"
         return "Dock は\(SystemBars.dockEdge.reportName)・\(dock)／メニューバーは\(menuBar)"
-    }
-
-    /// 報告に書く操作の名前（訳す前の日本語。番号の入る「1 番目のグループを呼び出す」は、key が「%lld 番目…」になるので組み立てる）
-    private static func reportName(_ action: ShortcutAction) -> String {
-        if let index = action.groupIndex { return "\(index + 1) 番目のグループを呼び出す" }
-        return action.title.key
     }
 }

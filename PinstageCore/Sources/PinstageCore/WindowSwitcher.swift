@@ -57,7 +57,6 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
     public enum Confirmation: String, CaseIterable, Sendable {
         case onModifierRelease
         case explicit
-
     }
 
     public var grouping: Grouping = .byDesktop
@@ -361,11 +360,9 @@ public enum WindowSwitcherKeyGuide {
         }
     }
 
-    public static let entries: [Entry] = Entry.allCases
-
-    /// 画面の下の案内に出すもの（左の組・右の組）
+    /// 画面の下の案内に出すもの（左の組・右の組。設定のタブには Entry.allCases をすべて並べる）
     public static var hints: (leading: [Entry], trailing: [Entry]) {
-        let shown = entries.filter(\.showsInHints)
+        let shown = Entry.allCases.filter(\.showsInHints)
         return (shown.filter { !$0.isCommand }, shown.filter(\.isCommand))
     }
 }

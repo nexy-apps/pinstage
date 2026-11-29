@@ -424,34 +424,50 @@ private struct TileGrid: Layout {
     let columns: Int
     let spacing: CGFloat
 
+    /// 測った行の高さ（sizeThatFits と placeSubviews で同じ測りをくり返さないように、幅ごとに覚える。中身が変わったら捨てる）
+    struct Cache {
+        var width: CGFloat?
+        var lineHeights: [CGFloat] = []
+    }
+
+    /// 1 行に並べる数（0 以下を渡されても 1 列にする）
+    private var step: Int { max(columns, 1) }
+
     /// 1 列の幅
     private func cellWidth(_ width: CGFloat) -> CGFloat {
-        let count = CGFloat(max(columns, 1))
-        return max(0, (width - spacing * (count - 1)) / count)
+        max(0, (width - spacing * CGFloat(step - 1)) / CGFloat(step))
     }
 
-    /// 行ごとの高さ（その行でいちばん高いタイル）
-    private func lineHeights(_ subviews: Subviews, cellWidth: CGFloat) -> [CGFloat] {
-        let step = max(columns, 1)
-        return stride(from: 0, to: subviews.count, by: step).map { start in
-            subviews[start..<min(start + step, subviews.count)]
-                .map { $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }
-                .max() ?? 0
+    /// 行ごとの高さ（その行でいちばん高いタイル）。同じ幅で測ったものがあれば、それを使う
+    private func lineHeights(_ subviews: Subviews, width: CGFloat, cache: inout Cache) -> [CGFloat] {
+        if cache.width == width { return cache.lineHeights }
+        let proposal = ProposedViewSize(width: cellWidth(width), height: nil)
+        let heights = stride(from: 0, to: subviews.count, by: step).map { start in
+            subviews[start..<min(start + step, subviews.count)].reduce(0) { max($0, $1.sizeThatFits(proposal).height) }
         }
+        cache = Cache(width: width, lineHeights: heights)
+        return heights
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    func makeCache(subviews: Subviews) -> Cache {
+        Cache()
+    }
+
+    func updateCache(_ cache: inout Cache, subviews: Subviews) {
+        cache = Cache()
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         let width = proposal.replacingUnspecifiedDimensions().width
-        let heights = lineHeights(subviews, cellWidth: cellWidth(width))
+        let heights = lineHeights(subviews, width: width, cache: &cache)
         let height = heights.reduce(0, +) + spacing * CGFloat(max(heights.count - 1, 0))
         return CGSize(width: width, height: height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let step = max(columns, 1)
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
         let cell = cellWidth(bounds.width)
         var y = bounds.minY
-        for (line, height) in lineHeights(subviews, cellWidth: cell).enumerated() {
+        for (line, height) in lineHeights(subviews, width: bounds.width, cache: &cache).enumerated() {
             for column in 0..<step {
                 let index = line * step + column
                 guard index < subviews.count else { break }

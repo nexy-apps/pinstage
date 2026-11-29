@@ -8,7 +8,6 @@ public enum StripMode: String, CaseIterable, Codable, Sendable, Identifiable {
     case autoHide
 
     public var id: String { rawValue }
-
 }
 
 /// ストリップとステージの位置の計算

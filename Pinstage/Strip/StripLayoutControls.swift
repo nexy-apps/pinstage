@@ -49,13 +49,13 @@ struct LayoutChoiceItems: View {
     var body: some View {
         Section("用意した型") {
             ForEach(LayoutKind.allCases) { kind in
-                toggle(String(localized: kind.title), choice: .builtIn(kind))
+                toggle(.builtIn(kind))
             }
         }
         if !customLayouts.isEmpty {
             Section("登録した型") {
                 ForEach(customLayouts) { custom in
-                    toggle(custom.name, choice: .custom(custom.id))
+                    toggle(.custom(custom.id))
                 }
             }
         }
@@ -66,8 +66,9 @@ struct LayoutChoiceItems: View {
         }
     }
 
-    private func toggle(_ title: String, choice: LayoutChoice) -> some View {
-        Toggle(title, isOn: Binding(
+    /// 型の 1 行（名前は LayoutChoice から。用意した型は訳した名前、登録した型は付けた名前）
+    private func toggle(_ choice: LayoutChoice) -> some View {
+        Toggle(choice.title(customLayouts: customLayouts), isOn: Binding(
             get: { current == choice },
             set: { _ in select(choice) }
         ))

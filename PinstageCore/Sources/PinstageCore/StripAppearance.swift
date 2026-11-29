@@ -49,7 +49,6 @@ public enum StripDisplays: String, CaseIterable, Codable, Sendable, Identifiable
     case mainOnly
 
     public var id: String { rawValue }
-
 }
 
 /// ウインドウバーのデスクトップボタンの並べ方。ショートカットで開く一覧の設定とは別。

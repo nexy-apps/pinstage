@@ -10,7 +10,7 @@ struct AutomationSettingsView: View {
     private static let scheme = Bundle.main.urlScheme
 
     /// グループ以外の操作の URL（URL の操作の名前は訳さない。配ったあとに変えないもの。説明と、名前の見本だけを訳す）
-    private static let commandURLs: [(title: String, url: String)] = ([
+    private static let commands: [(title: LocalizedStringResource, path: String)] = [
         ("ウインドウバーを切り替える", "strip/toggle"),
         ("ウインドウバーを出す", "strip/show"),
         ("ウインドウバーを隠す", "strip/hide"),
@@ -18,7 +18,7 @@ struct AutomationSettingsView: View {
         ("次のグループを呼び出す", "group/next"),
         ("前のグループを呼び出す", "group/previous"),
         ("ステージをグループとして保存", "save?name=\(String(localized: "名前"))"),
-    ] as [(LocalizedStringResource, String)]).map { (title: String(localized: $0.0), url: "\(scheme)://\($0.1)") }
+    ]
 
     var body: some View {
         SettingsPane {
@@ -46,8 +46,8 @@ struct AutomationSettingsView: View {
             }
 
             Section("そのほかの操作の URL") {
-                ForEach(Self.commandURLs, id: \.url) { command in
-                    URLRow(title: command.title, url: command.url)
+                ForEach(Self.commands, id: \.path) { command in
+                    URLRow(title: String(localized: command.title), url: "\(Self.scheme)://\(command.path)")
                 }
             }
         }
