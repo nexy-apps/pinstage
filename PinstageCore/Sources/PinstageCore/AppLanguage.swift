@@ -22,7 +22,7 @@ public enum AppLanguage: String, CaseIterable, Sendable {
 
     /// アプリの設定の `AppleLanguages` から読む。どれにも当たらなければ（書いていない・ほかの言語）、自動
     public init(appleLanguages: [String]?) {
-        switch appleLanguages?.first.map(Self.languageCode) {
+        switch appleLanguages?.first.flatMap(Self.languageCode) {
         case "ja": self = .japanese
         case "en": self = .english
         default: self = .automatic
@@ -35,12 +35,12 @@ public enum AppLanguage: String, CaseIterable, Sendable {
     /// - Parameter systemLanguages: Mac 全体の言語の設定（優先する順）
     public func interfaceLanguage(systemLanguages: [String]) -> String {
         let first = appleLanguages?.first ?? systemLanguages.first
-        return first.map(Self.languageCode) == "ja" ? "ja" : "en"
+        return first.flatMap(Self.languageCode) == "ja" ? "ja" : "en"
     }
 
     /// 「en-US」「zh-Hans-CN」のような言語の名前から、頭の言語の部分（「en」「zh」）を取り出す
-    static func languageCode(_ identifier: String) -> String {
-        String(identifier.prefix { $0 != "-" && $0 != "_" }).lowercased()
+    static func languageCode(_ identifier: String) -> String? {
+        Locale.Language(identifier: identifier).languageCode?.identifier
     }
 }
 

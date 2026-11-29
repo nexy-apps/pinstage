@@ -84,6 +84,12 @@ protocol SettingsOption: CaseIterable, Hashable {
     var title: LocalizedStringResource { get }
 }
 
+extension SettingsOption {
+    /// 不具合・改善の依頼の報告に送る名前。画面の言語によらず、訳す前の日本語（String Catalog のキー）にする
+    /// （報告の中身は日本語のまま。Pin シリーズの決まり 16 の節）
+    var reportName: String { title.key }
+}
+
 /// 選択肢をすべて並べた Picker
 struct OptionPicker<Option: SettingsOption>: View where Option.AllCases: RandomAccessCollection {
     let title: LocalizedStringResource

@@ -27,24 +27,26 @@ NAME="$(basename "${ZIP}" .zip)"
 cp "${ZIP}" "${STAGE}/${NAME}.zip"
 # この版の変更から、HTML のコメント（書き方の覚え書き）の行を除いて、zip と同じ名前で置く（generate_appcast が、同じ名前の .md を拾う）。
 # 「**English:**」の行があれば、その前（日本語）だけを置き、後ろ（英語）は別のファイルにして、版の一覧を作ったあとで足す
-ENGLISH_LINE="$(grep -n '^\*\*English:\*\*' "${NOTES}" | head -n 1 | cut -d: -f1 || true)"
+CLEAN_NOTES="${STAGE}/notes.md"
+grep -v '^<!--.*-->$' "${NOTES}" > "${CLEAN_NOTES}"
+ENGLISH_LINE="$(grep -n '^\*\*English:\*\*' "${CLEAN_NOTES}" | head -n 1 | cut -d: -f1 || true)"
 ENGLISH_FILE=""
 if [ -n "${ENGLISH_LINE}" ]; then
-  head -n "$((ENGLISH_LINE - 1))" "${NOTES}" | grep -v '^<!--.*-->$' > "${STAGE}/${NAME}.md"
+  head -n "$((ENGLISH_LINE - 1))" "${CLEAN_NOTES}" > "${STAGE}/${NAME}.md"
   # 見出しの版は、日本語の見出し「## この版の変更（0.1.9）」から取る
-  VERSION_TEXT="$(sed -n 's/^## この版の変更（\(.*\)）.*$/\1/p' "${NOTES}" | head -n 1)"
+  VERSION_TEXT="$(sed -n 's/^## この版の変更（\(.*\)）.*$/\1/p' "${CLEAN_NOTES}" | head -n 1)"
   ENGLISH_FILE="${STAGE}/english.md"
   {
     if [ -n "${VERSION_TEXT}" ]; then echo "## What’s New in ${VERSION_TEXT}"; else echo "## What’s New"; fi
     echo
-    tail -n "+${ENGLISH_LINE}" "${NOTES}" | sed '1s/^\*\*English:\*\* *//' | grep -v '^<!--.*-->$'
+    tail -n "+${ENGLISH_LINE}" "${CLEAN_NOTES}" | sed '1s/^\*\*English:\*\* *//'
   } > "${ENGLISH_FILE}"
   if grep -q ']]>' "${ENGLISH_FILE}"; then
     echo "英語の説明に「]]>」があると、版の一覧に埋め込めません。" >&2
     exit 1
   fi
 else
-  grep -v '^<!--.*-->$' "${NOTES}" > "${STAGE}/${NAME}.md"
+  cp "${CLEAN_NOTES}" "${STAGE}/${NAME}.md"
 fi
 
 KEY_ARGS=()
