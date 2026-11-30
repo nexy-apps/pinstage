@@ -397,7 +397,7 @@ final class StageController {
     }
 
     /// ダブルクリック: そのウインドウだけを、ステージいっぱいに広げて出す（並べ方の型にかかわらず）。
-    /// 広げた状態は、もう一度ダブルクリックするまで保つ（あいだにほかのウインドウを出したり並べたりしても、1 枚だけで出すとまた広がる。frames）。
+    /// 広げた状態は、もう一度ダブルクリックするか、ほかのウインドウと一緒に並べるまで保つ（あいだにほかのウインドウを 1 枚だけ出しても、戻ってきたらまた広がる。frames・applyStage）。
     /// もう一度ダブルクリックしたら、広げる前の大きさに戻す（決まりは PinstageCore の MaximizeToggle）
     func toggleMaximized(_ item: WindowItem, on screen: NSScreen) {
         // 1 回目のクリックで並べたあとの確かめ直しが残っていると、広げた枠を 1 回目の枠に戻してしまうので、やめる
@@ -484,10 +484,14 @@ final class StageController {
         focusSyncTask = nil
     }
 
+    /// 前面のアプリ（ウインドウを扱えるアプリのときだけ。Pinstage 自身などは nil）
+    private var frontmostManageablePID: pid_t? {
+        guard let app = NSWorkspace.shared.frontmostApplication, app.hasManageableWindows else { return nil }
+        return app.processIdentifier
+    }
+
     private func syncFocusedWindow(ignoring raisedPIDs: Set<pid_t> = []) {
-        guard isTrusted, raiseTask == nil,
-              let app = NSWorkspace.shared.frontmostApplication, app.hasManageableWindows else { return }
-        let pid = app.processIdentifier
+        guard isTrusted, raiseTask == nil, let pid = frontmostManageablePID else { return }
         if lastFocus?.pid != pid { lastFocus = (pid, nil) }
         guard let focused = AXWindow.focusedWindow(of: pid), lastFocus?.window != focused else { return }
         // 自分で並べた直後は、そのアプリが一時的に別のウインドウを前に出しても選択を崩さない。
@@ -519,10 +523,9 @@ final class StageController {
     func selectOnlyActiveWindow(on screen: NSScreen) {
         guard isTrusted, raiseTask == nil else { return }
         var next = board
-        if let app = NSWorkspace.shared.frontmostApplication, app.hasManageableWindows,
-           let focused = AXWindow.focusedWindow(of: app.processIdentifier), !AXWindow.isFullScreen(focused),
-           let (item, entry) = visibleFocus(focused, pid: app.processIdentifier) {
-            lastFocus = (app.processIdentifier, focused)
+        if let pid = frontmostManageablePID, let focused = AXWindow.focusedWindow(of: pid), !AXWindow.isFullScreen(focused),
+           let (item, entry) = visibleFocus(focused, pid: pid) {
+            lastFocus = (pid, focused)
             next.followFocus(of: item.id, on: Self.displayKey(focusScreen(focused, entry: entry) ?? screen))
         } else {
             next.clearSelection(on: Self.displayKey(screen))
@@ -552,6 +555,11 @@ final class StageController {
         let items = stageItems(on: screen)
         guard !items.isEmpty else { return }
         let area = stageArea(on: screen)
+        // ダブルクリックで広げたウインドウも、ほかのウインドウと一緒に並べたら、広げた状態を終える
+        // （並べたあとにそのウインドウだけを出しても、もう広げない。ほかのウインドウを 1 枚だけ出して戻ってきたときは、広げたまま）
+        if items.count > 1 {
+            for item in items { maximizeMemories[item.id] = nil }
+        }
         let restored = Set(items.filter { AXWindow.prepareToShow($0.id, pid: $0.pid) }.map(\.id))
         let placements = Array(zip(items, frames(for: items, in: area, stage: stage)))
         for (item, frame) in placements {
@@ -640,8 +648,8 @@ final class StageController {
 
     /// ウインドウごとの枠（アクセシビリティの座標）
     private func frames(for items: [WindowItem], in area: CGRect, stage: StageBoard<AXUIElement>.Stage) -> [CGRect] {
-        // ダブルクリックで広げたウインドウを 1 枚だけで出すときは、もう一度ダブルクリックするまで、並べ方や設定によらずステージいっぱいにする
-        // （ほかのウインドウと並べたあとに戻ってきたときも。決まりは PinstageCore の MaximizeToggle）
+        // ダブルクリックで広げたウインドウを 1 枚だけで出すときは、並べ方や設定によらずステージいっぱいにする
+        // （ほかのウインドウを 1 枚だけ出したあとに戻ってきたときも。ほかと一緒に並べたら覚え書きを消すので、広げない。applyStage）
         if items.count == 1, maximizeMemories[items[0].id] != nil {
             return [area]
         }

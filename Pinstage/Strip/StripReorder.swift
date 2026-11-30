@@ -91,6 +91,19 @@ enum ReorderLayout {
 }
 
 /// 行をドラッグして、一覧の中なら並べ替え、ストリップの外なら onDropOutside。動かさずに離したらクリック
+extension View {
+    /// 何もない所のクリック（Finder と同じく、複数の選択を解くのに使う。ウインドウバーとウインドウスイッチャーで同じ）。
+    /// 手前の項目・ボタンは自分でクリックを受けるので、ここには来ない。ドラッグして離したときも来ない（落とし損ねで選択を消さない）。
+    /// ⌘ を押しながらのクリックでは呼ばない（⌘＋クリックは 1 つずつ足す・外す操作なので、押し損ねて全部消えないように）
+    func onEmptyAreaClick(perform action: @escaping () -> Void) -> some View {
+        contentShape(Rectangle())
+            .onTapGesture {
+                guard !NSEvent.modifierFlags.contains(.command) else { return }
+                action()
+            }
+    }
+}
+
 /// 動かさずに離したらクリック、少し動かしたらドラッグとして見分ける（ウインドウバーの行・ウインドウスイッチャーの項目で同じ）
 ///
 /// ジェスチャーが途中で終わったとき（onEnded が届かない）・項目が消えたときの後始末もここで行う（onCancelled）。

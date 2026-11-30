@@ -48,7 +48,7 @@ public struct StageBoard<ID: Hashable>: Equatable {
     /// - Returns: 選択が変わったか
     @discardableResult
     public mutating func followFocus(of id: ID, on display: String) -> Bool {
-        let key = stages.first { $0.value.selection.contains(id) }?.key ?? display
+        let key = key(containing: id) ?? display
         guard stage(on: key).selection.members != [id] else { return false }
         update(on: key) { $0.selection.showOnly(id) }
         return true
@@ -56,7 +56,12 @@ public struct StageBoard<ID: Hashable>: Equatable {
 
     /// そのウインドウが、どこかのディスプレイの組み合わせに入っているか
     public func contains(_ id: ID) -> Bool {
-        stages.values.contains { $0.selection.contains(id) }
+        key(containing: id) != nil
+    }
+
+    /// そのウインドウを組み合わせに入れているディスプレイ（1 つのウインドウは 1 か所だけ）
+    private func key(containing id: ID) -> String? {
+        stages.first { $0.value.selection.contains(id) }?.key
     }
 
     /// そのディスプレイの選択を空にする（ウインドウは動かさない）
