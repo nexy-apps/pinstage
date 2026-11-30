@@ -65,6 +65,8 @@ struct WindowSection: View {
             .animation(listAnimation, value: rows.map(\.id))
         }
         .scrollIndicators(.never)
+        // 一覧の余白（行の外）のクリックで、複数の選択を解く（スクロールの中は、ウインドウバーの地まで届かないため、ここでも拾う）
+        .selectsActiveWindowOnEmptyClick(stage: stage, screen: strip.screen)
         // いちばん左・右へドラッグしたときの線を引く余白
         .contentMargins(.horizontal, Self.dropMargin, for: .scrollContent)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
@@ -115,6 +117,8 @@ struct WindowSection: View {
                 .animation(listAnimation, value: rows.map(\.id))
             }
             .scrollIndicators(.never)
+            // 一覧の余白（行の外）のクリックで、複数の選択を解く（スクロールの中は、ウインドウバーの地まで届かないため、ここでも拾う）
+            .selectsActiveWindowOnEmptyClick(stage: stage, screen: strip.screen)
             // いちばん上・下へドラッグしたときの線を引く余白（アイコンが複数の列のときは、左右の端の線のために、左右も空ける）
             .contentMargins(.vertical, Self.dropMargin, for: .scrollContent)
             .contentMargins(.horizontal, tiles ? grid.sideMargin : 0, for: .scrollContent)

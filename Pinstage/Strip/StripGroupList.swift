@@ -63,6 +63,8 @@ struct GroupSection: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
             }
             .scrollIndicators(.never)
+            // 一覧の余白（行の外）のクリックで、ウインドウの複数の選択を解く
+            .selectsActiveWindowOnEmptyClick(stage: stage, screen: strip.screen)
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             // 少ないときは中身の幅、多いときは上限まで（ウインドウの一覧を潰さないように）
             .frame(width: min(contentWidth, strip.visibleFrame.width * Self.maximumBarShare))
@@ -108,6 +110,8 @@ struct GroupSection: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollIndicators(.never)
+            // 一覧の余白（行の外）のクリックで、ウインドウの複数の選択を解く
+            .selectsActiveWindowOnEmptyClick(stage: stage, screen: strip.screen)
             .scrollBounceBehavior(.basedOnSize)
             // 少ないときは中身の高さ、多いときは上限まで（ウインドウの一覧を潰さないように）
             .frame(height: min(contentHeight, maximum))

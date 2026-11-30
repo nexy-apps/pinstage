@@ -40,12 +40,31 @@ public struct StageBoard<ID: Hashable>: Equatable {
         return pruned
     }
 
-    /// 外で前に出したウインドウに選択だけを合わせる。すでに組み合わせに入っていれば、そのまま保つ。
-    /// - Returns: 選択が変わったか（並べ方は変えない）
+    /// 使い始めたウインドウ（外で前に出した・クリックした）に、選択だけを合わせる（並べ方・ウインドウの位置は変えない）。
+    ///
+    /// Finder の選択と同じく、組み合わせて出しているウインドウの 1 つを使い始めても、複数の選択を解いて、そのウインドウだけを選ぶ
+    /// （どこかのディスプレイの組み合わせに入っていれば、そのディスプレイで。入っていなければ display で）。
+    /// すでにそのウインドウだけを選んでいれば、何もしない
+    /// - Returns: 選択が変わったか
     @discardableResult
     public mutating func followFocus(of id: ID, on display: String) -> Bool {
-        guard !stages.values.contains(where: { $0.selection.contains(id) }) else { return false }
-        update(on: display) { $0.selection.showOnly(id) }
+        let key = stages.first { $0.value.selection.contains(id) }?.key ?? display
+        guard stage(on: key).selection.members != [id] else { return false }
+        update(on: key) { $0.selection.showOnly(id) }
+        return true
+    }
+
+    /// そのウインドウが、どこかのディスプレイの組み合わせに入っているか
+    public func contains(_ id: ID) -> Bool {
+        stages.values.contains { $0.selection.contains(id) }
+    }
+
+    /// そのディスプレイの選択を空にする（ウインドウは動かさない）
+    /// - Returns: 選択が変わったか
+    @discardableResult
+    public mutating func clearSelection(on display: String) -> Bool {
+        guard !stage(on: display).selection.isEmpty else { return false }
+        update(on: display) { $0.selection.replace(with: []) }
         return true
     }
 
