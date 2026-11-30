@@ -700,12 +700,9 @@ private struct DesktopPickerDropBar: View {
                     .padding(.horizontal, 10)
             }
             .help("ここに落とすと ✓ が付きます。↩ で、✓ を付けたウインドウをまとめてステージに並べます")
-            // ✓ を付けた数（ここに集めたもの。space・⌘＋クリックで付けたものも）
+            // ✓ を付けたウインドウ（ここに集めたもの。space・⌘＋クリックで付けたものも）を、並べる順にアイコンだけで並べる
             if !model.marked.isEmpty {
-                Label("\(model.marked.count) 個", systemImage: "checkmark.circle.fill")
-                    .font(.callout.monospacedDigit())
-                    .foregroundStyle(Color.accentColor)
-                    .fixedSize()
+                DesktopPickerMarkedIcons(model: model)
             }
             // 簡単な使い方。ドラッグしている間は、落としたらどうなるかだけを出す
             Text(usage)
@@ -717,7 +714,8 @@ private struct DesktopPickerDropBar: View {
             Spacer(minLength: 0)
         }
         .frame(height: WindowSwitcherLayout.dropBarHeight)
-        .opacity(model.isDragging ? 1 : 0.7)
+        // ドラッグしていない・何も集めていないときは控えめに出す（✓ を付けたアイコンは、くすませない）
+        .opacity(model.isDragging || !model.marked.isEmpty ? 1 : 0.7)
         .animation(.easeOut(duration: 0.15), value: model.isDragging)
     }
 
@@ -725,6 +723,41 @@ private struct DesktopPickerDropBar: View {
         if model.isDragging { return "ここに落とすと ✓ を付ける（↩ でまとめて並べる）" }
         if !model.marked.isEmpty { return "↩ でステージに並べる・ドラッグ・⌘＋クリック・space で足す" }
         return "ドラッグ・⌘＋クリック・space で ✓ を付けて、↩ でまとめてステージに並べる"
+    }
+}
+
+/// ✓ を付けたウインドウのアイコンの並び（付けた順＝↩ で並べる順）。押すと、そのウインドウの ✓ を外す。
+/// 帯の高さに収めるため、多いときは初めの何個かだけを出し、残りは数で示す
+private struct DesktopPickerMarkedIcons: View {
+    let model: DesktopPickerModel
+    /// アイコンを出す数の上限（残りは「+3」のように数で出す）
+    private static let maximumIcons = 8
+    private static let iconSize: CGFloat = 22
+
+    var body: some View {
+        let items = model.markedItems
+        HStack(spacing: 4) {
+            ForEach(items.prefix(Self.maximumIcons), id: \.id) { item in
+                Button {
+                    model.unmark(item)
+                } label: {
+                    WindowAppIcon(image: item.icon, size: Self.iconSize, badges: [], showsFallback: true)
+                }
+                .buttonStyle(.plain)
+                .help(String(localized: "\(item.displayTitle)（押すと ✓ を外す）"))
+                .transition(.scale.combined(with: .opacity))
+            }
+            if items.count > Self.maximumIcons {
+                Text(verbatim: "+\(items.count - Self.maximumIcons)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 6)
+        .frame(height: WindowSwitcherLayout.dropBarHeight - 4)
+        .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous))
+        .fixedSize()
+        .animation(.easeOut(duration: 0.15), value: items.map(\.id))
     }
 }
 

@@ -101,6 +101,16 @@
         }
       }
     },
+    "%@（押すと ✓ を外す）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (click to uncheck)"
+          }
+        }
+      }
+    },
     "%@（現在）" : {
       "localizations" : {
         "en" : {
@@ -159,16 +169,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Press %lld to go here"
-          }
-        }
-      }
-    },
-    "%lld 個" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld"
           }
         }
       }

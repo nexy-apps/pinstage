@@ -337,6 +337,16 @@ final class DesktopPickerModel {
         marked.contains(window.id)
     }
 
+    /// ✓ を付けたウインドウ（付けた順＝並べる順。閉じたものは除く）
+    var markedItems: [WindowItem] {
+        marked.compactMap(stage.item(for:))
+    }
+
+    /// ✓ を外す（下の帯のステージに並べたアイコンを押したとき）
+    func unmark(_ window: WindowItem) {
+        marked.removeAll { $0 == window.id }
+    }
+
     /// 選んでいるウインドウを、まとめて並べる候補に入れる・外す。
     /// ほかのアプリのウインドウを、いまのデスクトップへ連れてくることはできないので、いまのデスクトップのウインドウだけ選べる（ドラッグと同じ決まり）
     private func toggleMark(_ window: WindowItem) {
