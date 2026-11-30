@@ -74,10 +74,8 @@ extension StageController {
     /// 割り当てが変わった・閉じたなどで行き先がなくなっていれば、そのまま。
     ///
     /// いまのデスクトップにもあるウインドウ（すべてのデスクトップに割り当てたもの）を、いま見ていないデスクトップの欄から選んだときは、
-    /// 先にそのデスクトップへ移ってから前に出す（前に出すだけでは、いまのデスクトップのまま出てしまうため）。
-    /// 移るときは、そのデスクトップにだけあるウインドウのうち、いちばん前のものを先に前に出す（ほかのデスクトップのウインドウを出すときと同じ SkyLight.focus。
-    /// macOS には、デスクトップを切り替える公開の API がないため）。
-    /// 移れなかったとき（そのデスクトップにふつうのウインドウがない・移り終わらない）は、いまのデスクトップで前に出す
+    /// 先にそのデスクトップへ移ってから前に出す（前に出すだけでは、いまのデスクトップのまま出てしまうため。移り方は DesktopSwitch）。
+    /// 移れなかったときは、いまのデスクトップで前に出す
     func focusFromDesktopList(_ id: AXUIElement, on desktop: UInt64?) {
         guard isTrusted, let item = item(for: id), !hiddenWindowIDs.contains(id),
               AXWindow.isValid(id) else { return }
@@ -85,34 +83,24 @@ extension StageController {
         if let desktop, spaces?.contains(desktop) != true { return }
         let current = SkyLight.currentSpaces()
         if let desktop, !current.contains(desktop), spaces?.isDisjoint(with: current) == false,
-           let anchor = frontmostWindow(onlyOn: desktop), let anchorID = anchor.windowID,
-           SkyLight.focus(windowID: anchorID, pid: anchor.pid) {
+           let screen = screen(showing: desktop) {
             Task { @MainActor in
-                // 着くまで最大 1.5 秒待つ
-                let arrived = await Waiting.until(limit: .seconds(1.5), interval: .milliseconds(50)) {
-                    SkyLight.currentSpaces().contains(desktop)
-                }
+                let arrived = await DesktopSwitch.show(desktop, on: screen)
                 // 実機で、切り替えが効いたかを追えるように残す（開発用のビルドだけ）
-                DesktopTrace.log("スイッチャーからデスクトップへ",
-                                 arrived ? "移れた: \(desktop)（\(anchor.appName) を足がかりに）" : "移れなかった（いまのデスクトップで出す）: \(desktop)")
-                guard AXWindow.isValid(id) else { return }
-                self.showFromDesktopList(item)
+                DesktopTrace.log("スイッチャーからデスクトップへ", arrived ? "移れた: \(desktop)" : "移れなかった（いまのデスクトップで出す）: \(desktop)")
+                // 選んだウインドウを前に出してから、足がかりのウインドウを片付ける
+                if AXWindow.isValid(id) { self.showFromDesktopList(item) }
+                DesktopSwitch.finish()
             }
             return
         }
         showFromDesktopList(item)
     }
 
-    /// そのデスクトップにだけあるウインドウのうち、いちばん前のもの（そのデスクトップへ移るときの足がかり）。
-    /// すべてのデスクトップに割り当てたもの・しまってあるもの・× で閉じて隠しただけのものは使わない。なければ nil
-    private func frontmostWindow(onlyOn desktop: UInt64) -> WindowItem? {
-        let candidates = windows.filter { item in
-            item.windowID != nil && !item.isMinimized && !hiddenWindowIDs.contains(item.id) && windowSpaces?[item.id] == [desktop]
-        }
-        guard !candidates.isEmpty else { return nil }
-        let byNumber = Dictionary(candidates.compactMap { item in item.windowID.map { (Int($0), item) } }, uniquingKeysWith: { first, _ in first })
-        // すべてのウインドウの一覧は、前から後ろの順に並ぶ
-        return WindowListEntry.all().lazy.compactMap { byNumber[$0.number] }.first ?? candidates.first
+    /// そのデスクトップのあるディスプレイ（デスクトップがすべてのディスプレイにまたがる設定では、メインのディスプレイ）
+    private func screen(showing desktop: UInt64) -> NSScreen? {
+        guard let display = desktopDisplays?.first(where: { $0.spaces.contains { $0.id == desktop } }) else { return nil }
+        return NSScreen.screen(withDisplayUUID: display.identifier) ?? NSScreen.screens.first
     }
 
     /// スイッチャーで選んだウインドウを前に出す（並べ替えない）
