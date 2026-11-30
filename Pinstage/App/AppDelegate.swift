@@ -97,6 +97,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         isStarted = true
         actions.openSettings = { [weak self] tab in self?.settingsWindow.show(tab: tab) }
         actions.createLayout = { [weak self] slots in self?.editor.createNew(from: slots) }
+        actions.createLayoutForGroup = { [weak self] group, screen in
+            self?.editor.createNew { layout in
+                self?.stage.setLayout(.custom(layout.id), ofGroup: group, fallback: screen)
+            }
+        }
         actions.openSearch = { [weak self] in self?.search.show() }
         actions.openWindowSwitcher = { [weak self] desktop, strip in
             self?.desktopPicker.show(desktop: desktop, from: strip)

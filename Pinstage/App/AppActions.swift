@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import PinstageCore
 
 /// 押されたときにすること（設定画面・型の編集画面を開くなど。ストリップの中身から呼ぶ）
@@ -6,6 +6,9 @@ final class AppActions {
     var openSettings: (SettingsTab?) -> Void = { _ in }
     /// 型の編集画面で、新しい型を作る（並びがあれば、そこから始める）
     var createLayout: ([UnitRect]) -> Void = { _ in }
+    /// 型の編集画面で新しい型を作り、保存したら、そのグループの並べ方にする（グループの右クリックの「並べ方」→「新しい型…」。
+    /// 覚えたディスプレイがつながっていなければ、渡したディスプレイに出す）
+    var createLayoutForGroup: (UUID, NSScreen) -> Void = { _, _ in }
     /// 検索の欄を出す
     var openSearch: () -> Void = {}
     /// ウインドウバーのデスクトップのボタンから、⌥Tab と同じ切り替え画面を、そのウインドウバーのディスプレイに出す。

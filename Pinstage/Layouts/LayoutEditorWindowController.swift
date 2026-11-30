@@ -12,12 +12,13 @@ final class LayoutEditorWindowController {
     }
 
     /// 新しい型を作る（slots があれば、その並びから始める）
-    func createNew(from slots: [UnitRect] = []) {
+    /// - Parameter saved: 保存したあとにすること（グループの並べ方にするなど。キャンセルしたら呼ばない）
+    func createNew(from slots: [UnitRect] = [], then saved: ((CustomLayout) -> Void)? = nil) {
         let layout = CustomLayout(
             name: stage.library.nextCustomLayoutName(prefix: .layout),
             slots: slots.isEmpty ? LayoutEditing.templates[0].slots : slots
         )
-        open(layout, title: "新しい型")
+        open(layout, title: "新しい型", then: saved)
     }
 
     /// 登録した型を直す
@@ -25,13 +26,14 @@ final class LayoutEditorWindowController {
         open(layout, title: "型を編集")
     }
 
-    private func open(_ layout: CustomLayout, title: LocalizedStringResource) {
+    private func open(_ layout: CustomLayout, title: LocalizedStringResource, then saved: ((CustomLayout) -> Void)? = nil) {
         let view = LayoutEditorView(
             layout: layout,
             aspectRatio: Self.stageAspectRatio(stage: stage),
             onSave: { [weak self] edited in
                 self?.stage.saveCustomLayout(edited)
                 self?.window.close()
+                saved?(edited)
             },
             onCancel: { [weak self] in self?.window.close() }
         )
