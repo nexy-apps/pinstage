@@ -55,6 +55,12 @@ struct SwitcherSettingsView: View {
                     selection: $stage.windowSwitcherSettings.displaySize,
                     segmented: true
                 )
+                Toggle(isOn: $stage.windowSwitcherSettings.showsGroups) {
+                    SettingTitle(
+                        "グループを表示",
+                        info: "各デスクトップの欄のウインドウの下に、そのデスクトップのウインドウバーに並ぶグループを並べます（「まとめて表示」では、いまのデスクトップのグループをいちばん下に）。選んで ↩ かクリックすると、そのグループを呼び出します。オフにしても、下の帯へのドラッグでグループに足すことはできます。"
+                    )
+                }
             }
 
             Section {

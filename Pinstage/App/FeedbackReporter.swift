@@ -83,6 +83,7 @@ struct FeedbackReporter {
             fromSwitcher("グループ分け") { $0.grouping.reportName },
             fromSwitcher("見た目") { $0.appearance.reportName },
             fromSwitcher("大きさ") { $0.displaySize.reportName },
+            fromSwitcher("グループを表示") { onOff($0.showsGroups) },
             // ショートカット（キーそのものは送らず、件数だけ）
             .init(name: "ショートカット：初期設定から変えたもの",
                   value: FeedbackContext.countOrNone(shortcuts.bindings.changedActions.count), initial: FeedbackContext.countOrNone(0)),

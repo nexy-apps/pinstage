@@ -4,7 +4,7 @@ import Testing
 
 @Suite("ウインドウスイッチャー")
 struct WindowSwitcherTests {
-    @Test("初期値はデスクトップ別・アイコンだけ・中。グループ分け・見た目・大きさを別々に保存する")
+    @Test("初期値はデスクトップ別・アイコンだけ・中・グループを並べる。グループ分け・見た目・大きさ・グループを並べるかを別々に保存する")
     func settings() throws {
         let suite = "PinstageTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
@@ -13,9 +13,11 @@ struct WindowSwitcherTests {
         #expect(settings.grouping == .byDesktop)
         #expect(settings.appearance == .icons)
         #expect(settings.displaySize == .medium)
+        #expect(settings.showsGroups)
         settings.grouping = .flat
         settings.appearance = .list
         settings.displaySize = .large
+        settings.showsGroups = false
         settings.save(to: defaults)
         #expect(WindowSwitcherSettings(defaults: defaults) == settings)
         defaults.set("invalid", forKey: "windowSwitcher.appearance")
@@ -24,6 +26,7 @@ struct WindowSwitcherTests {
         #expect(WindowSwitcherSettings(defaults: defaults).displaySize == .large)
         defaults.set("invalid", forKey: "windowSwitcher.displaySize")
         #expect(WindowSwitcherSettings(defaults: defaults).displaySize == .medium)
+        #expect(!WindowSwitcherSettings(defaults: defaults).showsGroups)
         #expect(StripSettings(defaults: defaults) == .default)
     }
 

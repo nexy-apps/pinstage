@@ -201,6 +201,11 @@ final class DesktopPickerModel {
         stage.windowSwitcherSettings.confirmation
     }
 
+    /// 各デスクトップの欄の最下部に、グループを並べるか（設定の「ウインドウスイッチャー」→「グループを表示」）
+    var showsGroups: Bool {
+        stage.windowSwitcherSettings.showsGroups
+    }
+
     var isWaitingForModifierRelease: Bool { release.isWaiting }
 
     /// サムネイルを選んでいるのに、画面収録の許可がないため、アイコンだけで表示しているか
@@ -451,14 +456,14 @@ final class DesktopPickerModel {
         if grouping == .flat {
             var section = flatSection(focusHistory.ordered(ids).compactMap { items[$0] }, spaces: spaces, membership: membership)
             // まとめて表示では、開いたディスプレイのいまのデスクトップのグループ（下の帯と同じ）を、最下部に並べる
-            section.groups = dropGroups.filter { filter.matches(title: $0.name, appName: "") }
+            section.groups = showsGroups ? dropGroups.filter { filter.matches(title: $0.name, appName: "") } : []
             return unlabelledGroup([section])
         }
         let index = DesktopWindowList(windows: ids, membership: membership, desktops: Set(spaces.map(\.id)))
         let groups: [DesktopPickerDisplayGroup] = spaceGroups.compactMap { group in
             group.compactMapItems { space in
                 let windows = (index.byDesktop[space.id] ?? []).compactMap { items[$0] }
-                let groups = stage.groups(onDesktop: space.id).filter { filter.matches(title: $0.name, appName: "") }
+                let groups = showsGroups ? stage.groups(onDesktop: space.id).filter { filter.matches(title: $0.name, appName: "") } : []
                 // 絞り込み中は、合うもののないデスクトップやディスプレイの枠を出さない。
                 guard query.isEmpty || !windows.isEmpty || !groups.isEmpty else { return nil }
                 return DesktopPickerSection(id: .desktop(space.id), title: space.name.title, isCurrent: space.isCurrent,
