@@ -1,20 +1,16 @@
-## この版の変更（0.3.0）
+## この版の変更（0.3.1）
 
 <!-- 出すたびに、この版の変更に書き直す（make publish が、リリースの説明の先頭と、アプリの中の更新の画面に入れる） -->
 <!-- 書き方は Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 7 の節）：小見出しは「新しいこと → 変えたこと → 直したこと」のうちあるものだけ。各行は「**一言。** くわしい説明」。最後に **English:** で変更だけを短く（この行から後ろは、英語の人のアプリの更新の画面にも出る）。更新のしかた・「設定は残る」は書かない（release-notes.md にある） -->
 
 ### 新しいこと
 
-- **英語の画面で使えるようにしました。** Mac のいちばん上の言語が日本語なら日本語、それ以外なら英語で出ます。メニュー・設定・ウインドウバー・ウインドウスイッチャー・検索・編集画面のほか、不具合の報告・改善の依頼のフォームと、「ショートカット」アプリの操作も英語になります
-- **設定で画面の言語を選べるようにしました。** 設定の「一般」→「言語」で、「自動」「日本語」「English」から選べます。変えると、選んだ言語で「開き直す」の案内が出て、押すとその言語で開き直します（ウインドウバー・グループ・ウインドウの並び順はそのまま残ります）
+- **ウインドウバーのダブルクリックで広げたウインドウを、もう一度ダブルクリックすると元の大きさに戻るようにしました。** 広げたあとにウインドウを動かしたり大きさを変えたりしていたら、戻さずにもう一度広げます
+- **ウインドウスイッチャーで、すべてのデスクトップに割り当てたウインドウを、いま見ていないデスクトップの欄から選ぶと、そのデスクトップへ移るようにしました。** 前は、いまのデスクトップのまま前に出ていました。行き先のデスクトップにほかのウインドウがなくても移ります
 
 ### 変えたこと
 
-- **名前を入れずに保存したグループ・型の仮の名前を、画面の言語に合わせるようにしました。** 英語の画面では「Group 1」「My Layout 1」のようになります。すでに付いている名前は、そのまま残ります
+- **ウインドウスイッチャーの「デスクトップ別」の並び順を、いつも同じにしました。** 前は、いま見ているデスクトップが先頭に来るので、開くたびに並びが変わっていました。いま見ているデスクトップは、色の付いた枠と「現在」の印で示します
+- **ウインドウスイッチャーを開いたとき、いま使っているウインドウが選ばれているようにしました。** すべてのデスクトップに割り当てたウインドウなら、いま見ているデスクトップの欄の行が選ばれます。すばやく ⌥Tab を押して離すと、これまでどおり 1 つ前のウインドウに戻ります
 
-### 直したこと
-
-- **アイコンの並びのウインドウバーで、タイルの間が大きく空いたり、同じアプリのまとまりの枠が途中で欠けたりすることがあったのを直しました。** ウインドウを開け閉めしたり、並べ替えたりしたあとに起きていました
-- **ソースからビルドするときの `make stop` の知らせで、pid が文字化けしていたのを直しました。**
-
-**English:** Pinstage is now available in English. It uses Japanese if your Mac's primary language is Japanese, and English otherwise — including the bug report / feature request form and the Shortcuts app actions. You can also choose the language in Settings > General > Language; click "Reopen" to switch (your Window Bar, groups, and window order are kept). Groups and layouts saved without a name are now named in the interface language ("Group 1", "My Layout 1"); existing names are kept. Fixed large gaps and broken outlines that could appear in the Window Bar's icon grid after opening, closing, or reordering windows.
+**English:** Double-clicking a window in the Window Bar now toggles: double-click again to restore the size it had before it filled the Stage. In the Window Switcher, choosing a window assigned to all desktops from another desktop's section now switches to that desktop. The Window Switcher now keeps desktops in the same order every time and highlights the current desktop with a colored frame and a "Current" badge, and it opens with the window you are using selected (a quick ⌥Tab still returns to the previous window).
