@@ -1,12 +1,14 @@
 import Foundation
 
-// ウインドウスイッチャーのドラッグ＆ドロップの決まり（グループに足す。ステージへ並べるのは、スペースで選んで ↩）
+// ウインドウスイッチャーのドラッグ＆ドロップの決まり（ステージへ入れる・グループに足す）
 //
 // ほかのアプリのウインドウは、いまのデスクトップへ連れてこられないので、運べるのはいまのデスクトップのウインドウだけ
 // （スペースの印と同じ）。別のデスクトップの欄へ落としてウインドウを移す操作は作らない。
 
-/// スイッチャーで、ウインドウを落とせる先（各デスクトップの欄のグループの項目）
+/// スイッチャーで、ウインドウを落とせる先
 public enum WindowSwitcherDropTarget: Hashable, Sendable {
+    /// ステージ（開いたディスプレイのステージに入れて、スイッチャーを閉じる）
+    case stage
     /// 保存したグループ（足す。スイッチャーは閉じない）
     case group(UUID)
 }
@@ -47,6 +49,7 @@ public struct WindowSwitcherDragRules<Window: Hashable> {
 public enum WindowSwitcherDrop {
     /// 落とせる先か（光らせるか）
     ///
+    /// - ステージ: 運んでいるものがあれば落とせる
     /// - グループ: グループに入れられるもの（アプリの識別名が分かるもの）があれば落とせる（もう入っていても光らせる。足すものがなければ何も変わらない）
     /// - 何もない所・ほかのデスクトップの欄（落とす先が nil）: 落とせない
     /// - Parameters:
@@ -54,6 +57,7 @@ public enum WindowSwitcherDrop {
     ///   - carried: 運んでいるウインドウの手がかり（グループに入れられないものは nil）
     public static func accepts(_ target: WindowSwitcherDropTarget?, carried: [WindowSignature?]) -> Bool {
         switch target {
+        case .stage: !carried.isEmpty
         case .group: carried.contains { $0 != nil }
         case nil: false
         }

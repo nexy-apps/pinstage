@@ -623,12 +623,12 @@
         }
       }
     },
-    "↩ でステージに並べる・esc で選び直す" : {
+    "↩ かドラッグでステージに並べる・esc で選び直す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press ↩ to arrange them on the Stage · esc to clear"
+            "value" : "Press ↩ or drag to arrange them on the Stage · esc to clear"
           }
         }
       }
@@ -905,22 +905,12 @@
         }
       }
     },
-    "いまのデスクトップのウインドウを、いまのデスクトップの欄のグループへ落として足す。印の付いたものをつかむと、まとめて運ぶ。スイッチャーの中をマウスで押したら、修飾キーを離しても決まらない（↩・esc で閉じる）" : {
+    "いまのデスクトップのウインドウを、下の帯のステージ（入れて閉じる）か、いまのデスクトップの欄のグループ（足す）へ落とす。印の付いたものをつかむと、まとめて運ぶ。スイッチャーの中をマウスで押したら、修飾キーを離しても決まらない（↩・esc で閉じる）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop windows from the current desktop onto a group in the current desktop’s section to add them. Dragging a selected window moves all selected windows. Once you click inside the switcher, releasing the modifier key no longer confirms (close with ↩ or esc)"
-          }
-        }
-      }
-    },
-    "いまのデスクトップのグループに落とすと足す・esc でやめる" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drop on a group on the current desktop to add · esc to cancel"
+            "value" : "Drop windows from the current desktop onto the Stage in the bar at the bottom (adds them and closes the switcher) or onto a group in the current desktop’s section (adds them). Dragging a selected window moves all selected windows. Once you click inside the switcher, releasing the modifier key no longer confirms (close with ↩ or esc)"
           }
         }
       }
@@ -941,6 +931,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save Current Arrangement as Layout"
+          }
+        }
+      }
+    },
+    "ここに落とすと、ステージに入れて閉じます（スペースで選んで ↩ と同じ）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop here to add to the Stage and close (same as selecting with space and pressing ↩)"
           }
         }
       }
@@ -1825,16 +1825,6 @@
         }
       }
     },
-    "グループへ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To a group"
-          }
-        }
-      }
-    },
     "グループを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します" : {
       "localizations" : {
         "en" : {
@@ -2111,6 +2101,16 @@
         }
       }
     },
+    "ステージに落とすと入れて閉じる・グループに落とすと足す・esc でやめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop on the Stage to add and close · Drop on a group to add · esc to cancel"
+          }
+        }
+      }
+    },
     "ステージを ${name} という名前で保存" : {
       "localizations" : {
         "en" : {
@@ -2147,6 +2147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stage Manager is on"
+          }
+        }
+      }
+    },
+    "ステージ・グループへ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To Stage or group"
           }
         }
       }

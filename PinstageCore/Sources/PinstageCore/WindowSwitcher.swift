@@ -165,6 +165,8 @@ public enum WindowSwitcherLayout {
     public static let footerHeight: CGFloat = 1 + footerSpacing + footerContentHeight
     /// 下の操作の案内の高さ
     public static let hintsHeight: CGFloat = 16
+    /// 下の帯（ドラッグで落とす先: ステージと、保存したグループ）の高さ
+    public static let dropBarHeight: CGFloat = 34
     /// いちばん低い高さ（ウインドウが少なくても、見出しと案内が窮屈にならないように）
     public static let minimumOverviewHeight: CGFloat = 220
     /// デスクトップの欄の最下部に並べるグループ: ウインドウとの間・「グループ」の小見出しの高さと、その下の間
@@ -224,12 +226,13 @@ public enum WindowSwitcherLayout {
     ///   - displayGroupCount: ディスプレイ名付きの枠を出すグループの数
     ///   - showsNotice: 画面収録の許可の案内を出すか
     ///   - showsFooter: 下に、選んでいるウインドウの名前・選んだ数を出すか
+    ///   - showsDropBar: 下に、ドラッグで落とす先の帯（ステージ・グループ）を出すか
     ///   - groupCounts: デスクトップごとの、欄の最下部に並べるグループの数（sectionCounts と同じ順。なければ 0）
     ///   - groupColumns: グループの格子の列の数
     public static func overviewHeight(
         for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize = .medium, sectionCounts: [Int], titledSections: Bool,
         columns: Int, maximumHeight: CGFloat, displayGroupCount: Int = 0, showsNotice: Bool = false, showsFooter: Bool = true,
-        groupCounts: [Int] = [], groupColumns: Int = 1
+        showsDropBar: Bool = false, groupCounts: [Int] = [], groupColumns: Int = 1
     ) -> CGFloat {
         var content = CGFloat(displayGroupCount) * (2 * displayGroupInset + displayTitleHeight + displayTitleSpacing)
         for (index, count) in sectionCounts.enumerated() {
@@ -242,6 +245,7 @@ public enum WindowSwitcherLayout {
         var height = inset * 2 + headerHeight + blockSpacing + content
         if showsNotice { height += blockSpacing + noticeHeight }
         if showsFooter { height += blockSpacing + footerHeight }
+        if showsDropBar { height += blockSpacing + dropBarHeight }
         height += blockSpacing + hintsHeight
         return min(max(height.rounded(.up), minimumOverviewHeight), max(minimumOverviewHeight, maximumHeight))
     }
