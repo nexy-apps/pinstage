@@ -91,14 +91,9 @@ struct StripView: View {
 }
 
 extension View {
-    /// ウインドウバーの何もない所のクリックで、複数の選択を解いて、いま使っているウインドウだけを選ぶ（Finder と同じ。ウインドウは動かさない）。
-    /// 行・ボタンは自分でクリックを受けるので、ここには来ない。⌘ を押しながらのクリックでは解かない（⌘＋クリックは足す・外す操作のため）
+    /// ウインドウバーの何もない所のクリックで、複数の選択を解いて、いま使っているウインドウだけを選ぶ（Finder と同じ。ウインドウは動かさない。onEmptyAreaClick）
     func selectsActiveWindowOnEmptyClick(stage: StageController, screen: NSScreen) -> some View {
-        contentShape(Rectangle())
-            .onTapGesture {
-                guard !NSEvent.modifierFlags.contains(.command) else { return }
-                stage.selectOnlyActiveWindow(on: screen)
-            }
+        onEmptyAreaClick { stage.selectOnlyActiveWindow(on: screen) }
     }
 }
 

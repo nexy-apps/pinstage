@@ -484,10 +484,14 @@ final class StageController {
         focusSyncTask = nil
     }
 
+    /// 前面のアプリ（ウインドウを扱えるアプリのときだけ。Pinstage 自身などは nil）
+    private var frontmostManageablePID: pid_t? {
+        guard let app = NSWorkspace.shared.frontmostApplication, app.hasManageableWindows else { return nil }
+        return app.processIdentifier
+    }
+
     private func syncFocusedWindow(ignoring raisedPIDs: Set<pid_t> = []) {
-        guard isTrusted, raiseTask == nil,
-              let app = NSWorkspace.shared.frontmostApplication, app.hasManageableWindows else { return }
-        let pid = app.processIdentifier
+        guard isTrusted, raiseTask == nil, let pid = frontmostManageablePID else { return }
         if lastFocus?.pid != pid { lastFocus = (pid, nil) }
         guard let focused = AXWindow.focusedWindow(of: pid), lastFocus?.window != focused else { return }
         // 自分で並べた直後は、そのアプリが一時的に別のウインドウを前に出しても選択を崩さない。
@@ -519,10 +523,9 @@ final class StageController {
     func selectOnlyActiveWindow(on screen: NSScreen) {
         guard isTrusted, raiseTask == nil else { return }
         var next = board
-        if let app = NSWorkspace.shared.frontmostApplication, app.hasManageableWindows,
-           let focused = AXWindow.focusedWindow(of: app.processIdentifier), !AXWindow.isFullScreen(focused),
-           let (item, entry) = visibleFocus(focused, pid: app.processIdentifier) {
-            lastFocus = (app.processIdentifier, focused)
+        if let pid = frontmostManageablePID, let focused = AXWindow.focusedWindow(of: pid), !AXWindow.isFullScreen(focused),
+           let (item, entry) = visibleFocus(focused, pid: pid) {
+            lastFocus = (pid, focused)
             next.followFocus(of: item.id, on: Self.displayKey(focusScreen(focused, entry: entry) ?? screen))
         } else {
             next.clearSelection(on: Self.displayKey(screen))
