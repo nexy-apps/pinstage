@@ -111,8 +111,6 @@ final class DesktopPickerModel {
     private(set) var flashingGroup: UUID?
     /// 下の行に出す、ドラッグの知らせ（グループに足した・運べない）。キーを押すか、次のドラッグで消す
     private(set) var dragNotice: String?
-    /// 下の帯の「ステージ」の枠（DesktopPickerDrop.space の座標。下の帯が描いたときに覚える）
-    @ObservationIgnored var stageDropFrame: CGRect?
     /// 欄のグループの項目の枠（DesktopPickerDrop.space の座標。落とせるものだけ。すべてのデスクトップのグループは、いくつもの欄に出るので、行ごとに覚える）
     @ObservationIgnored var groupDropFrames: [DesktopPickerRowID: CGRect] = [:]
     /// 一覧の見えている範囲（スクロールで隠れたグループの項目には落とさない）
@@ -282,7 +280,6 @@ final class DesktopPickerModel {
             maximumHeight: (visible.height * WindowSwitcherLayout.maximumHeightShare).rounded(.down),
             displayGroupCount: displayCount,
             showsNotice: isMissingThumbnailPermission,
-            showsDropBar: stage.isTrusted,
             groupCounts: sections.map(\.groups.count), groupColumns: groupColumns
         )
         return CGSize(width: width, height: height)
@@ -397,15 +394,12 @@ final class DesktopPickerModel {
         if target != drag.target { drag.target = target }
     }
 
-    /// 離した。ステージなら入れて閉じる（スペースで印を付けて ↩ と同じ）。グループなら足して、開いたまま光らせる。ほかの所では何もしない
+    /// 離した。グループなら足して、開いたまま光らせる。ほかの所では何もしない（ステージへ並べるのは、スペースで選んで ↩）
     func endDrag(at location: CGPoint) {
         guard let drag else { return }
         let target = acceptedTarget(at: location, for: drag)
         cancelDrag()
         switch target {
-        case .stage:
-            onClose()
-            stage.present(drag.items, on: screen)
         case .group(let id):
             let name = stage.library.group(id: id)?.name ?? String(localized: singleGroupWord)
             let added = stage.addWindows(drag.items, toGroup: id)
@@ -440,9 +434,7 @@ final class DesktopPickerModel {
 
     /// その位置の、落とせる先（スクロールで隠れたグループ・落とせない先は nil）
     private func acceptedTarget(at point: CGPoint, for drag: DesktopPickerDragSession) -> WindowSwitcherDropTarget? {
-        let target = stageDropFrame?.contains(point) == true
-            ? WindowSwitcherDropTarget.stage
-            : groupDrop(at: point).map(WindowSwitcherDropTarget.group)
+        let target = groupDrop(at: point).map(WindowSwitcherDropTarget.group)
         return target.flatMap { drag.accepts($0) ? $0 : nil }
     }
 

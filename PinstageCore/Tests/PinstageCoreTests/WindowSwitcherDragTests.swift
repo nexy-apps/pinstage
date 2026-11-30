@@ -37,16 +37,14 @@ struct WindowSwitcherDragTests {
         #expect(rules.carried(grabbing: "all", marked: ["all", "a", "all"]) == ["all", "a"])
     }
 
-    @Test("落とせる先: ステージとグループ。何もない所・ほかのデスクトップの欄は落とせない")
+    @Test("落とせる先: グループ。何もない所・ほかのデスクトップの欄は落とせない")
     func accepts() {
         let signature = WindowSignature(bundleID: "com.apple.Safari", title: "資料")
         let group = WindowSwitcherDropTarget.group(UUID())
-        #expect(WindowSwitcherDrop.accepts(.stage, carried: [signature]))
         #expect(WindowSwitcherDrop.accepts(group, carried: [signature, nil]))
         #expect(!WindowSwitcherDrop.accepts(nil, carried: [signature]))
         // 運んでいるものがない・グループに入れられるものがない
-        #expect(!WindowSwitcherDrop.accepts(.stage, carried: []))
-        #expect(WindowSwitcherDrop.accepts(.stage, carried: [nil]))
+        #expect(!WindowSwitcherDrop.accepts(group, carried: []))
         #expect(!WindowSwitcherDrop.accepts(group, carried: [nil]))
     }
 
@@ -68,13 +66,5 @@ struct WindowSwitcherDragTests {
         #expect(library.groups[0].members == [safari, notes, code])
         let unknown = library.addMembers([code], toGroup: UUID())
         #expect(unknown == 0)
-    }
-
-    @Test("下の帯（落とす先）を出すときは、その分だけ高くする")
-    func dropBarHeight() {
-        typealias Layout = WindowSwitcherLayout
-        let plain = Layout.overviewHeight(for: .list, sectionCounts: [6], titledSections: false, columns: 1, maximumHeight: 900)
-        let withBar = Layout.overviewHeight(for: .list, sectionCounts: [6], titledSections: false, columns: 1, maximumHeight: 900, showsDropBar: true)
-        #expect(withBar == plain + Layout.blockSpacing + Layout.dropBarHeight)
     }
 }

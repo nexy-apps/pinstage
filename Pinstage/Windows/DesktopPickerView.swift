@@ -65,8 +65,6 @@ struct DesktopPickerView: View {
                         if let selected = model.selected { proxy.scrollTo(selected) }
                     }
                 }
-                // ドラッグで落とす先（ステージ・グループ）。ウインドウの一覧を狭めないよう、下の帯に出す
-                DesktopPickerDropBar(model: model)
                 footer(target)
             }
             DesktopPickerHints()
@@ -266,14 +264,14 @@ struct DesktopPickerView: View {
                 if model.isDragging {
                     Image(systemName: "hand.draw").foregroundStyle(Color.accentColor)
                     Text("\(model.drag?.items.count ?? 0) 個を運んでいます")
-                    Text("ステージに落とすと入れて閉じる・グループに落とすと足す・esc でやめる").foregroundStyle(.secondary)
+                    Text("いまのデスクトップのグループに落とすと足す・esc でやめる").foregroundStyle(.secondary)
                 } else if let notice = model.dragNotice {
                     Image(systemName: "info.circle").foregroundStyle(.secondary)
                     Text(notice).lineLimit(1)
                 } else if !model.marked.isEmpty {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
                     Text("\(model.marked.count) 個を選んでいます")
-                    Text("↩ かドラッグでステージに並べる・esc で選び直す").foregroundStyle(.secondary)
+                    Text("↩ でステージに並べる・esc で選び直す").foregroundStyle(.secondary)
                 } else if case .group(let group, _) = target {
                     Image(systemName: "square.stack.3d.up").foregroundStyle(.secondary)
                     Text(group.name).lineLimit(1)
@@ -684,58 +682,6 @@ struct DesktopPickerDragActions {
     let ended: (CGPoint) -> Void
     /// ジェスチャーが途中で終わった・項目が消えた
     let cancelled: () -> Void
-}
-
-/// ドラッグで落とす先の帯（ステージ）。グループへは、各デスクトップの欄のグループの項目に落とす（DesktopPickerGroupEntry）。
-/// ドラッグしていないときは控えめに出し、ドラッグを始めたら、落とせる所を目立たせる（ポインタの下は、さらに濃く）
-private struct DesktopPickerDropBar: View {
-    let model: DesktopPickerModel
-
-    var body: some View {
-        HStack(spacing: 8) {
-            DesktopPickerDropTarget(model: model) {
-                Label("ステージ", systemImage: "rectangle.inset.filled.and.person.filled")
-                    .labelStyle(.titleAndIcon)
-                    .font(.callout)
-                    .padding(.horizontal, 10)
-            }
-            .help("ここに落とすと、ステージに入れて閉じます（スペースで選んで ↩ と同じ）")
-            Spacer(minLength: 0)
-        }
-        .frame(height: WindowSwitcherLayout.dropBarHeight)
-        .opacity(model.isDragging ? 1 : 0.7)
-        .animation(.easeOut(duration: 0.15), value: model.isDragging)
-    }
-}
-
-/// 下の帯の「ステージ」の落とす先（枠を覚え、ドラッグの間は光らせる）。
-/// ポインタの下の先は、この中で読む（変わったときに、帯全体ではなく、この先だけを描き直すため）
-private struct DesktopPickerDropTarget<Label: View>: View {
-    let model: DesktopPickerModel
-    @ViewBuilder let label: Label
-
-    var body: some View {
-        let target = WindowSwitcherDropTarget.stage
-        let isLit = model.drag?.target == target
-        let accepts = model.drag?.accepts(target) == true
-        label
-            .frame(height: WindowSwitcherLayout.dropBarHeight - 4)
-            .background(
-                isLit ? StripStyle.dropTargetFill : accepts ? Color.accentColor.opacity(0.06) : StripStyle.rowFill,
-                in: RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        isLit ? Color.accentColor : accepts ? Color.accentColor.opacity(0.6) : .clear,
-                        style: StrokeStyle(lineWidth: isLit ? 2 : 1, dash: accepts && !isLit ? [4, 3] : [])
-                    )
-                    .allowsHitTesting(false)
-            )
-            .fixedSize(horizontal: true, vertical: false)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: { model.stageDropFrame = $0 }
-            .onDisappear { model.stageDropFrame = nil }
-    }
 }
 
 /// ドラッグしている間、ポインタについて動く見本（運んでいるウインドウのアイコンを重ね、2 つ以上なら数を添える）。
