@@ -228,6 +228,43 @@ struct WindowSwitcherTests {
         #expect(Navigation.moving(from: .init(section: 0, item: 2), .down, counts: counts, columns: 3) == row2)
     }
 
+    @Test("欄ごとに列の数が違うとき（ウインドウの格子と、その下のグループの格子）、移った先の列の数で同じ列に置く")
+    func mixedColumnNavigation() {
+        typealias Navigation = WindowSwitcherNavigation
+        // デスクトップ 1 のウインドウ（5 列で 7 個）→ そのグループ（3 列で 4 個）→ デスクトップ 2 のウインドウ（5 列で 2 個）
+        let counts = [7, 4, 2]
+        let columns = [5, 3, 5]
+        let p = { (section: Int, item: Int) in Navigation.Position(section: section, item: item) }
+        // ウインドウの 2 行目の 2 列目から下へ: グループの 2 列目
+        #expect(Navigation.moving(from: p(0, 6), .down, counts: counts, columns: columns) == p(1, 1))
+        // ウインドウの 1 行目の 5 列目から下へ（2 行目にその列がない）: これまでどおり、2 行目の右端で止まる
+        #expect(Navigation.moving(from: p(0, 4), .down, counts: counts, columns: columns) == p(0, 6))
+        // グループの 2 行目（1 列目）から上へ: グループの 1 行目
+        #expect(Navigation.moving(from: p(1, 3), .up, counts: counts, columns: columns) == p(1, 0))
+        // グループの 1 行目の 3 列目から上へ: ウインドウの最後の行の 3 列目（その行は 2 個しかないので右端）
+        #expect(Navigation.moving(from: p(1, 2), .up, counts: counts, columns: columns) == p(0, 6))
+        // グループの最後の行から下へ: 次のデスクトップのウインドウ（同じ列。なければ右端）
+        #expect(Navigation.moving(from: p(1, 3), .down, counts: counts, columns: columns) == p(2, 0))
+        // 列の数を 1 つで渡したときは、これまでと同じ
+        #expect(Navigation.moving(from: p(0, 1), .down, counts: [5, 0, 6], columns: 3)
+            == Navigation.moving(from: p(0, 1), .down, counts: [5, 0, 6], columns: [3, 3, 3]))
+    }
+
+    @Test("グループのある欄は、ウインドウとの間・小見出し・グループの行の分だけ高くなる")
+    func groupsHeight() {
+        typealias Layout = WindowSwitcherLayout
+        #expect(Layout.groupsHeight(size: .medium, count: 0, columns: 3) == 0)
+        let one = Layout.groupsHeight(size: .medium, count: 3, columns: 3)
+        #expect(one == Layout.groupBlockSpacing + Layout.groupTitleHeight + Layout.groupTitleSpacing + Layout.groupTileHeight(for: .medium))
+        #expect(Layout.groupsHeight(size: .medium, count: 4, columns: 3) == one + Layout.tileSpacing + Layout.groupTileHeight(for: .medium))
+        let without = Layout.overviewHeight(for: .list, sectionCounts: [3, 3], titledSections: true, columns: 1, maximumHeight: 2000)
+        let with = Layout.overviewHeight(for: .list, sectionCounts: [3, 3], titledSections: true, columns: 1, maximumHeight: 2000,
+                                         groupCounts: [2, 0], groupColumns: 3)
+        #expect(with == without + Layout.groupsHeight(size: .medium, count: 2, columns: 3))
+        #expect(Layout.groupColumns(panelWidth: 760) >= 2)
+        #expect(Layout.groupColumns(panelWidth: 100) == 1)
+    }
+
     @Test("使えるキーの説明は 1 つの一覧から。画面の下の案内は、⌘ の組み合わせを右に分け、設定のタブだけのものは出さない")
     func keyGuide() {
         let entries = WindowSwitcherKeyGuide.Entry.allCases

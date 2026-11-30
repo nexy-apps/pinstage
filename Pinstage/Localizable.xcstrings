@@ -163,6 +163,38 @@
         }
       }
     },
+    "%lld 個のウインドウ・%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@windows@ · %2$@"
+          },
+          "substitutions" : {
+            "windows" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg window"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg windows"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld 個を運んでいます" : {
       "localizations" : {
         "en" : {
@@ -601,6 +633,16 @@
         }
       }
     },
+    "↩ で呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ↩ to recall"
+          }
+        }
+      }
+    },
     "⌘1〜3" : {
       "localizations" : {
         "en" : {
@@ -719,6 +761,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No windows match “%@”."
+          }
+        }
+      }
+    },
+    "「%@」を呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recall “%@”"
           }
         }
       }

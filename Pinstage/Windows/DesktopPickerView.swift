@@ -11,8 +11,8 @@ struct DesktopPickerView: View {
     var body: some View {
         let groups = model.displayGroups
         let sections = groups.flatMap(\.items)
-        let item = model.selectedItem(in: sections)
-        let selection = item.map { $0.0.rowID($0.1) }
+        let target = model.selectedTarget(in: sections)
+        let selection = target?.rowID
         let desktopNumbers = Dictionary(
             model.numberedDesktops(in: sections).enumerated().map { ($1.id, $0 + 1) },
             uniquingKeysWith: { first, _ in first }
@@ -64,7 +64,7 @@ struct DesktopPickerView: View {
                 }
                 // ドラッグで落とす先（ステージ・グループ）。ウインドウの一覧を狭めないよう、下の帯に出す
                 DesktopPickerDropBar(model: model)
-                footer(item)
+                footer(target)
             }
             DesktopPickerHints()
         }
@@ -155,6 +155,33 @@ struct DesktopPickerView: View {
                     rows(in: section, selection: selection)
                 }
             }
+            if !section.groups.isEmpty {
+                groupsBlock(in: section, selection: selection)
+                    // ウインドウとの間を、欄の中の間（sectionTitleSpacing）より広げる（WindowSwitcherLayout.groupsHeight と同じ寸法）
+                    .padding(.top, Layout.groupBlockSpacing - Layout.sectionTitleSpacing)
+            }
+        }
+    }
+
+    /// 欄の最下部のグループ（ウインドウとは分けて、「グループ」の小見出しの下に格子で並べる。選ぶ・押すと、そのグループを呼び出す）
+    private func groupsBlock(in section: DesktopPickerSection, selection: DesktopPickerRowID?) -> some View {
+        let running = NSWorkspace.shared.runningBundleIDs
+        let spacing = Layout.tileSpacing
+        return VStack(alignment: .leading, spacing: Layout.groupTitleSpacing) {
+            Label { Text("グループ") } icon: { Image(systemName: "square.stack.3d.up") }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(height: Layout.groupTitleHeight)
+                .accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: model.groupColumns), spacing: spacing) {
+                ForEach(section.groups) { group in
+                    let row = section.rowID(group)
+                    DesktopPickerGroupEntry(group: group, running: running, displaySize: model.displaySize, selected: selection == row) {
+                        model.activate(group, in: section)
+                    }
+                    .id(row)
+                }
+            }
         }
     }
 
@@ -226,9 +253,10 @@ struct DesktopPickerView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// 下の行。スペースで選んだものがあれば、その数と ↩ で並べること。なければ、選んでいるウインドウの名前（アプリ・デスクトップも添える）
+    /// 下の行。スペースで選んだものがあれば、その数と ↩ で並べること。なければ、選んでいるウインドウの名前（アプリ・デスクトップも添える）、
+    /// またはグループの名前（ウインドウの数・並べ方も添える）
     @ViewBuilder
-    private func footer(_ item: (DesktopPickerSection, WindowItem)?) -> some View {
+    private func footer(_ target: DesktopPickerTarget?) -> some View {
         VStack(spacing: Layout.footerSpacing) {
             Divider()
             HStack(spacing: 8) {
@@ -243,7 +271,16 @@ struct DesktopPickerView: View {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
                     Text("\(model.marked.count) 個を選んでいます")
                     Text("↩ かドラッグでステージに並べる・esc で選び直す").foregroundStyle(.secondary)
-                } else if let (section, window) = item {
+                } else if case .group(let group, _) = target {
+                    Image(systemName: "square.stack.3d.up").foregroundStyle(.secondary)
+                    Text(group.name).lineLimit(1)
+                    Text("\(group.members.count) 個のウインドウ・\(model.stage.layoutTitle(group.layout))")
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Text("↩ で呼び出す")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else if case .window(let window, let section) = target {
                     Text(window.displayTitle).lineLimit(1)
                     if !window.title.isEmpty {
                         Text(window.appName).foregroundStyle(.secondary).lineLimit(1)
@@ -296,6 +333,48 @@ struct DesktopPickerView: View {
             }
             .onDisappear { model.setPreviewVisible(row, window: window, false) }
         }
+    }
+}
+
+/// 欄の最下部に並べるグループの項目（中身のアイコン・名前・ウインドウの数を 1 行に。選んでいるときは、ウインドウの項目と同じ青い枠）
+private struct DesktopPickerGroupEntry: View {
+    let group: StageGroup
+    let running: Set<String>
+    let displaySize: WindowSwitcherSettings.DisplaySize
+    let selected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            MemberIcons(members: group.members, running: running)
+            Text(group.name)
+                .font(.callout)
+                .lineLimit(1)
+            Spacer(minLength: 4)
+            Text("\(group.members.count)")
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 6).padding(.vertical, 1)
+                .background(Capsule().fill(Color.primary.opacity(0.08)))
+        }
+        .padding(.horizontal, 10)
+        .frame(maxWidth: .infinity, minHeight: WindowSwitcherLayout.groupTileHeight(for: displaySize),
+               maxHeight: WindowSwitcherLayout.groupTileHeight(for: displaySize), alignment: .leading)
+        .background(selected ? StripStyle.selectedFill : hovering ? StripStyle.rowHoverFill : StripStyle.rowFill,
+                    in: RoundedRectangle(cornerRadius: 10))
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(selected ? Color.accentColor.opacity(0.9) : .clear, lineWidth: 2)
+        )
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .onTapGesture(perform: action)
+        .help("「\(group.name)」を呼び出す")
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(group.name)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(.default, action)
     }
 }
 

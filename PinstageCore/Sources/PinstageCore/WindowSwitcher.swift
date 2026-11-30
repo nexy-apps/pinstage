@@ -164,6 +164,20 @@ public enum WindowSwitcherLayout {
     public static let dropBarHeight: CGFloat = 34
     /// いちばん低い高さ（ウインドウが少なくても、見出しと案内が窮屈にならないように）
     public static let minimumOverviewHeight: CGFloat = 220
+    /// デスクトップの欄の最下部に並べるグループ: ウインドウとの間・「グループ」の小見出しの高さと、その下の間
+    public static let groupBlockSpacing: CGFloat = 10
+    public static let groupTitleHeight: CGFloat = 16
+    public static let groupTitleSpacing: CGFloat = 6
+
+    /// グループ 1 つの高さ（中身のアイコンと名前を 1 行に並べる。見た目によらず同じ形）
+    public static func groupTileHeight(for size: DisplaySize) -> CGFloat { size.scaled(44) }
+
+    /// グループの格子の列の数（見た目によらず、グループのいちばん狭い幅で決める）
+    public static func groupColumns(size: DisplaySize = .medium, panelWidth: CGFloat, showsDisplayGroups: Bool = false) -> Int {
+        let minimum = size.scaled(210)
+        let usable = max(0, panelWidth - 2 * (inset + (showsDisplayGroups ? displayGroupInset : 0)))
+        return max(1, Int((usable + tileSpacing) / (minimum + tileSpacing)))
+    }
 
     public static func listRowHeight(for size: DisplaySize) -> CGFloat { size.scaled(46) }
     public static func listIconSize(for size: DisplaySize) -> CGFloat { size.scaled(30) }
@@ -208,16 +222,20 @@ public enum WindowSwitcherLayout {
     ///   - showsNotice: 画面収録の許可の案内を出すか
     ///   - showsFooter: 下に、選んでいるウインドウの名前・選んだ数を出すか
     ///   - showsDropBar: 下に、ドラッグで落とす先の帯（ステージ・グループ）を出すか
+    ///   - groupCounts: デスクトップごとの、欄の最下部に並べるグループの数（sectionCounts と同じ順。なければ 0）
+    ///   - groupColumns: グループの格子の列の数
     public static func overviewHeight(
         for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize = .medium, sectionCounts: [Int], titledSections: Bool,
         columns: Int, maximumHeight: CGFloat, displayGroupCount: Int = 0, showsNotice: Bool = false, showsFooter: Bool = true,
-        showsDropBar: Bool = false
+        showsDropBar: Bool = false, groupCounts: [Int] = [], groupColumns: Int = 1
     ) -> CGFloat {
         var content = CGFloat(displayGroupCount) * (2 * displayGroupInset + displayTitleHeight + displayTitleSpacing)
         for (index, count) in sectionCounts.enumerated() {
             if index > 0 { content += sectionSpacing }
             if titledSections { content += sectionTitleHeight + sectionTitleSpacing }
             content += bodyHeight(for: appearance, size: size, count: count, columns: columns)
+            let groups = groupCounts.indices.contains(index) ? groupCounts[index] : 0
+            content += groupsHeight(size: size, count: groups, columns: groupColumns)
         }
         var height = inset * 2 + headerHeight + blockSpacing + content
         if showsNotice { height += blockSpacing + noticeHeight }
@@ -237,6 +255,14 @@ public enum WindowSwitcherLayout {
         }
         let rows = (count + max(1, columns) - 1) / max(1, columns)
         return CGFloat(rows) * tileHeight(for: appearance, size: size) + CGFloat(rows - 1) * tileSpacing
+    }
+
+    /// デスクトップの欄の最下部のグループの高さ（ウインドウとの間・小見出しを含む。グループがなければ 0）
+    public static func groupsHeight(size: DisplaySize, count: Int, columns: Int) -> CGFloat {
+        guard count > 0 else { return 0 }
+        let rows = (count + max(1, columns) - 1) / max(1, columns)
+        return groupBlockSpacing + groupTitleHeight + groupTitleSpacing
+            + CGFloat(rows) * groupTileHeight(for: size) + CGFloat(rows - 1) * tileSpacing
     }
 
     public static func columns(
@@ -291,10 +317,18 @@ public enum WindowSwitcherNavigation {
     public static func moving(
         from current: Position, _ direction: Direction, counts: [Int], columns: Int
     ) -> Position {
+        moving(from: current, direction, counts: counts, columns: Array(repeating: columns, count: counts.count))
+    }
+
+    /// 欄ごとに列の数が違うとき（ウインドウの格子と、その下のグループの格子など）。ほかの欄へ移るときは、移った先の列の数で同じ列に置く
+    public static func moving(
+        from current: Position, _ direction: Direction, counts: [Int], columns: [Int]
+    ) -> Position {
         let section = current.section
         let item = current.item
         guard counts.indices.contains(section), (0..<max(0, counts[section])).contains(item) else { return current }
-        let width = max(1, columns)
+        let widthOf = { (index: Int) in max(1, columns.indices.contains(index) ? columns[index] : 1) }
+        let width = widthOf(section)
         let forward = direction == .right || direction == .down
         let vertical = direction == .up || direction == .down
         let next = item + (forward ? 1 : -1) * (vertical ? width : 1)
@@ -308,8 +342,9 @@ public enum WindowSwitcherNavigation {
         let other = forward ? filled.first { $0 > section } : filled.last { $0 < section }
         guard let other else { return current }
         let last = counts[other] - 1
-        let offset = vertical ? item % width : 0
-        let firstInRow = forward ? 0 : vertical ? (last / width) * width : last
+        let otherWidth = widthOf(other)
+        let offset = vertical ? min(item % width, otherWidth - 1) : 0
+        let firstInRow = forward ? 0 : vertical ? (last / otherWidth) * otherWidth : last
         return Position(section: other, item: min(firstInRow + offset, last))
     }
 }
