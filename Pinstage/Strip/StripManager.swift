@@ -328,16 +328,6 @@ final class StripManager {
         activeStrips.forEach { $0.setShown(shown) }
     }
 
-    // MARK: - デスクトップへ移る
-
-    /// そのデスクトップへ移る。そのデスクトップに置いたストリップのウインドウを前に出すと、macOS がそこへ移る
-    /// （ほかのデスクトップのウインドウを前に出すときと同じ仕組み。ストリップは隠している間も、透明にして各デスクトップに置いてある）。
-    /// 移り始めたら true。そのデスクトップにストリップがないとき（ほかのディスプレイで「メインのディスプレイだけ」にしているなど）は false
-    func showDesktop(_ space: UInt64) -> Bool {
-        guard let strip = strips.first(where: { $0.spaceID == space }) else { return false }
-        return SkyLight.focus(windowID: CGWindowID(strip.windowNumber), pid: ProcessInfo.processInfo.processIdentifier)
-    }
-
     // MARK: - 作り直す
 
     private func rebuild() {

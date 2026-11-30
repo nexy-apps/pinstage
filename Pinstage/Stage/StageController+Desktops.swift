@@ -75,7 +75,9 @@ extension StageController {
     ///
     /// いまのデスクトップにもあるウインドウ（すべてのデスクトップに割り当てたもの）を、いま見ていないデスクトップの欄から選んだときは、
     /// 先にそのデスクトップへ移ってから前に出す（前に出すだけでは、いまのデスクトップのまま出てしまうため）。
-    /// 移れなかったとき（そのデスクトップにストリップがない・移り終わらない）は、いまのデスクトップで前に出す
+    /// 移るときは、そのデスクトップにだけあるウインドウのうち、いちばん前のものを先に前に出す（ほかのデスクトップのウインドウを出すときと同じ SkyLight.focus。
+    /// macOS には、デスクトップを切り替える公開の API がないため）。
+    /// 移れなかったとき（そのデスクトップにふつうのウインドウがない・移り終わらない）は、いまのデスクトップで前に出す
     func focusFromDesktopList(_ id: AXUIElement, on desktop: UInt64?) {
         guard isTrusted, let item = item(for: id), !hiddenWindowIDs.contains(id),
               AXWindow.isValid(id) else { return }
@@ -83,20 +85,34 @@ extension StageController {
         if let desktop, spaces?.contains(desktop) != true { return }
         let current = SkyLight.currentSpaces()
         if let desktop, !current.contains(desktop), spaces?.isDisjoint(with: current) == false,
-           showDesktop?(desktop) == true {
+           let anchor = frontmostWindow(onlyOn: desktop), let anchorID = anchor.windowID,
+           SkyLight.focus(windowID: anchorID, pid: anchor.pid) {
             Task { @MainActor in
                 // 着くまで最大 1.5 秒待つ
                 let arrived = await Waiting.until(limit: .seconds(1.5), interval: .milliseconds(50)) {
                     SkyLight.currentSpaces().contains(desktop)
                 }
-                // 実機で、ストリップを使った切り替えが効いたかを追えるように残す（開発用のビルドだけ）
-                DesktopTrace.log("スイッチャーからデスクトップへ", arrived ? "移れた: \(desktop)" : "移れなかった（いまのデスクトップで出す）: \(desktop)")
+                // 実機で、切り替えが効いたかを追えるように残す（開発用のビルドだけ）
+                DesktopTrace.log("スイッチャーからデスクトップへ",
+                                 arrived ? "移れた: \(desktop)（\(anchor.appName) を足がかりに）" : "移れなかった（いまのデスクトップで出す）: \(desktop)")
                 guard AXWindow.isValid(id) else { return }
                 self.showFromDesktopList(item)
             }
             return
         }
         showFromDesktopList(item)
+    }
+
+    /// そのデスクトップにだけあるウインドウのうち、いちばん前のもの（そのデスクトップへ移るときの足がかり）。
+    /// すべてのデスクトップに割り当てたもの・しまってあるもの・× で閉じて隠しただけのものは使わない。なければ nil
+    private func frontmostWindow(onlyOn desktop: UInt64) -> WindowItem? {
+        let candidates = windows.filter { item in
+            item.windowID != nil && !item.isMinimized && !hiddenWindowIDs.contains(item.id) && windowSpaces?[item.id] == [desktop]
+        }
+        guard !candidates.isEmpty else { return nil }
+        let byNumber = Dictionary(candidates.compactMap { item in item.windowID.map { (Int($0), item) } }, uniquingKeysWith: { first, _ in first })
+        // すべてのウインドウの一覧は、前から後ろの順に並ぶ
+        return WindowListEntry.all().lazy.compactMap { byNumber[$0.number] }.first ?? candidates.first
     }
 
     /// スイッチャーで選んだウインドウを前に出す（並べ替えない）
