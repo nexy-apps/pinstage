@@ -699,7 +699,16 @@ private struct DesktopPickerDropBar: View {
                     .font(.callout)
                     .padding(.horizontal, 10)
             }
-            .help("ここに落とすと、ステージに入れて閉じます（スペースで選んで ↩ と同じ）")
+            .help("ここに落とすと、ステージに入れて閉じます（space で ✓ を付けて ↩ と同じ）")
+            // 簡単な使い方。ドラッグしている間は、落としたらどうなるかだけを出す
+            Text(model.isDragging
+                 ? "ここに落とすと、ステージに並べて閉じる"
+                 : "ウインドウをここへドラッグするか、space で ✓ を付けて ↩ で、ステージに並べる")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .help("ウインドウをここへドラッグするか、space で ✓ を付けて ↩ で、ステージに並べる")
             Spacer(minLength: 0)
         }
         .frame(height: WindowSwitcherLayout.dropBarHeight)

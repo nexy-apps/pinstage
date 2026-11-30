@@ -935,12 +935,22 @@
         }
       }
     },
-    "ここに落とすと、ステージに入れて閉じます（スペースで選んで ↩ と同じ）" : {
+    "ここに落とすと、ステージに並べて閉じる" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop here to add to the Stage and close (same as selecting with space and pressing ↩)"
+            "value" : "Drop here to arrange on the Stage and close"
+          }
+        }
+      }
+    },
+    "ここに落とすと、ステージに入れて閉じます（space で ✓ を付けて ↩ と同じ）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop here to add to the Stage and close (same as checking with space and pressing ↩)"
           }
         }
       }
@@ -1451,6 +1461,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No windows"
+          }
+        }
+      }
+    },
+    "ウインドウをここへドラッグするか、space で ✓ を付けて ↩ で、ステージに並べる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag windows here, or check them with space and press ↩, to arrange them on the Stage"
           }
         }
       }
