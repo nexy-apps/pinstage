@@ -72,13 +72,45 @@ extension StageController {
 
     /// 並べ替えずに、選んだウインドウをそのデスクトップで前に出す。
     /// 割り当てが変わった・閉じたなどで行き先がなくなっていれば、そのまま。
+    ///
+    /// いまのデスクトップにもあるウインドウ（すべてのデスクトップに割り当てたもの）を、いま見ていないデスクトップの欄から選んだときは、
+    /// 先にそのデスクトップへ移ってから前に出す（前に出すだけでは、いまのデスクトップのまま出てしまうため）。
+    /// 移れなかったとき（そのデスクトップにストリップがない・移り終わらない）は、いまのデスクトップで前に出す
     func focusFromDesktopList(_ id: AXUIElement, on desktop: UInt64?) {
         guard isTrusted, let item = item(for: id), !hiddenWindowIDs.contains(id),
               AXWindow.isValid(id) else { return }
         if let desktop, windowSpaces?[id]?.contains(desktop) != true { return }
-        AXWindow.prepareToShow(id, pid: item.pid)
+        let current = SkyLight.currentSpaces()
+        if let desktop, !current.contains(desktop), windowSpaces?[id]?.isDisjoint(with: current) == false,
+           showDesktop?(desktop) == true {
+            Task { @MainActor in
+                let arrived = await Self.waitUntilShown(desktop)
+                // 実機で、ストリップを使った切り替えが効いたかを追えるように残す（開発用のビルドだけ）
+                DesktopTrace.log("スイッチャーからデスクトップへ", arrived ? "移れた: \(desktop)" : "移れなかった（いまのデスクトップで出す）: \(desktop)")
+                guard AXWindow.isValid(id) else { return }
+                self.showFromDesktopList(item)
+            }
+            return
+        }
+        showFromDesktopList(item)
+    }
+
+    /// スイッチャーで選んだウインドウを前に出す（並べ替えない）
+    private func showFromDesktopList(_ item: WindowItem) {
+        AXWindow.prepareToShow(item.id, pid: item.pid)
         raiseWindow(item)
         // 外から前に出したときと同じように、実際のフォーカスに青い枠だけを合わせる。
         scheduleFocusSync()
+    }
+
+    /// デスクトップの切り替えが、そのデスクトップに着くまで待つ。着いたら true（上限まで待っても着かなければ false）
+    private static func waitUntilShown(_ desktop: UInt64) async -> Bool {
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: .seconds(1.5))
+        while !SkyLight.currentSpaces().contains(desktop) {
+            guard clock.now < deadline else { return false }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return true
     }
 }

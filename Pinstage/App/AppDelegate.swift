@@ -106,6 +106,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 自動化（URL・「ショートカット」アプリ）から操作できるようにする
         AutomationCenter.shared = automation
         stage.onLibraryChanged = { PinstageShortcuts.updateAppShortcutParameters() }
+        // スイッチャーで、すべてのデスクトップに割り当てたウインドウをほかのデスクトップの欄から選んだとき、そのデスクトップへ移る
+        stage.showDesktop = { [weak self] space in self?.strips.showDesktop(space) ?? false }
 
         stage.start()
         strips.start()

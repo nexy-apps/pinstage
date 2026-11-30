@@ -96,6 +96,9 @@ final class StageController {
     @ObservationIgnored var onLibraryChanged: (() -> Void)?
     /// ストリップの設定が変わった（変わる前の設定）
     @ObservationIgnored var onStripSettingsChanged: ((StripSettings) -> Void)?
+    /// そのデスクトップへ移る（StripManager.showDesktop。移り始めたら true）。
+    /// macOS には、デスクトップを切り替える公開の API がないので、そのデスクトップに置いたストリップを使う
+    @ObservationIgnored var showDesktop: ((UInt64) -> Bool)?
 
     /// 設定を読み書きする場所（開発用の見本では、本物の設定を書き換えないように、別の場所を渡す）
     @ObservationIgnored private let defaults: UserDefaults
