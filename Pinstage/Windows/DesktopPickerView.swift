@@ -421,6 +421,14 @@ private struct DesktopPickerControls: View {
             .labelsHidden()
             .fixedSize()
             .help("グループ分け（⌘G で切り替え）")
+            // 各デスクトップの欄にグループを並べるか（設定の「グループを表示」と同じ）
+            Toggle(isOn: Binding(get: { model.showsGroups }, set: { model.setShowsGroups($0) })) {
+                Image(systemName: "square.stack.3d.up")
+                    .accessibilityLabel(Text("グループを表示"))
+            }
+            .toggleStyle(.button)
+            .fixedSize()
+            .help(model.showsGroups ? String(localized: "グループを隠す") : String(localized: "グループを表示"))
             Picker("見た目", selection: Binding(get: { model.preferredAppearance }, set: { model.setAppearance($0) })) {
                 ForEach(Array(WindowSwitcherSettings.Appearance.allCases.enumerated()), id: \.element) { index, appearance in
                     Image(systemName: appearance.symbolName)

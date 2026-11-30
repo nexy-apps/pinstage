@@ -233,6 +233,15 @@ final class DesktopPickerModel {
         relayout(preserving: item)
     }
 
+    /// 各デスクトップの欄にグループを並べるかを変える（設定の「グループを表示」と同じ値。選んでいるものはそのまま。
+    /// 選んでいたグループが消えたときは、いまのデスクトップの最初のウインドウを選ぶ）
+    func setShowsGroups(_ shows: Bool) {
+        guard shows != showsGroups else { return }
+        let item = selectedTarget(in: sections)?.rowID.item
+        stage.windowSwitcherSettings.showsGroups = shows
+        relayout(preserving: item)
+    }
+
     /// グループや表示中のウインドウを変えず、大きさと列数だけを合わせ直す。
     func setDisplaySize(_ size: WindowSwitcherSettings.DisplaySize) {
         guard size != displaySize else { return }

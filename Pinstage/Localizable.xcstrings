@@ -1915,6 +1915,16 @@
         }
       }
     },
+    "グループを隠す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide groups"
+          }
+        }
+      }
+    },
     "グループ分け" : {
       "localizations" : {
         "en" : {
@@ -2791,12 +2801,12 @@
         }
       }
     },
-    "各デスクトップの欄のウインドウの下に、そのデスクトップのウインドウバーに並ぶグループを並べます（「まとめて表示」では、いまのデスクトップのグループをいちばん下に）。選んで ↩ かクリックすると、そのグループを呼び出します。オフにしても、下の帯へのドラッグでグループに足すことはできます。" : {
+    "各デスクトップの欄のウインドウの下に、そのデスクトップのウインドウバーに並ぶグループを並べます（「まとめて表示」では、いまのデスクトップのグループをいちばん下に）。選んで ↩ かクリックすると、そのグループを呼び出します。オフにしても、下の帯へのドラッグでグループに足すことはできます。開いた画面の右上でも変えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows the groups from each desktop’s Window Bar below that desktop’s windows (with “Combined”, the current desktop’s groups appear at the bottom). Select a group and press ↩ or click it to recall it. Even when this is off, you can still add windows to a group by dragging them to the bar at the bottom."
+            "value" : "Shows the groups from each desktop’s Window Bar below that desktop’s windows (with “Combined”, the current desktop’s groups appear at the bottom). Select a group and press ↩ or click it to recall it. Even when this is off, you can still add windows to a group by dragging them to the bar at the bottom. You can also change this at the top right of the switcher."
           }
         }
       }
