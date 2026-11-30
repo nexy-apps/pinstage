@@ -354,6 +354,14 @@ final class DesktopPickerModel {
         marked.removeAll { $0 == window.id }
     }
 
+    /// 一覧の何もない所を押した。Finder と同じく、✓ をすべて外す。
+    /// ⌘ を押していたら外さない（⌘＋クリックは 1 つずつ足す・外す操作なので、押し損ねて全部消えないように）。
+    /// ドラッグして何もない所で離したときはここに来ない（落とし損ねただけで、集めたものを消さない）
+    func clickEmptySpace() {
+        guard !NSEvent.modifierFlags.contains(.command), !marked.isEmpty else { return }
+        marked = []
+    }
+
     /// 選んでいるウインドウを、まとめて並べる候補に入れる・外す。
     /// ほかのアプリのウインドウを、いまのデスクトップへ連れてくることはできないので、いまのデスクトップのウインドウだけ選べる（ドラッグと同じ決まり）
     private func toggleMark(_ window: WindowItem) {

@@ -723,12 +723,12 @@
         }
       }
     },
-    "✓ を付けておき、↩ でまとめてステージに並べる（もう一度で外す）" : {
+    "✓ を付けておき、↩ でまとめてステージに並べる（もう一度で外す。何もない所をクリックすると、すべて外す）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check windows, then press ↩ to arrange them all on the Stage (again to uncheck)"
+            "value" : "Check windows, then press ↩ to arrange them all on the Stage (again to uncheck; click an empty area to uncheck all)"
           }
         }
       }
