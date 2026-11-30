@@ -688,11 +688,22 @@ final class StageController {
 
     /// 配置は変えずに前に出す。別のデスクトップにあれば、そこへ移る。
     func raiseWindow(_ item: WindowItem) {
-        if let spaces = windowSpaces?[item.id], !spaces.isEmpty, spaces.isDisjoint(with: SkyLight.currentSpaces()),
-           let id = item.windowID ?? SkyLight.windowID(of: item.id) {
-            SkyLight.focus(windowID: id, pid: item.pid)
+        let spaces = windowSpaces?[item.id] ?? []
+        let isElsewhere = !spaces.isEmpty && spaces.isDisjoint(with: SkyLight.currentSpaces())
+        let windowID = item.windowID ?? SkyLight.windowID(of: item.id)
+        let started = ProcessInfo.processInfo.systemUptime
+        if isElsewhere, let windowID {
+            SkyLight.focus(windowID: windowID, pid: item.pid)
         }
         AXWindow.raise(item.id, pid: item.pid)
+        #if DEBUG
+        if let windowID {
+            // 前に出すのが遅いと感じたときに、ウインドウの種類ごとに比べられるよう、種類も書く
+            let kind = WindowSpaces.isOnAllDesktops(spaces) ? "すべてのデスクトップ" : isElsewhere ? "ほかのデスクトップ" : "ふつう"
+            RaiseTrace.watch(windowID: windowID, pid: item.pid, label: "\(item.bundleID ?? item.appName)（\(kind)）",
+                             started: started, requested: ProcessInfo.processInfo.systemUptime)
+        }
+        #endif
     }
 
     // MARK: - アプリのバッジ

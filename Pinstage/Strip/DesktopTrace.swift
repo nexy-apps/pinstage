@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 /// 動きの記録（開発用のビルドだけ。Release では何もしない）
 ///
@@ -39,7 +39,7 @@ enum DesktopTrace {
         return formatter
     }()
 
-    private static func write(_ line: String) {
+    static func write(_ line: String) {
         guard let handle = handle ?? open() else { return }
         handle.write(Data("\(formatter.string(from: Date())) \(line)\n".utf8))
     }
@@ -58,3 +58,35 @@ enum DesktopTrace {
     }
     #endif
 }
+
+#if DEBUG
+/// ウインドウを前に出すよう頼んでから、実際にいちばん前に出るまでの時間を記録に残す（開発用のビルドだけ）。
+/// 前に出すのが遅いときに、頼む呼び出しが遅いのか、頼んだあと macOS が出すまでが遅いのかを分けて追うため
+enum RaiseTrace {
+    /// 見張っている回（新しく頼んだら、前の回の見張りはやめる）
+    private static var watching: Task<Void, Never>?
+
+    /// - Parameters:
+    ///   - started: 前に出すよう頼み始めた時刻（systemUptime）
+    ///   - requested: 頼む呼び出しが終わった時刻
+    static func watch(windowID: CGWindowID, pid: pid_t, label: String, started: TimeInterval, requested: TimeInterval) {
+        watching?.cancel()
+        watching = Task {
+            let call = Int((requested - started) * 1000)
+            var appFront: Int?
+            // 20ms ごとに、1.5 秒まで見る
+            for _ in 0..<75 {
+                let elapsed = Int((ProcessInfo.processInfo.systemUptime - started) * 1000)
+                if appFront == nil, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid { appFront = elapsed }
+                if WindowListEntry.onScreen().first(where: \.isNormalWindow)?.number == Int(windowID) {
+                    DesktopTrace.write("前に出すまで: \(label) 呼び出し \(call)ms・アプリが前 \(appFront.map { "\($0)ms" } ?? "-")・ウインドウが前 \(elapsed)ms")
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(20))
+                if Task.isCancelled { return }
+            }
+            DesktopTrace.write("前に出すまで: \(label) 呼び出し \(call)ms・アプリが前 \(appFront.map { "\($0)ms" } ?? "-")・1.5 秒たっても前に出ない")
+        }
+    }
+}
+#endif

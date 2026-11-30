@@ -73,7 +73,7 @@ Pinstage/
 │   ├── StripLayoutControls   上の帯の並べ方のボタン（型・型を作る）と、グループを作る ＋（ステージを保存・見えている画面を記録）
 │   ├── StripStyle            ウインドウバーの見た目の共通の部品（上の帯・アイコンのボタン・見出し・検索の欄・欄の地）
 │   ├── StripPreview          開発用: 見本のデータで、ウインドウバー・編集画面・検索・設定のタブを画像に描き出す（make preview）
-│   └── DesktopTrace          開発用: 実機でしか起きない不具合を確かめるための記録（デスクトップの切り替え・サムネイル・ウインドウバーの幅・並べなかったウインドウ）を ~/Library/Logs/Pinstage/desktops.log に書く（Debug ビルドだけ。Release では何もしない）
+│   └── DesktopTrace          開発用: 実機でしか起きない不具合を確かめるための記録（デスクトップの切り替え・サムネイル・ウインドウバーの幅・並べなかったウインドウ・前に出すよう頼んでから実際に前に出るまでの時間 RaiseTrace）を ~/Library/Logs/Pinstage/desktops.log に書く（Debug ビルドだけ。Release では何もしない）
 ├── Automation/     自動化
 │   ├── AutomationCenter      URL・「ショートカット」アプリから頼まれた操作を行う（どちらも同じところを通す）
 │   └── PinstageIntents       「ショートカット」アプリに渡す操作（App Intents）・グループの一覧・Siri の言い方
