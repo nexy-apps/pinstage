@@ -70,7 +70,7 @@ final class DesktopPickerModel {
     /// - Parameters:
     ///   - appearance: 表示する見た目（サムネイルは、画面収録の許可がなければアイコンだけに読み替えたもの）
     ///   - desktop: 最初に選ぶデスクトップ（ウインドウバーのデスクトップのボタンから開いたとき。そのデスクトップの最初のウインドウを選ぶ）
-    ///   - shortcutModifiers: ショートカットで開くときの修飾キー。確定方法にかかわらず、直前のウインドウを選ぶ。ボタンから開く場合は nil。
+    ///   - shortcutModifiers: ショートカットで開くときの修飾キー。ボタンから開く場合は nil。
     init(
         stage: StageController, screen: NSScreen, thumbnails: ThumbnailStore,
         appearance: WindowSwitcherSettings.Appearance, focusing desktop: UInt64? = nil,
@@ -87,10 +87,12 @@ final class DesktopPickerModel {
             panelWidth: WindowSwitcherLayout.overviewWidth(for: appearance, visibleWidth: screen.visibleFrame.width)
         )
         previewCapture = appearance == .thumbnails ? DesktopPickerThumbnails(thumbnails: thumbnails) : nil
+        // 開いたときは、いま前にあるウインドウ（アクティブなウインドウ）を選ぶ。
+        // ウインドウバーのデスクトップの番号から開いたときだけ、そのデスクトップの最初のウインドウを選ぶ
         if let desktop {
             selectDesktop(desktop)
-        } else if shortcutModifiers != nil {
-            selectPrevious()
+        } else {
+            selectActive()
         }
         // 何も選んでいなければ、いまのデスクトップの最初のウインドウを選ぶ（並び順は変えないので、いまのデスクトップが先頭とは限らない）
         if selected == nil, let current = stage.currentSpace(on: screen) {
@@ -107,7 +109,19 @@ final class DesktopPickerModel {
             ?? Self.firstRow(in: visibleSections) { membership[$0.id]?.contains(desktop) == true }
     }
 
-    /// 直前に使っていたウインドウ（いま前にあるウインドウの、1 つ前）を選ぶ。なければ先頭
+    /// いま前にあるウインドウ（前面のアプリのフォーカスのあるウインドウ）を選ぶ。読めなければ、最後に使ったウインドウ。
+    /// スイッチャーは前面のアプリを変えないパネルで開くので、開いたときも前面のアプリのウインドウを読める。
+    /// すべてのデスクトップに割り当てたウインドウは、いまのデスクトップの欄の行を選ぶ（select の決まり）
+    private func selectActive() {
+        if let app = NSWorkspace.shared.frontmostApplication,
+           let focused = AXWindow.focusedWindow(of: app.processIdentifier), stage.item(for: focused) != nil {
+            select(focused)
+            if selected != nil { return }
+        }
+        select(focusHistory.ordered(stage.windows.map(\.id)).first)
+    }
+
+    /// 直前に使っていたウインドウ（いま前にあるウインドウの、1 つ前）を選ぶ。なければそのまま
     private func selectPrevious() {
         let open = stage.windows.map(\.id)
         let recent = focusHistory.ordered(open)
@@ -477,6 +491,14 @@ final class DesktopPickerModel {
         confirm()
     }
 
+    /// 画面を出す前に修飾キーを離していた（すばやく ⌥Tab を押して離した）。⌘Tab と同じく、1 つ前のウインドウに戻る
+    /// （画面が出たときは、アクティブなウインドウを選んでいる。それを決めても何も変わらないので、ここだけ 1 つ前を選ぶ）
+    func handleQuickRelease(_ flags: NSEvent.ModifierFlags) {
+        guard release.consumeIfReleased(flags) else { return }
+        selectPrevious()
+        confirm()
+    }
+
     func handleKey(_ event: NSEvent) -> Bool {
         clearDragNotice()
         let command = event.modifierFlags.contains(.command)
@@ -630,7 +652,7 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
     }
 
     /// ショートカット（⌥Tab）で開く。ポインタのあるディスプレイの真ん中に出す。
-    /// 直前に使っていたウインドウを選んで開く。すでにショートカットで開いていれば、確定方法にかかわらず次へ進む。
+    /// アクティブなウインドウを選んで開く。すでにショートカットで開いていれば、確定方法にかかわらず次へ進む。
     func openFromShortcut(modifiers: NSEvent.ModifierFlags) {
         if sourceStrip == nil, let model = activeModel {
             model.step(forward: true)
@@ -642,7 +664,7 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
     }
 
     /// ウインドウバーのデスクトップのボタンから開く。⌥Tab と同じ画面を、そのウインドウバーのディスプレイの真ん中に出す
-    /// - Parameter desktop: 最初に選ぶデスクトップ（nil ならまとめボタン。先頭を選ぶ）
+    /// - Parameter desktop: 最初に選ぶデスクトップ（nil ならまとめボタン。アクティブなウインドウを選ぶ）
     func show(desktop: UInt64?, from strip: StripController) {
         guard stage.stripSettings.showsDesktopList, strip.isShown, strip.isOnActiveSpace else { return }
         show(on: strip.screen, focusing: desktop, from: strip)
@@ -684,7 +706,7 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
         // 出すまでの間に修飾キーを離していたら（すばやく ⌥Tab を押して離したとき）、すぐ決める（1 つ前のウインドウに戻る）
         if model.isWaitingForModifierRelease {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak model] in
-                model?.handleFlagsChanged(NSEvent.modifierFlags)
+                model?.handleQuickRelease(NSEvent.modifierFlags)
             }
         }
     }
