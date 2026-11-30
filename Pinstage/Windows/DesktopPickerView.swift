@@ -44,6 +44,10 @@ struct DesktopPickerView: View {
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        // 一覧の何もない所（タイルの間・欄の余白）を押したら、✓ を外す（Finder と同じ）。
+                        // ウインドウ・グループの項目は自分でクリックとドラッグを受けるので、項目を押したときはここに来ない
+                        .contentShape(Rectangle())
+                        .onTapGesture { model.clickEmptySpace() }
                     }
                     // スクロールバーを出すと、行の右端（デスクトップの印）がその下に隠れるので出さない（選んだ行へは自動でスクロールする）
                     .scrollIndicators(.never)
