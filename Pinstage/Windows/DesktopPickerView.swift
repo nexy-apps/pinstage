@@ -256,7 +256,7 @@ struct DesktopPickerView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    /// 下の行。スペースで選んだものがあれば、その数と ↩ で並べること。なければ、選んでいるウインドウの名前（アプリ・デスクトップも添える）、
+    /// 下の行。✓ を付けたものがあれば、その数と ↩ で並べること。なければ、選んでいるウインドウの名前（アプリ・デスクトップも添える）、
     /// またはグループの名前（ウインドウの数・並べ方も添える）
     @ViewBuilder
     private func footer(_ target: DesktopPickerTarget?) -> some View {
@@ -371,19 +371,7 @@ private struct DesktopPickerGroupEntry: View {
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, minHeight: WindowSwitcherLayout.groupTileHeight(for: displaySize),
                maxHeight: WindowSwitcherLayout.groupTileHeight(for: displaySize), alignment: .leading)
-        .background(
-            isLit ? StripStyle.dropTargetFill : selected ? StripStyle.selectedFill : hovering ? StripStyle.rowHoverFill
-                : accepts ? Color.accentColor.opacity(0.06) : StripStyle.rowFill,
-            in: RoundedRectangle(cornerRadius: 10)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(
-                    isLit || selected ? Color.accentColor.opacity(0.9) : accepts ? Color.accentColor.opacity(0.6) : .clear,
-                    style: StrokeStyle(lineWidth: isLit || selected ? 2 : 1, dash: accepts && !isLit && !selected ? [4, 3] : [])
-                )
-                .allowsHitTesting(false)
-        )
+        .dropHighlight(cornerRadius: 10, isLit: isLit, accepts: accepts, selected: selected, hovering: hovering)
         .animation(.easeOut(duration: 0.2), value: isLit)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
@@ -506,7 +494,7 @@ private struct DesktopPickerEntry: View {
     let appBadges: [AppIconBadge]
     /// ステージに出しているか
     let isOnStage: Bool
-    /// スペースで選んでいるか（↩ でまとめてステージに並べる）
+    /// ✓ を付けているか（↩ でまとめてステージに並べる）
     let isMarked: Bool
     /// ドラッグで運んでいる途中か（薄く描く）
     let isCarried: Bool
@@ -630,7 +618,7 @@ private struct DesktopPickerEntry: View {
         }
     }
 
-    /// スペースで選んだ印
+    /// ✓ の印
     @ViewBuilder private var markCheck: some View {
         if isMarked {
             Image(systemName: "checkmark.circle.fill")
@@ -773,21 +761,27 @@ private struct DesktopPickerDropTarget<Label: View>: View {
         let accepts = model.drag?.accepts(target) == true
         label
             .frame(height: WindowSwitcherLayout.dropBarHeight - 4)
-            .background(
-                isLit ? StripStyle.dropTargetFill : accepts ? Color.accentColor.opacity(0.06) : StripStyle.rowFill,
-                in: RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous)
-                    .strokeBorder(
-                        isLit ? Color.accentColor : accepts ? Color.accentColor.opacity(0.6) : .clear,
-                        style: StrokeStyle(lineWidth: isLit ? 2 : 1, dash: accepts && !isLit ? [4, 3] : [])
-                    )
-                    .allowsHitTesting(false)
-            )
+            .dropHighlight(cornerRadius: StripStyle.cornerRadius, isLit: isLit, accepts: accepts)
             .fixedSize(horizontal: true, vertical: false)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: { model.stageDropFrame = $0 }
             .onDisappear { model.stageDropFrame = nil }
+    }
+}
+
+private extension View {
+    /// 落とす先の塗りと枠（ステージとグループの項目で同じ見た目）。
+    /// ポインタの下・光らせているときは濃く、ドラッグの間は落とせることを点線で、選んでいるときはウインドウの項目と同じ青い枠で示す
+    func dropHighlight(cornerRadius: CGFloat, isLit: Bool, accepts: Bool, selected: Bool = false, hovering: Bool = false) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let fill = isLit ? StripStyle.dropTargetFill : selected ? StripStyle.selectedFill : hovering ? StripStyle.rowHoverFill
+            : accepts ? Color.accentColor.opacity(0.06) : StripStyle.rowFill
+        let stroke = isLit || selected ? Color.accentColor.opacity(0.9) : accepts ? Color.accentColor.opacity(0.6) : .clear
+        let dashed = accepts && !isLit && !selected
+        return background(fill, in: shape)
+            .overlay(
+                shape.strokeBorder(stroke, style: StrokeStyle(lineWidth: isLit || selected ? 2 : 1, dash: dashed ? [4, 3] : []))
+                    .allowsHitTesting(false)
+            )
     }
 }
 

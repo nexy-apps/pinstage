@@ -677,7 +677,7 @@ final class StageController {
 
     // MARK: - ウインドウスイッチャーからの操作
 
-    /// 選んだウインドウだけを、ステージに並べる（切り替え画面で、スペースで選んだもの。選んだ順に並べる）
+    /// 選んだウインドウだけを、ステージに並べる（ウインドウスイッチャーで ✓ を付けたもの。付けた順に並べる）
     func present(_ items: [WindowItem], on screen: NSScreen) {
         guard !items.isEmpty else { return }
         updateStage(on: screen, apply: true) { $0.selection.replace(with: items.map(\.id)) }
