@@ -66,17 +66,46 @@ extension StageController {
                 }
             }
         }
-        let preferred = surface == .switcher ? display?.current : nil
-        return DesktopSpaceGroup.grouping(spaces, by: \.display, prioritizing: { $0.id == preferred })
+        // 並び順は、ディスプレイもデスクトップも変えない（スイッチャーでも、いまのデスクトップを先頭へ移さない。いまのデスクトップは見た目で示す）
+        return DesktopSpaceGroup.grouping(spaces, by: \.display)
     }
 
     /// 並べ替えずに、選んだウインドウをそのデスクトップで前に出す。
     /// 割り当てが変わった・閉じたなどで行き先がなくなっていれば、そのまま。
+    ///
+    /// いまのデスクトップにもあるウインドウ（すべてのデスクトップに割り当てたもの）を、いま見ていないデスクトップの欄から選んだときは、
+    /// 先にそのデスクトップへ移ってから前に出す（前に出すだけでは、いまのデスクトップのまま出てしまうため。移り方は DesktopSwitch）。
+    /// 移れなかったときは、いまのデスクトップで前に出す
     func focusFromDesktopList(_ id: AXUIElement, on desktop: UInt64?) {
         guard isTrusted, let item = item(for: id), !hiddenWindowIDs.contains(id),
               AXWindow.isValid(id) else { return }
-        if let desktop, windowSpaces?[id]?.contains(desktop) != true { return }
-        AXWindow.prepareToShow(id, pid: item.pid)
+        let spaces = windowSpaces?[id]
+        if let desktop, spaces?.contains(desktop) != true { return }
+        let current = SkyLight.currentSpaces()
+        if let desktop, !current.contains(desktop), spaces?.isDisjoint(with: current) == false,
+           let screen = screen(showing: desktop) {
+            Task { @MainActor in
+                let arrived = await DesktopSwitch.show(desktop, on: screen)
+                // 実機で、切り替えが効いたかを追えるように残す（開発用のビルドだけ）
+                DesktopTrace.log("スイッチャーからデスクトップへ", arrived ? "移れた: \(desktop)" : "移れなかった（いまのデスクトップで出す）: \(desktop)")
+                // 選んだウインドウを前に出してから、足がかりのウインドウを片付ける
+                if AXWindow.isValid(id) { self.showFromDesktopList(item) }
+                DesktopSwitch.finish()
+            }
+            return
+        }
+        showFromDesktopList(item)
+    }
+
+    /// そのデスクトップのあるディスプレイ（デスクトップがすべてのディスプレイにまたがる設定では、メインのディスプレイ）
+    private func screen(showing desktop: UInt64) -> NSScreen? {
+        guard let display = desktopDisplays?.first(where: { $0.spaces.contains { $0.id == desktop } }) else { return nil }
+        return NSScreen.screen(withDisplayUUID: display.identifier) ?? NSScreen.screens.first
+    }
+
+    /// スイッチャーで選んだウインドウを前に出す（並べ替えない）
+    private func showFromDesktopList(_ item: WindowItem) {
+        AXWindow.prepareToShow(item.id, pid: item.pid)
         raiseWindow(item)
         // 外から前に出したときと同じように、実際のフォーカスに青い枠だけを合わせる。
         scheduleFocusSync()

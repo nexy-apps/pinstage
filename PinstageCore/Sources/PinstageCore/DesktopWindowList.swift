@@ -31,18 +31,11 @@ public struct DesktopDisplayGroup<DisplayID: Hashable, Item>: Identifiable {
         return shown.isEmpty ? nil : DesktopDisplayGroup<DisplayID, Result>(id: id, items: shown)
     }
 
-    /// 優先する項目があればその項目と所属グループを先頭へ。それ以外は相対順を保つ。
-    public static func grouping(
-        _ items: [Item], by display: (Item) -> DisplayID, prioritizing preferred: ((Item) -> Bool)? = nil
-    ) -> [Self] {
-        var ordered = items
-        if let preferred, let index = ordered.firstIndex(where: preferred), index != ordered.startIndex {
-            let first = ordered.remove(at: index)
-            ordered.insert(first, at: 0)
-        }
+    /// ディスプレイごとにまとめる。並び順は変えない（いまのデスクトップを先頭へ移したりしない。開くたびに並びが変わると探しにくいため）
+    public static func grouping(_ items: [Item], by display: (Item) -> DisplayID) -> [Self] {
         var groups: [Self] = []
         var indices: [DisplayID: Int] = [:]
-        for item in ordered {
+        for item in items {
             let id = display(item)
             if let index = indices[id] {
                 groups[index].items.append(item)

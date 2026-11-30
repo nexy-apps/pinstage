@@ -70,7 +70,7 @@ final class DesktopPickerModel {
     /// - Parameters:
     ///   - appearance: 表示する見た目（サムネイルは、画面収録の許可がなければアイコンだけに読み替えたもの）
     ///   - desktop: 最初に選ぶデスクトップ（ウインドウバーのデスクトップのボタンから開いたとき。そのデスクトップの最初のウインドウを選ぶ）
-    ///   - shortcutModifiers: ショートカットで開くときの修飾キー。確定方法にかかわらず、直前のウインドウを選ぶ。ボタンから開く場合は nil。
+    ///   - shortcutModifiers: ショートカットで開くときの修飾キー。ボタンから開く場合は nil。
     init(
         stage: StageController, screen: NSScreen, thumbnails: ThumbnailStore,
         appearance: WindowSwitcherSettings.Appearance, focusing desktop: UInt64? = nil,
@@ -87,10 +87,13 @@ final class DesktopPickerModel {
             panelWidth: WindowSwitcherLayout.overviewWidth(for: appearance, visibleWidth: screen.visibleFrame.width)
         )
         previewCapture = appearance == .thumbnails ? DesktopPickerThumbnails(thumbnails: thumbnails) : nil
+        // 開いたときは、いま前にあるウインドウ（アクティブなウインドウ）を選ぶ。
+        // ウインドウバーのデスクトップの番号から開いたときだけ、そのデスクトップの最初のウインドウを選ぶ
+        // どちらも見つからなければ選ばずにおく（position(in:) が、いまのデスクトップの最初のウインドウを選んだものとして扱う）
         if let desktop {
             selectDesktop(desktop)
-        } else if shortcutModifiers != nil {
-            selectPrevious()
+        } else {
+            selectActive()
         }
     }
 
@@ -103,7 +106,19 @@ final class DesktopPickerModel {
             ?? Self.firstRow(in: visibleSections) { membership[$0.id]?.contains(desktop) == true }
     }
 
-    /// 直前に使っていたウインドウ（いま前にあるウインドウの、1 つ前）を選ぶ。なければ先頭
+    /// いま前にあるウインドウ（前面のアプリのフォーカスのあるウインドウ）を選ぶ。読めなければ、最後に使ったウインドウ。
+    /// スイッチャーは前面のアプリを変えないパネルで開くので、開いたときも前面のアプリのウインドウを読める。
+    /// すべてのデスクトップに割り当てたウインドウは、いまのデスクトップの欄の行を選ぶ（select の決まり）
+    private func selectActive() {
+        if let app = NSWorkspace.shared.frontmostApplication, let focused = AXWindow.focusedWindow(of: app.processIdentifier) {
+            // 一覧にないウインドウ（Pinstage の設定の画面など）なら、選ばれずに次へ進む
+            select(focused)
+            if selected != nil { return }
+        }
+        select(focusHistory.ordered(stage.windows.map(\.id)).first)
+    }
+
+    /// 直前に使っていたウインドウ（いま前にあるウインドウの、1 つ前）を選ぶ。なければそのまま
     private func selectPrevious() {
         let open = stage.windows.map(\.id)
         let recent = focusHistory.ordered(open)
@@ -208,9 +223,18 @@ final class DesktopPickerModel {
     }
 
     /// 表示を変えたあとも、同じウインドウを選んだままにする（グループ分けが変わると、行の番号も変わるので探し直す）
+    /// そのウインドウの行を選ぶ。すべてのデスクトップに割り当てたウインドウはどの欄にもあるので、いまのデスクトップの欄の行を選ぶ
+    /// （ほかのデスクトップの欄の行を選ぶと、決めたときにそのデスクトップへ移ってしまうため）
     private func select(_ window: AXUIElement?) {
-        guard let window, let row = Self.firstRow(in: sections, where: { $0.id == window }) else { return }
+        guard let window, let row = Self.firstRow(in: currentFirst(sections), where: { $0.id == window }) else { return }
         selected = row
+    }
+
+    /// 選ぶ行を探す順（開いたディスプレイのいまのデスクトップ → ほかのディスプレイのいまのデスクトップ → 残り。表示の並び順は変えない）
+    private func currentFirst(_ sections: [DesktopPickerSection]) -> [DesktopPickerSection] {
+        let here = stage.currentSpace(on: screen)
+        let rank: (DesktopPickerSection) -> Int = { $0.spaceID != nil && $0.spaceID == here ? 0 : $0.isCurrent ? 1 : 2 }
+        return sections.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
     }
 
     private static func firstRow(in sections: [DesktopPickerSection], where matches: (WindowItem) -> Bool) -> DesktopPickerRowID? {
@@ -412,7 +436,9 @@ final class DesktopPickerModel {
            let item = sections[section].windows.firstIndex(where: { $0.id == selected.window }) {
             return .init(section: section, item: item)
         }
-        return sections.firstIndex(where: { !$0.windows.isEmpty }).map { .init(section: $0, item: 0) }
+        // 選んだ行がなくなったときは、いまのデスクトップの最初のウインドウ（なければ、最初にウインドウのある欄）
+        let fallback = currentFirst(sections).first { !$0.windows.isEmpty }
+        return fallback.flatMap { section in sections.firstIndex { $0.id == section.id } }.map { .init(section: $0, item: 0) }
     }
 
     func selectedItem(in sections: [DesktopPickerSection]) -> (DesktopPickerSection, WindowItem)? {
@@ -459,6 +485,14 @@ final class DesktopPickerModel {
     /// 修飾キーが変わった（ショートカットで開いたとき、押していた修飾キーをすべて離したら決める）
     func handleFlagsChanged(_ flags: NSEvent.ModifierFlags) {
         guard release.consumeIfReleased(flags) else { return }
+        confirm()
+    }
+
+    /// 画面を出す前に修飾キーを離していた（すばやく ⌥Tab を押して離した）。⌘Tab と同じく、1 つ前のウインドウに戻る
+    /// （画面が出たときは、アクティブなウインドウを選んでいる。それを決めても何も変わらないので、ここだけ 1 つ前を選ぶ）
+    func handleQuickRelease(_ flags: NSEvent.ModifierFlags) {
+        guard release.consumeIfReleased(flags) else { return }
+        selectPrevious()
         confirm()
     }
 
@@ -615,7 +649,7 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
     }
 
     /// ショートカット（⌥Tab）で開く。ポインタのあるディスプレイの真ん中に出す。
-    /// 直前に使っていたウインドウを選んで開く。すでにショートカットで開いていれば、確定方法にかかわらず次へ進む。
+    /// アクティブなウインドウを選んで開く。すでにショートカットで開いていれば、確定方法にかかわらず次へ進む。
     func openFromShortcut(modifiers: NSEvent.ModifierFlags) {
         if sourceStrip == nil, let model = activeModel {
             model.step(forward: true)
@@ -627,7 +661,7 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
     }
 
     /// ウインドウバーのデスクトップのボタンから開く。⌥Tab と同じ画面を、そのウインドウバーのディスプレイの真ん中に出す
-    /// - Parameter desktop: 最初に選ぶデスクトップ（nil ならまとめボタン。先頭を選ぶ）
+    /// - Parameter desktop: 最初に選ぶデスクトップ（nil ならまとめボタン。アクティブなウインドウを選ぶ）
     func show(desktop: UInt64?, from strip: StripController) {
         guard stage.stripSettings.showsDesktopList, strip.isShown, strip.isOnActiveSpace else { return }
         show(on: strip.screen, focusing: desktop, from: strip)
@@ -669,7 +703,7 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
         // 出すまでの間に修飾キーを離していたら（すばやく ⌥Tab を押して離したとき）、すぐ決める（1 つ前のウインドウに戻る）
         if model.isWaitingForModifierRelease {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak model] in
-                model?.handleFlagsChanged(NSEvent.modifierFlags)
+                model?.handleQuickRelease(NSEvent.modifierFlags)
             }
         }
     }
