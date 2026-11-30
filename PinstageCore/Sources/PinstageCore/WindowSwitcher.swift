@@ -61,7 +61,8 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
 
     public var grouping: Grouping = .byDesktop
     public var appearance: Appearance = .icons
-    public var displaySize: DisplaySize = .medium
+    /// アイコン・一覧の行・サムネイルの大きさ（初期値は小）
+    public var displaySize: DisplaySize = .small
     public var confirmation: Confirmation = .onModifierRelease
     /// 各デスクトップの欄の最下部に、グループを並べるか（初期値は並べる）
     public var showsGroups = true
@@ -71,7 +72,7 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
     public init(defaults: UserDefaults) {
         grouping = defaults.string(forKey: "windowSwitcher.grouping").flatMap(Grouping.init(rawValue:)) ?? .byDesktop
         appearance = defaults.string(forKey: "windowSwitcher.appearance").flatMap(Appearance.init(rawValue:)) ?? .icons
-        displaySize = defaults.string(forKey: "windowSwitcher.displaySize").flatMap(DisplaySize.init(rawValue:)) ?? .medium
+        displaySize = defaults.string(forKey: "windowSwitcher.displaySize").flatMap(DisplaySize.init(rawValue:)) ?? .small
         confirmation = defaults.string(forKey: "windowSwitcher.confirmation").flatMap(Confirmation.init(rawValue:)) ?? .onModifierRelease
         showsGroups = defaults.object(forKey: "windowSwitcher.showsGroups") as? Bool ?? true
     }
