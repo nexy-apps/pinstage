@@ -47,6 +47,9 @@ struct DesktopPickerView: View {
                     }
                     // スクロールバーを出すと、行の右端（デスクトップの印）がその下に隠れるので出さない（選んだ行へは自動でスクロールする）
                     .scrollIndicators(.never)
+                    // スクロールで隠れたグループの項目には落とさないよう、見えている範囲を覚える
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: { model.listViewport = $0 }
+                    .onDisappear { model.listViewport = .null }
                     // いまのデスクトップの枠（欄の外へ少しはみ出して描く）が切れないよう、スクロールの範囲を枠の分だけ外へ広げ、
                     // 中身は同じだけ内へ戻す（パネルの寸法の計算 WindowSwitcherLayout は変えない）
                     .contentMargins(Self.currentOutset, for: .scrollContent)
@@ -176,7 +179,7 @@ struct DesktopPickerView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: model.groupColumns), spacing: spacing) {
                 ForEach(section.groups) { group in
                     let row = section.rowID(group)
-                    DesktopPickerGroupEntry(group: group, running: running, displaySize: model.displaySize, selected: selection == row) {
+                    DesktopPickerGroupEntry(model: model, group: group, row: row, running: running, selected: selection == row) {
                         model.activate(group, in: section)
                     }
                     .id(row)
@@ -336,16 +339,23 @@ struct DesktopPickerView: View {
     }
 }
 
-/// 欄の最下部に並べるグループの項目（中身のアイコン・名前・ウインドウの数を 1 行に。選んでいるときは、ウインドウの項目と同じ青い枠）
+/// 欄の最下部に並べるグループの項目（中身のアイコン・名前・ウインドウの数を 1 行に。選んでいるときは、ウインドウの項目と同じ青い枠）。
+/// ウインドウをドラッグして落とすと、そのグループに足す（いまのデスクトップのウインドウバーに並ぶグループだけ。ドラッグの間は、落とせることを点線の枠で示す）
 private struct DesktopPickerGroupEntry: View {
+    let model: DesktopPickerModel
     let group: StageGroup
+    let row: DesktopPickerRowID
     let running: Set<String>
-    let displaySize: WindowSwitcherSettings.DisplaySize
     let selected: Bool
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
+        let droppable = model.acceptsDrop(on: group)
+        let target = WindowSwitcherDropTarget.group(group.id)
+        let accepts = droppable && model.drag?.accepts(target) == true
+        let isLit = droppable && (model.drag?.target == target || model.flashingGroup == group.id)
+        let displaySize = model.displaySize
         HStack(spacing: 8) {
             MemberIcons(members: group.members, running: running)
             Text(group.name)
@@ -361,15 +371,28 @@ private struct DesktopPickerGroupEntry: View {
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, minHeight: WindowSwitcherLayout.groupTileHeight(for: displaySize),
                maxHeight: WindowSwitcherLayout.groupTileHeight(for: displaySize), alignment: .leading)
-        .background(selected ? StripStyle.selectedFill : hovering ? StripStyle.rowHoverFill : StripStyle.rowFill,
-                    in: RoundedRectangle(cornerRadius: 10))
+        .background(
+            isLit ? StripStyle.dropTargetFill : selected ? StripStyle.selectedFill : hovering ? StripStyle.rowHoverFill
+                : accepts ? Color.accentColor.opacity(0.06) : StripStyle.rowFill,
+            in: RoundedRectangle(cornerRadius: 10)
+        )
         .overlay(
             RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(selected ? Color.accentColor.opacity(0.9) : .clear, lineWidth: 2)
+                .strokeBorder(
+                    isLit || selected ? Color.accentColor.opacity(0.9) : accepts ? Color.accentColor.opacity(0.6) : .clear,
+                    style: StrokeStyle(lineWidth: isLit || selected ? 2 : 1, dash: accepts && !isLit && !selected ? [4, 3] : [])
+                )
+                .allowsHitTesting(false)
         )
+        .animation(.easeOut(duration: 0.2), value: isLit)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture(perform: action)
+        // 落とせる項目だけ、落とす先として枠を覚える
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: { frame in
+            if droppable { model.groupDropFrames[row] = frame } else { model.groupDropFrames[row] = nil }
+        }
+        .onDisappear { model.groupDropFrames[row] = nil }
         .help("「\(group.name)」を呼び出す")
         .accessibilityElement(children: .combine)
         .accessibilityLabel(group.name)
@@ -663,55 +686,21 @@ struct DesktopPickerDragActions {
     let cancelled: () -> Void
 }
 
-/// ドラッグで落とす先の帯（ステージと、保存したグループ）。
+/// ドラッグで落とす先の帯（ステージ）。グループへは、各デスクトップの欄のグループの項目に落とす（DesktopPickerGroupEntry）。
 /// ドラッグしていないときは控えめに出し、ドラッグを始めたら、落とせる所を目立たせる（ポインタの下は、さらに濃く）
 private struct DesktopPickerDropBar: View {
     let model: DesktopPickerModel
-    /// グループの欄の中身の幅（少ないときは中身の幅、多いときは残りいっぱいでスクロール）
-    @State private var contentWidth: CGFloat = 0
 
     var body: some View {
-        let groups = model.dropGroups
-        let running = NSWorkspace.shared.runningBundleIDs
         HStack(spacing: 8) {
-            DesktopPickerDropTarget(model: model, target: .stage) {
+            DesktopPickerDropTarget(model: model) {
                 Label("ステージ", systemImage: "rectangle.inset.filled.and.person.filled")
                     .labelStyle(.titleAndIcon)
                     .font(.callout)
                     .padding(.horizontal, 10)
             }
             .help("ここに落とすと、ステージに入れて閉じます（スペースで選んで ↩ と同じ）")
-            Divider().frame(height: 20)
-            if groups.isEmpty {
-                Text("このデスクトップのグループはありません")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-            } else {
-                ScrollView(.horizontal) {
-                    HStack(spacing: 6) {
-                        ForEach(groups) { group in
-                            DesktopPickerDropTarget(model: model, target: .group(group.id)) {
-                                HStack(spacing: 6) {
-                                    MemberIcons(members: group.members, running: running)
-                                    Text(group.name).font(.callout).lineLimit(1)
-                                }
-                                .padding(.horizontal, 8)
-                            }
-                            .help("ここに落とすと、「\(group.name)」に足します（もう入っているものは足しません）")
-                        }
-                    }
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
-                }
-                .scrollIndicators(.never)
-                .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-                .frame(maxWidth: contentWidth > 0 ? contentWidth : nil, alignment: .leading)
-                // スクロールで隠れたグループには落とさないよう、見えている範囲を覚える
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: { model.groupTargets.viewport = $0 }
-                .onDisappear { model.groupTargets.viewport = .null }
-                Spacer(minLength: 0)
-            }
+            Spacer(minLength: 0)
         }
         .frame(height: WindowSwitcherLayout.dropBarHeight)
         .opacity(model.isDragging ? 1 : 0.7)
@@ -719,18 +708,16 @@ private struct DesktopPickerDropBar: View {
     }
 }
 
-/// 落とす先の 1 つ（枠を覚え、ドラッグの間は光らせる）。
-/// ポインタの下の先・光らせるグループは、この中で読む（変わったときに、帯全体ではなく、この先だけを描き直すため）
+/// 下の帯の「ステージ」の落とす先（枠を覚え、ドラッグの間は光らせる）。
+/// ポインタの下の先は、この中で読む（変わったときに、帯全体ではなく、この先だけを描き直すため）
 private struct DesktopPickerDropTarget<Label: View>: View {
     let model: DesktopPickerModel
-    let target: WindowSwitcherDropTarget
     @ViewBuilder let label: Label
 
     var body: some View {
-        let isHovered = model.drag?.target == target
+        let target = WindowSwitcherDropTarget.stage
+        let isLit = model.drag?.target == target
         let accepts = model.drag?.accepts(target) == true
-        let isFlashing: Bool = if case .group(let id) = target { model.flashingGroup == id } else { false }
-        let isLit = isHovered || isFlashing
         label
             .frame(height: WindowSwitcherLayout.dropBarHeight - 4)
             .background(
@@ -745,18 +732,9 @@ private struct DesktopPickerDropTarget<Label: View>: View {
                     )
                     .allowsHitTesting(false)
             )
-            .animation(.easeOut(duration: 0.2), value: isFlashing)
             .fixedSize(horizontal: true, vertical: false)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: { remember($0) }
-            .onDisappear { remember(nil) }
-    }
-
-    /// 枠を覚える（ステージは 1 つ、グループはウインドウバーと同じ GroupDropTargets に）
-    private func remember(_ frame: CGRect?) {
-        switch target {
-        case .stage: model.stageDropFrame = frame
-        case .group(let id): model.groupTargets.frames[id] = frame
-        }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: { model.stageDropFrame = $0 }
+            .onDisappear { model.stageDropFrame = nil }
     }
 }
 

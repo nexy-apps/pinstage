@@ -113,8 +113,10 @@ final class DesktopPickerModel {
     private(set) var dragNotice: String?
     /// 下の帯の「ステージ」の枠（DesktopPickerDrop.space の座標。下の帯が描いたときに覚える）
     @ObservationIgnored var stageDropFrame: CGRect?
-    /// 下の帯のグループの枠と、グループの欄の見えている範囲（ウインドウバーと同じ当たり判定。スクロールで隠れたグループには落とさない）
-    @ObservationIgnored let groupTargets = GroupDropTargets()
+    /// 欄のグループの項目の枠（DesktopPickerDrop.space の座標。落とせるものだけ。すべてのデスクトップのグループは、いくつもの欄に出るので、行ごとに覚える）
+    @ObservationIgnored var groupDropFrames: [DesktopPickerRowID: CGRect] = [:]
+    /// 一覧の見えている範囲（スクロールで隠れたグループの項目には落とさない）
+    @ObservationIgnored var listViewport: CGRect = .null
     @ObservationIgnored private var flashTask: Task<Void, Never>?
     var onClose: () -> Void = {}
     /// 表示（グループ分け・見た目・大きさ・絞り込み）を変えたとき（パネルを、中身に合う大きさにする）
@@ -356,9 +358,15 @@ final class DesktopPickerModel {
         WindowSwitcherDragRules(currentDesktop: stage.currentSpaceIDs)
     }
 
-    /// 下の帯に出すグループ（開いたディスプレイの、いまのデスクトップのウインドウバーに並ぶものと同じ）
+    /// ドラッグで足せるグループ（開いたディスプレイの、いまのデスクトップのウインドウバーに並ぶもの。まとめて表示で、いちばん下に並べるものも同じ）。
+    /// 運べるのはいまのデスクトップのウインドウだけなので、ほかのデスクトップだけに出るグループには足さない
     var dropGroups: [StageGroup] {
         stage.groups(on: screen, desktop: stage.currentSpace(on: screen))
+    }
+
+    /// その欄のそのグループの項目に、落とせるか（いまのデスクトップのウインドウバーに並ぶグループだけ）
+    func acceptsDrop(on group: StageGroup) -> Bool {
+        dropGroups.contains { $0.id == group.id }
     }
 
     var isDragging: Bool { drag != nil }
@@ -412,6 +420,14 @@ final class DesktopPickerModel {
         }
     }
 
+    /// その位置にある、落とせるグループの項目（見えている範囲だけ）
+    private func groupDrop(at point: CGPoint) -> UUID? {
+        guard listViewport.isNull || listViewport.contains(point),
+              let row = groupDropFrames.first(where: { $0.value.contains(point) })?.key,
+              case .group(let id) = row.item else { return nil }
+        return id
+    }
+
     /// ドラッグをやめる（esc・項目が消えた・ジェスチャーが途中で終わった）
     func cancelDrag() {
         if drag != nil { drag = nil }
@@ -426,7 +442,7 @@ final class DesktopPickerModel {
     private func acceptedTarget(at point: CGPoint, for drag: DesktopPickerDragSession) -> WindowSwitcherDropTarget? {
         let target = stageDropFrame?.contains(point) == true
             ? WindowSwitcherDropTarget.stage
-            : groupTargets.group(at: point).map(WindowSwitcherDropTarget.group)
+            : groupDrop(at: point).map(WindowSwitcherDropTarget.group)
         return target.flatMap { drag.accepts($0) ? $0 : nil }
     }
 
