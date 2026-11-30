@@ -11,6 +11,8 @@ struct DesktopPickerSection: Identifiable {
     let isCurrent: Bool
     let windows: [WindowItem]
     var badges: [AXUIElement: DesktopPickerBadge] = [:]
+    /// 欄の最下部に、ウインドウとは分けて並べるグループ（そのデスクトップのウインドウバーに並ぶもの）
+    var groups: [StageGroup] = []
 
     var spaceID: UInt64? {
         if case .desktop(let id) = id { return id }
@@ -18,7 +20,11 @@ struct DesktopPickerSection: Identifiable {
     }
 
     func rowID(_ window: WindowItem) -> DesktopPickerRowID {
-        DesktopPickerRowID(section: id, window: window.id)
+        DesktopPickerRowID(section: id, item: .window(window.id))
+    }
+
+    func rowID(_ group: StageGroup) -> DesktopPickerRowID {
+        DesktopPickerRowID(section: id, item: .group(group.id))
     }
 }
 
@@ -30,8 +36,58 @@ struct DesktopPickerBadge {
 }
 
 struct DesktopPickerRowID: Hashable {
+    /// 行の中身（ウインドウか、グループか）
+    enum Item: Hashable {
+        case window(AXUIElement)
+        case group(UUID)
+    }
+
     let section: DesktopPickerSection.ID
-    let window: AXUIElement
+    let item: Item
+}
+
+/// 選んでいるもの（ウインドウか、グループか。どの欄のものか）
+enum DesktopPickerTarget {
+    case window(WindowItem, in: DesktopPickerSection)
+    case group(StageGroup, in: DesktopPickerSection)
+
+    var section: DesktopPickerSection {
+        switch self {
+        case .window(_, let section), .group(_, let section): section
+        }
+    }
+
+    var rowID: DesktopPickerRowID {
+        switch self {
+        case .window(let window, let section): section.rowID(window)
+        case .group(let group, let section): section.rowID(group)
+        }
+    }
+
+    var window: WindowItem? {
+        if case .window(let window, _) = self { return window }
+        return nil
+    }
+}
+
+/// キーで移動するときの塊。各欄の「ウインドウの格子」と「グループの格子」を、別の塊として並べる（列の数が違うため）
+private struct DesktopPickerBlock {
+    let section: DesktopPickerSection
+    let isGroups: Bool
+
+    var count: Int { isGroups ? section.groups.count : section.windows.count }
+
+    func target(at index: Int) -> DesktopPickerTarget {
+        isGroups ? .group(section.groups[index], in: section) : .window(section.windows[index], in: section)
+    }
+
+    func index(of row: DesktopPickerRowID) -> Int? {
+        guard row.section == section.id else { return nil }
+        switch row.item {
+        case .window(let id): return isGroups ? nil : section.windows.firstIndex { $0.id == id }
+        case .group(let id): return isGroups ? section.groups.firstIndex { $0.id == id } : nil
+        }
+    }
 }
 
 @Observable
@@ -42,10 +98,12 @@ final class DesktopPickerModel {
     /// 実際に表示する見た目（サムネイルの許可がなければ、設定上の見た目と異なる）
     private(set) var appearance: WindowSwitcherSettings.Appearance
     private(set) var columns: Int
+    /// グループの格子の列の数（ウインドウの格子とは別に、グループのいちばん狭い幅で決める）
+    private(set) var groupColumns = 1
     var selected: DesktopPickerRowID?
     /// 打った文字（ウインドウ名・アプリ名で絞り込む）
     private(set) var query = ""
-    /// スペースで選んだウインドウ（↩ で、まとめてステージに並べる。選んだ順）
+    /// ✓ を付けたウインドウ（space・⌘＋クリック・ステージへのドラッグで付ける。↩ で、まとめてステージに並べる。付けた順）
     private(set) var marked: [AXUIElement] = []
     /// いまのドラッグ（運んでいないときは nil。始めたとき・終えたときだけ変わる）
     private(set) var drag: DesktopPickerDragSession?
@@ -55,8 +113,10 @@ final class DesktopPickerModel {
     private(set) var dragNotice: String?
     /// 下の帯の「ステージ」の枠（DesktopPickerDrop.space の座標。下の帯が描いたときに覚える）
     @ObservationIgnored var stageDropFrame: CGRect?
-    /// 下の帯のグループの枠と、グループの欄の見えている範囲（ウインドウバーと同じ当たり判定。スクロールで隠れたグループには落とさない）
-    @ObservationIgnored let groupTargets = GroupDropTargets()
+    /// 欄のグループの項目の枠（DesktopPickerDrop.space の座標。落とせるものだけ。すべてのデスクトップのグループは、いくつもの欄に出るので、行ごとに覚える）
+    @ObservationIgnored var groupDropFrames: [DesktopPickerRowID: CGRect] = [:]
+    /// 一覧の見えている範囲（スクロールで隠れたグループの項目には落とさない）
+    @ObservationIgnored var listViewport: CGRect = .null
     @ObservationIgnored private var flashTask: Task<Void, Never>?
     var onClose: () -> Void = {}
     /// 表示（グループ分け・見た目・大きさ・絞り込み）を変えたとき（パネルを、中身に合う大きさにする）
@@ -143,6 +203,11 @@ final class DesktopPickerModel {
         stage.windowSwitcherSettings.confirmation
     }
 
+    /// 各デスクトップの欄の最下部に、グループを並べるか（設定の「ウインドウスイッチャー」→「グループを表示」）
+    var showsGroups: Bool {
+        stage.windowSwitcherSettings.showsGroups
+    }
+
     var isWaitingForModifierRelease: Bool { release.isWaiting }
 
     /// サムネイルを選んでいるのに、画面収録の許可がないため、アイコンだけで表示しているか
@@ -150,24 +215,33 @@ final class DesktopPickerModel {
         preferredAppearance == .thumbnails && appearance != .thumbnails
     }
 
-    /// グループ分けを変える（設定にも残す。選んでいるウインドウはそのまま）
+    /// グループ分けを変える（設定にも残す。選んでいるウインドウ・グループはそのまま）
     func setGrouping(_ grouping: WindowSwitcherSettings.Grouping) {
         guard grouping != self.grouping else { return }
-        let window = selectedWindow?.id
+        let item = selectedTarget(in: sections)?.rowID.item
         stage.windowSwitcherSettings.grouping = grouping
-        relayout(preserving: window)
+        relayout(preserving: item)
     }
 
     /// 見た目を変える（設定にも残す。選んでいるウインドウはそのまま）。
     /// サムネイルは画面収録の許可が要るので、なければ求め、許可が出るまではアイコンだけで表示する
     func setAppearance(_ preferred: WindowSwitcherSettings.Appearance) {
-        let window = selectedWindow?.id
+        let item = selectedTarget(in: sections)?.rowID.item
         let shown = stage.setWindowSwitcherAppearance(preferred, thumbnails: thumbnails)
         guard shown != appearance else { return }
         appearance = shown
         previewCapture?.finish()
         previewCapture = shown == .thumbnails ? DesktopPickerThumbnails(thumbnails: thumbnails) : nil
-        relayout(preserving: window)
+        relayout(preserving: item)
+    }
+
+    /// 各デスクトップの欄にグループを並べるかを変える（設定の「グループを表示」と同じ値。選んでいるものはそのまま。
+    /// 選んでいたグループが消えたときは、いまのデスクトップの最初のウインドウを選ぶ）
+    func setShowsGroups(_ shows: Bool) {
+        guard shows != showsGroups else { return }
+        let item = selectedTarget(in: sections)?.rowID.item
+        stage.windowSwitcherSettings.showsGroups = shows
+        relayout(preserving: item)
     }
 
     /// グループや表示中のウインドウを変えず、大きさと列数だけを合わせ直す。
@@ -201,13 +275,15 @@ final class DesktopPickerModel {
         let displayCount = groups.filter { $0.id != nil }.count
         columns = WindowSwitcherLayout.columns(for: appearance, size: displaySize, panelWidth: width,
                                                showsDisplayGroups: displayCount > 0)
+        groupColumns = WindowSwitcherLayout.groupColumns(size: displaySize, panelWidth: width, showsDisplayGroups: displayCount > 0)
         let height = WindowSwitcherLayout.overviewHeight(
             for: appearance, size: displaySize, sectionCounts: sections.map(\.windows.count),
             titledSections: sections.contains { !$0.title.isEmpty }, columns: columns,
             maximumHeight: (visible.height * WindowSwitcherLayout.maximumHeightShare).rounded(.down),
             displayGroupCount: displayCount,
             showsNotice: isMissingThumbnailPermission,
-            showsDropBar: stage.isTrusted
+            showsDropBar: stage.isTrusted,
+            groupCounts: sections.map(\.groups.count), groupColumns: groupColumns
         )
         return CGSize(width: width, height: height)
     }
@@ -217,9 +293,21 @@ final class DesktopPickerModel {
         return WindowSwitcherLayout.panelFrame(size: fitOverview(in: visible), in: visible)
     }
 
-    private func relayout(preserving window: AXUIElement?) {
+    private func relayout(preserving item: DesktopPickerRowID.Item?) {
         onLayoutChange()
-        select(window)
+        switch item {
+        case .window(let window): select(window)
+        case .group(let group): select(group: group)
+        case nil: break
+        }
+    }
+
+    /// 表示を変えたあとも、同じグループを選んだままにする（すべてのデスクトップのグループは、いまのデスクトップの欄のものを選ぶ。
+    /// 見つからなければ選び直さない。選んだ行がなくなったときの決まり（position）で、いまのデスクトップの最初のウインドウになる）
+    private func select(group id: UUID) {
+        guard let section = currentFirst(sections).first(where: { $0.groups.contains { $0.id == id } }),
+              let group = section.groups.first(where: { $0.id == id }) else { return }
+        selected = section.rowID(group)
     }
 
     /// 表示を変えたあとも、同じウインドウを選んだままにする（グループ分けが変わると、行の番号も変わるので探し直す）
@@ -251,9 +339,19 @@ final class DesktopPickerModel {
         NSScreen.screens.contains { stage.stage(on: $0).selection.contains(window.id) }
     }
 
-    /// スペースで選んでいるか
+    /// ✓ を付けているか（space・⌘＋クリック・ステージへのドラッグで付ける）
     func isMarked(_ window: WindowItem) -> Bool {
         marked.contains(window.id)
+    }
+
+    /// ✓ を付けたウインドウ（付けた順＝並べる順。閉じたものは除く）
+    var markedItems: [WindowItem] {
+        marked.compactMap(stage.item(for:))
+    }
+
+    /// ✓ を外す（下の帯のステージに並べたアイコンを押したとき）
+    func unmark(_ window: WindowItem) {
+        marked.removeAll { $0 == window.id }
     }
 
     /// 選んでいるウインドウを、まとめて並べる候補に入れる・外す。
@@ -277,9 +375,15 @@ final class DesktopPickerModel {
         WindowSwitcherDragRules(currentDesktop: stage.currentSpaceIDs)
     }
 
-    /// 下の帯に出すグループ（開いたディスプレイの、いまのデスクトップのウインドウバーに並ぶものと同じ）
+    /// ドラッグで足せるグループ（開いたディスプレイの、いまのデスクトップのウインドウバーに並ぶもの。まとめて表示で、いちばん下に並べるものも同じ）。
+    /// 運べるのはいまのデスクトップのウインドウだけなので、ほかのデスクトップだけに出るグループには足さない
     var dropGroups: [StageGroup] {
         stage.groups(on: screen, desktop: stage.currentSpace(on: screen))
+    }
+
+    /// その欄のそのグループの項目に、落とせるか（いまのデスクトップのウインドウバーに並ぶグループだけ）
+    func acceptsDrop(on group: StageGroup) -> Bool {
+        dropGroups.contains { $0.id == group.id }
     }
 
     var isDragging: Bool { drag != nil }
@@ -310,15 +414,15 @@ final class DesktopPickerModel {
         if target != drag.target { drag.target = target }
     }
 
-    /// 離した。ステージなら入れて閉じる（スペースで印を付けて ↩ と同じ）。グループなら足して、開いたまま光らせる。ほかの所では何もしない
+    /// 離した。ステージなら ✓ を付ける（開いたまま。↩ で、✓ を付けたものをまとめて並べる）。グループなら足して、開いたまま光らせる。ほかの所では何もしない
     func endDrag(at location: CGPoint) {
         guard let drag else { return }
         let target = acceptedTarget(at: location, for: drag)
         cancelDrag()
         switch target {
         case .stage:
-            onClose()
-            stage.present(drag.items, on: screen)
+            // 並べたいウインドウを集める所。落とすたびに並べ替えず、続けて足してから ↩ でまとめて並べる
+            marked += drag.items.map(\.id).filter { !marked.contains($0) }
         case .group(let id):
             let name = stage.library.group(id: id)?.name ?? String(localized: singleGroupWord)
             let added = stage.addWindows(drag.items, toGroup: id)
@@ -331,6 +435,14 @@ final class DesktopPickerModel {
         case nil:
             break
         }
+    }
+
+    /// その位置にある、落とせるグループの項目（見えている範囲だけ）
+    private func groupDrop(at point: CGPoint) -> UUID? {
+        guard listViewport.isNull || listViewport.contains(point),
+              let row = groupDropFrames.first(where: { $0.value.contains(point) })?.key,
+              case .group(let id) = row.item else { return nil }
+        return id
     }
 
     /// ドラッグをやめる（esc・項目が消えた・ジェスチャーが途中で終わった）
@@ -347,7 +459,7 @@ final class DesktopPickerModel {
     private func acceptedTarget(at point: CGPoint, for drag: DesktopPickerDragSession) -> WindowSwitcherDropTarget? {
         let target = stageDropFrame?.contains(point) == true
             ? WindowSwitcherDropTarget.stage
-            : groupTargets.group(at: point).map(WindowSwitcherDropTarget.group)
+            : groupDrop(at: point).map(WindowSwitcherDropTarget.group)
         return target.flatMap { drag.accepts($0) ? $0 : nil }
     }
 
@@ -384,16 +496,20 @@ final class DesktopPickerModel {
         let items = Dictionary(windows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let membership = stage.windowSpaces ?? [:]
         if grouping == .flat {
-            let section = flatSection(focusHistory.ordered(ids).compactMap { items[$0] }, spaces: spaces, membership: membership)
+            var section = flatSection(focusHistory.ordered(ids).compactMap { items[$0] }, spaces: spaces, membership: membership)
+            // まとめて表示では、開いたディスプレイのいまのデスクトップのグループ（下の帯と同じ）を、最下部に並べる
+            section.groups = shownGroups(dropGroups, filter: filter)
             return unlabelledGroup([section])
         }
         let index = DesktopWindowList(windows: ids, membership: membership, desktops: Set(spaces.map(\.id)))
         let groups: [DesktopPickerDisplayGroup] = spaceGroups.compactMap { group in
             group.compactMapItems { space in
                 let windows = (index.byDesktop[space.id] ?? []).compactMap { items[$0] }
+                let groups = shownGroups(stage.groups(onDesktop: space.id), filter: filter)
                 // 絞り込み中は、合うもののないデスクトップやディスプレイの枠を出さない。
-                guard query.isEmpty || !windows.isEmpty else { return nil }
-                return DesktopPickerSection(id: .desktop(space.id), title: space.name.title, isCurrent: space.isCurrent, windows: windows)
+                guard query.isEmpty || !windows.isEmpty || !groups.isEmpty else { return nil }
+                return DesktopPickerSection(id: .desktop(space.id), title: space.name.title, isCurrent: space.isCurrent,
+                                            windows: windows, groups: groups)
             }
         }
         let unassigned = unassignedSection(index.unassigned.compactMap { items[$0] })
@@ -409,6 +525,11 @@ final class DesktopPickerModel {
     }
 
     /// まとめて表示するときは、複数のデスクトップにあるウインドウも一度だけ出す。
+    /// 欄に並べるグループ（設定の「グループを表示」がオフなら並べない。絞り込み中は、名前が合うものだけ）
+    private func shownGroups(_ groups: [StageGroup], filter: WindowSwitcherFilter) -> [StageGroup] {
+        showsGroups ? groups.filter { filter.matches(title: $0.name, appName: "") } : []
+    }
+
     private func flatSection(
         _ ordered: [WindowItem], spaces: [DesktopListSpace], membership: [AXUIElement: Set<UInt64>]
     ) -> DesktopPickerSection {
@@ -431,49 +552,80 @@ final class DesktopPickerModel {
         return [DesktopPickerSection(id: .unassigned, title: String(localized: "デスクトップ不明"), isCurrent: false, windows: windows)]
     }
 
-    private func position(in sections: [DesktopPickerSection]) -> WindowSwitcherNavigation.Position? {
-        if let selected, let section = sections.firstIndex(where: { $0.id == selected.section }),
-           let item = sections[section].windows.firstIndex(where: { $0.id == selected.window }) {
-            return .init(section: section, item: item)
+    /// キーで移動するときの塊（各欄のウインドウ → その欄のグループ → 次の欄 …の順）
+    private func blocks(_ sections: [DesktopPickerSection]) -> [DesktopPickerBlock] {
+        sections.flatMap { section in
+            [DesktopPickerBlock(section: section, isGroups: false)]
+                + (section.groups.isEmpty ? [] : [DesktopPickerBlock(section: section, isGroups: true)])
+        }
+    }
+
+    private func position(in blocks: [DesktopPickerBlock]) -> WindowSwitcherNavigation.Position? {
+        if let selected {
+            for (index, block) in blocks.enumerated() {
+                if let item = block.index(of: selected) { return .init(section: index, item: item) }
+            }
         }
         // 選んだ行がなくなったときは、いまのデスクトップの最初のウインドウ（なければ、最初にウインドウのある欄）
-        let fallback = currentFirst(sections).first { !$0.windows.isEmpty }
-        return fallback.flatMap { section in sections.firstIndex { $0.id == section.id } }.map { .init(section: $0, item: 0) }
+        let fallback = currentFirst(blocks.filter { !$0.isGroups }.map(\.section)).first { !$0.windows.isEmpty }
+        return fallback.flatMap { section in blocks.firstIndex { !$0.isGroups && $0.section.id == section.id } }
+            .map { .init(section: $0, item: 0) }
     }
 
-    func selectedItem(in sections: [DesktopPickerSection]) -> (DesktopPickerSection, WindowItem)? {
-        guard let position = position(in: sections) else { return nil }
-        let section = sections[position.section]
-        return (section, section.windows[position.item])
+    /// 選んでいるもの（選んだ行がなくなったときは、いまのデスクトップの最初のウインドウ）
+    func selectedTarget(in sections: [DesktopPickerSection]) -> DesktopPickerTarget? {
+        let blocks = blocks(sections)
+        guard let position = position(in: blocks) else { return nil }
+        return blocks[position.section].target(at: position.item)
     }
 
-    private var selectedWindow: WindowItem? { selectedItem(in: sections)?.1 }
+    private var selectedWindow: WindowItem? { selectedTarget(in: sections)?.window }
+
+    /// ウインドウの項目を押した。⌘＋クリックなら、space と同じく ✓ を付ける・外す（その項目を選びもする。ウインドウバーの ⌘＋クリックで足すのと同じ考え）。
+    /// ほかは、そのウインドウに切り替える
+    func click(_ window: WindowItem, in section: DesktopPickerSection) {
+        if NSEvent.modifierFlags.contains(.command) {
+            selected = section.rowID(window)
+            toggleMark(window)
+        } else {
+            activate(window, in: section)
+        }
+    }
 
     func activate(_ window: WindowItem, in section: DesktopPickerSection) {
         onClose()
         stage.focusFromDesktopList(window.id, on: section.spaceID)
     }
 
-    /// 決める（↩・修飾キーを離したとき）。スペースで選んだウインドウがあれば、まとめてステージに並べる。なければ、選んでいるウインドウに切り替える
+    /// グループを呼び出す（ウインドウバーのグループの行を押したときと同じ。いま見ていないデスクトップの欄なら、先にそのデスクトップへ移る）
+    func activate(_ group: StageGroup, in section: DesktopPickerSection) {
+        onClose()
+        stage.recallFromDesktopList(group, on: section.spaceID, fallback: screen)
+    }
+
+    /// 決める（↩・修飾キーを離したとき）。✓ を付けたウインドウがあれば、まとめてステージに並べる。
+    /// なければ、選んでいるウインドウに切り替えるか、選んでいるグループを呼び出す
     func confirm() {
-        let items = marked.compactMap(stage.item(for:))
+        let items = markedItems
         if !items.isEmpty {
             onClose()
             stage.present(items, on: screen)
-        } else if let (section, window) = selectedItem(in: sections) {
-            activate(window, in: section)
-        } else {
-            onClose()
+            return
+        }
+        switch selectedTarget(in: sections) {
+        case .window(let window, let section): activate(window, in: section)
+        case .group(let group, let section): activate(group, in: section)
+        case nil: onClose()
         }
     }
 
     /// Tab（forward）・⇧Tab で、並びの順に 1 つ進める・戻す（最後の次は最初）
     func step(forward: Bool) {
-        let sections = sections
+        let blocks = blocks(sections)
         guard let next = WindowSwitcherNavigation.stepping(
-            from: position(in: sections), forward: forward, counts: sections.map { $0.windows.count }
+            from: position(in: blocks), forward: forward, counts: blocks.map(\.count)
         ) else { return }
-        select(next, in: sections)
+        select(next, in: blocks)
     }
 
     /// スイッチャーの中でマウスを押した（項目・ドラッグ・右上の切り替えなど）。
@@ -563,17 +715,16 @@ final class DesktopPickerModel {
 
     /// 矢印キーで動かす（格子では、上下は同じ列を優先する）
     private func move(_ direction: WindowSwitcherNavigation.Direction) {
-        let sections = sections
-        guard let position = position(in: sections) else { return }
+        let blocks = blocks(sections)
+        guard let position = position(in: blocks) else { return }
         let next = WindowSwitcherNavigation.moving(
-            from: position, direction, counts: sections.map { $0.windows.count }, columns: columns
+            from: position, direction, counts: blocks.map(\.count), columns: blocks.map { $0.isGroups ? groupColumns : columns }
         )
-        select(next, in: sections)
+        select(next, in: blocks)
     }
 
-    private func select(_ position: WindowSwitcherNavigation.Position, in sections: [DesktopPickerSection]) {
-        let section = sections[position.section]
-        selected = section.rowID(section.windows[position.item])
+    private func select(_ position: WindowSwitcherNavigation.Position, in blocks: [DesktopPickerBlock]) {
+        selected = blocks[position.section].target(at: position.item).rowID
     }
 
     /// 見出しの数字と数字キーの行き先を、同じ一覧から決める。
@@ -582,11 +733,17 @@ final class DesktopPickerModel {
         return Array(sections.filter { $0.spaceID != nil }.prefix(Self.numberKeys.count))
     }
 
-    /// その番号（0 から）のデスクトップの最初のウインドウへ（ウインドウのないデスクトップは選べない）
+    /// その番号（0 から）のデスクトップの最初のウインドウへ（ウインドウがなければ最初のグループへ。どちらもないデスクトップは選べない）
     private func jump(toSection index: Int) {
         let sections = numberedDesktops(in: sections)
-        guard sections.indices.contains(index), let window = sections[index].windows.first else { return }
-        selected = sections[index].rowID(window)
+        guard sections.indices.contains(index) else { return }
+        let section = sections[index]
+        // ウインドウがなければ、その欄のグループの最初へ
+        if let window = section.windows.first {
+            selected = section.rowID(window)
+        } else if let group = section.groups.first {
+            selected = section.rowID(group)
+        }
     }
 
     /// 数字のキー（1〜9。⌘1〜3 は見た目、数字だけならデスクトップへ移る）

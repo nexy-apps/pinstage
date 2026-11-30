@@ -97,6 +97,30 @@ extension StageController {
         showFromDesktopList(item)
     }
 
+    /// スイッチャーで選んだグループを呼び出す。いま見ていないデスクトップの欄から選んだときは、先にそのデスクトップへ移ってから呼び出す
+    /// （ウインドウを選んだときと同じ。移り方は DesktopSwitch。移れなかったときは、そのまま呼び出す）
+    /// - Parameters:
+    ///   - desktop: 選んだ欄のデスクトップ（まとめて表示などで分からなければ nil）
+    ///   - fallback: グループの覚えたディスプレイがつながっていないときに出すディスプレイ
+    func recallFromDesktopList(_ group: StageGroup, on desktop: UInt64?, fallback: NSScreen) {
+        Task { @MainActor in
+            if let desktop, !SkyLight.currentSpaces().contains(desktop), let screen = screen(showing: desktop) {
+                let arrived = await DesktopSwitch.show(desktop, on: screen)
+                DesktopTrace.log("スイッチャーからデスクトップへ（グループ）", arrived ? "移れた: \(desktop)" : "移れなかった（そのまま呼び出す）: \(desktop)")
+                await recall(group, fallback: screen)
+                DesktopSwitch.finish()
+            } else {
+                await recall(group, fallback: fallback)
+            }
+        }
+    }
+
+    /// そのデスクトップのウインドウバーに並ぶグループ（スイッチャーの、そのデスクトップの欄の最下部に並べる）
+    func groups(onDesktop desktop: UInt64) -> [StageGroup] {
+        guard let screen = screen(showing: desktop) else { return [] }
+        return groups(on: screen, desktop: desktop)
+    }
+
     /// そのデスクトップのあるディスプレイ（デスクトップがすべてのディスプレイにまたがる設定では、メインのディスプレイ）
     private func screen(showing desktop: UInt64) -> NSScreen? {
         guard let display = desktopDisplays?.first(where: { $0.spaces.contains { $0.id == desktop } }) else { return nil }

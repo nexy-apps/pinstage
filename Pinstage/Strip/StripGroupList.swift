@@ -307,6 +307,9 @@ private struct GroupRow: View {
             LayoutChoiceItems(current: group.layout, customLayouts: stage.library.customLayouts) { choice in
                 stage.setLayout(choice, ofGroup: group.id, fallback: screen)
             }
+            Divider()
+            // 保存したら、このグループの並べ方にする（上の帯の並べ方のメニューの「新しい型…」と同じ編集画面）
+            Button("新しい型…") { actions.createLayoutForGroup(group.id, screen) }
         }
     }
 
