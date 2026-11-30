@@ -397,7 +397,8 @@ final class StageController {
     }
 
     /// ダブルクリック: そのウインドウだけを、ステージいっぱいに広げて出す（並べ方の型にかかわらず）。
-    /// 広げたまま（動かしたり大きさを変えたりしていない）もう一度ダブルクリックしたら、広げる前の大きさに戻す（決まりは PinstageCore の MaximizeToggle）
+    /// 広げた状態は、もう一度ダブルクリックするまで保つ（あいだにほかのウインドウを出したり並べたりしても、1 枚だけで出すとまた広がる。frames）。
+    /// もう一度ダブルクリックしたら、広げる前の大きさに戻す（決まりは PinstageCore の MaximizeToggle）
     func toggleMaximized(_ item: WindowItem, on screen: NSScreen) {
         // 1 回目のクリックで並べたあとの確かめ直しが残っていると、広げた枠を 1 回目の枠に戻してしまうので、やめる
         cancelPlacementCheck(on: screen)
@@ -617,6 +618,11 @@ final class StageController {
 
     /// ウインドウごとの枠（アクセシビリティの座標）
     private func frames(for items: [WindowItem], in area: CGRect, stage: StageBoard<AXUIElement>.Stage) -> [CGRect] {
+        // ダブルクリックで広げたウインドウを 1 枚だけで出すときは、もう一度ダブルクリックするまで、並べ方や設定によらずステージいっぱいにする
+        // （ほかのウインドウと並べたあとに戻ってきたときも。決まりは PinstageCore の MaximizeToggle）
+        if items.count == 1, maximizeMemories[items[0].id] != nil {
+            return [area]
+        }
         // 1 枚だけのときは、設定の大きさで前に出す（そのまま・縦いっぱい・ステージいっぱい）
         if items.count == 1, !stage.layout.resizesSingleWindow {
             guard let current = AXWindow.frame(of: items[0].id) else { return [] }
