@@ -1,16 +1,18 @@
-## この版の変更（0.3.1）
+## この版の変更（0.4.0）
 
 <!-- 出すたびに、この版の変更に書き直す（make publish が、リリースの説明の先頭と、アプリの中の更新の画面に入れる） -->
 <!-- 書き方は Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 7 の節）：小見出しは「新しいこと → 変えたこと → 直したこと」のうちあるものだけ。各行は「**一言。** くわしい説明」。最後に **English:** で変更だけを短く（この行から後ろは、英語の人のアプリの更新の画面にも出る）。更新のしかた・「設定は残る」は書かない（release-notes.md にある） -->
 
 ### 新しいこと
 
-- **ウインドウバーのダブルクリックで広げたウインドウを、もう一度ダブルクリックすると元の大きさに戻るようにしました。** 広げたあとにウインドウを動かしたり大きさを変えたりしていたら、戻さずにもう一度広げます
-- **ウインドウスイッチャーで、すべてのデスクトップに割り当てたウインドウを、いま見ていないデスクトップの欄から選ぶと、そのデスクトップへ移るようにしました。** 前は、いまのデスクトップのまま前に出ていました。行き先のデスクトップにほかのウインドウがなくても移ります
+- **ウインドウスイッチャーで、グループを選んで呼び出せるようにしました。** 「デスクトップ別」では各デスクトップの欄のいちばん下に、そのデスクトップのウインドウバーに並ぶグループを、ウインドウとは分けて並べます。矢印キー・Tab で選んで ↩ かクリックで呼び出します。いま見ていないデスクトップのグループなら、先にそのデスクトップへ移ります。設定の「ウインドウスイッチャー」→「グループを表示」か、スイッチャーの右上のボタンで隠せます
+- **ウインドウスイッチャーで、⌘＋クリックでもウインドウを選べるようにしました。** スペースと同じく ✓ が付き、↩ で選んだウインドウをまとめてステージに並べます
+- **グループの右クリックの「並べ方」に「新しい型…」を足しました。** 型を作って保存すると、そのままそのグループの並べ方になります
 
 ### 変えたこと
 
-- **ウインドウスイッチャーの「デスクトップ別」の並び順を、いつも同じにしました。** 前は、いま見ているデスクトップが先頭に来るので、開くたびに並びが変わっていました。いま見ているデスクトップは、色の付いた枠と「現在」の印で示します
-- **ウインドウスイッチャーを開いたとき、いま使っているウインドウが選ばれているようにしました。** すべてのデスクトップに割り当てたウインドウなら、いま見ているデスクトップの欄の行が選ばれます。すばやく ⌥Tab を押して離すと、これまでどおり 1 つ前のウインドウに戻ります
+- **ウインドウスイッチャーの下の「ステージ」を、並べたいウインドウを集める所にしました。** ウインドウを落とすと ✓ が付き、スイッチャーは開いたままです。続けて落とすか ⌘＋クリック・スペースで足して、↩ でまとめて並べます。選んだウインドウは「ステージ」の右にアイコンで並び、押すと外せます。前は、落とすたびにそのウインドウだけを並べて閉じていました
+- **ウインドウスイッチャーの下の帯から、グループを外しました。** ウインドウをグループに足すときは、各デスクトップの欄のグループに落とします
+- **ウインドウスイッチャーの大きさの初期値を「小」にしました。** 大きさを一度でも変えた人は、そのままです
 
-**English:** Double-clicking a window in the Window Bar now toggles: double-click again to restore the size it had before it filled the Stage. In the Window Switcher, choosing a window assigned to all desktops from another desktop's section now switches to that desktop. The Window Switcher now keeps desktops in the same order every time and highlights the current desktop with a colored frame and a "Current" badge, and it opens with the window you are using selected (a quick ⌥Tab still returns to the previous window).
+**English:** The Window Switcher now lists your groups at the bottom of each desktop's section, so you can pick and recall a group from the keyboard (hide them in Settings or with the button at the top right). You can now ⌘-click windows in the Window Switcher to check them, like pressing space. The Stage at the bottom of the Window Switcher now collects windows: dropping a window checks it and keeps the switcher open, checked windows appear as icons next to the Stage (click one to uncheck it), and ↩ arranges them all. Groups were removed from the bottom bar; drop windows onto a group in a desktop's section instead. The Window Switcher's default size is now Small. A group's Layout menu now has "New Layout…", which creates a layout and applies it to the group.
