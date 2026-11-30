@@ -392,14 +392,14 @@ private struct WindowRow: View {
         return { keys, drop in ListReorder.canInsert(at: drop, keys: keys, key: key) }
     }
 
-    /// クリック（1 回目でそのウインドウだけを出し、2 回目＝ダブルクリックでステージいっぱいに広げる。広げたままもう一度ダブルクリックすると元の大きさ。⌘ なら足す・外す）
+    /// クリック（1 回目でそのウインドウだけを出し、2 回目＝ダブルクリックでステージいっぱいに広げる。もう一度ダブルクリックすると元の大きさ。⌘ なら足す・外す）。
+    /// ダブルクリックを続けたときは、2 回ごとに 1 回だけ切り替える（決まりは PinstageCore の RowClick）
     private func handleClick() {
-        if NSEvent.modifierFlags.contains(.command) {
-            stage.toggle(item, on: strip.screen)
-        } else if NSApp.currentEvent?.clickCount ?? 1 >= 2 {
-            stage.toggleMaximized(item, on: strip.screen)
-        } else {
-            stage.showOnly(item, on: strip.screen)
+        switch RowClick.action(clickCount: NSApp.currentEvent?.clickCount ?? 1, command: NSEvent.modifierFlags.contains(.command)) {
+        case .toggleOnStage: stage.toggle(item, on: strip.screen)
+        case .showOnly: stage.showOnly(item, on: strip.screen)
+        case .toggleMaximized: stage.toggleMaximized(item, on: strip.screen)
+        case .none: break
         }
     }
 }
