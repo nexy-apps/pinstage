@@ -79,12 +79,16 @@ extension StageController {
     func focusFromDesktopList(_ id: AXUIElement, on desktop: UInt64?) {
         guard isTrusted, let item = item(for: id), !hiddenWindowIDs.contains(id),
               AXWindow.isValid(id) else { return }
-        if let desktop, windowSpaces?[id]?.contains(desktop) != true { return }
+        let spaces = windowSpaces?[id]
+        if let desktop, spaces?.contains(desktop) != true { return }
         let current = SkyLight.currentSpaces()
-        if let desktop, !current.contains(desktop), windowSpaces?[id]?.isDisjoint(with: current) == false,
+        if let desktop, !current.contains(desktop), spaces?.isDisjoint(with: current) == false,
            showDesktop?(desktop) == true {
             Task { @MainActor in
-                let arrived = await Self.waitUntilShown(desktop)
+                // 着くまで最大 1.5 秒待つ
+                let arrived = await Waiting.until(limit: .seconds(1.5), interval: .milliseconds(50)) {
+                    SkyLight.currentSpaces().contains(desktop)
+                }
                 // 実機で、ストリップを使った切り替えが効いたかを追えるように残す（開発用のビルドだけ）
                 DesktopTrace.log("スイッチャーからデスクトップへ", arrived ? "移れた: \(desktop)" : "移れなかった（いまのデスクトップで出す）: \(desktop)")
                 guard AXWindow.isValid(id) else { return }
@@ -101,16 +105,5 @@ extension StageController {
         raiseWindow(item)
         // 外から前に出したときと同じように、実際のフォーカスに青い枠だけを合わせる。
         scheduleFocusSync()
-    }
-
-    /// デスクトップの切り替えが、そのデスクトップに着くまで待つ。着いたら true（上限まで待っても着かなければ false）
-    private static func waitUntilShown(_ desktop: UInt64) async -> Bool {
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: .seconds(1.5))
-        while !SkyLight.currentSpaces().contains(desktop) {
-            guard clock.now < deadline else { return false }
-            try? await Task.sleep(for: .milliseconds(50))
-        }
-        return true
     }
 }

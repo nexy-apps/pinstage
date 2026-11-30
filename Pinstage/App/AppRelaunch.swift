@@ -43,14 +43,9 @@ enum AppRelaunch {
               let pid = pid_t(arguments[index + 1])
         else { return }
 
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: waitLimit)
-        while AXWindow.isRunning(pid: pid) {
-            guard clock.now < deadline else {
-                logger.error("前の Pinstage が終わらないまま、開き直しました")
-                return
-            }
-            try? await Task.sleep(for: .milliseconds(100))
+        let finished = await Waiting.until(limit: waitLimit, interval: .milliseconds(100)) { !AXWindow.isRunning(pid: pid) }
+        if !finished {
+            logger.error("前の Pinstage が終わらないまま、開き直しました")
         }
     }
 }

@@ -413,18 +413,10 @@ final class StageController {
         // 閉じたウインドウの覚え書きは捨てる
         maximizeMemories = maximizeMemories.filter { id, _ in windows.contains { $0.id == id } }
         let stageFrame = stageArea(on: screen)
-        let target: CGRect
-        switch before.map({ MaximizeToggle.toggle(current: $0, memory: maximizeMemories[item.id], stage: stageFrame) }) {
-        case .restore(let frame):
-            target = frame
-            maximizeMemories[item.id] = nil
-        case .maximize(let frame, let memory):
-            target = frame
-            maximizeMemories[item.id] = memory
-        case nil:
-            // 枠が読めないときは、これまでどおり広げるだけ
-            target = stageFrame
-        }
+        // 枠が読めないときは、これまでどおり広げるだけ（覚え書きは残さない）
+        let (target, memory) = before.map { MaximizeToggle.toggle(current: $0, memory: maximizeMemories[item.id], stage: stageFrame) }
+            ?? (stageFrame, nil)
+        maximizeMemories[item.id] = memory
         AXWindow.prepareToShow(item.id, pid: item.pid)
         AXWindow.setFrame(item.id, pid: item.pid, to: target)
         raise([item])

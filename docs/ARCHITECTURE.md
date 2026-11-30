@@ -19,6 +19,7 @@ Pinstage/
 │   ├── SparkleUpdater        更新（Sparkle）。新しい版を確かめる・知らせる・入れ替える。Sparkle を読み込むのは、このファイルだけ（Pinshelf と同じ）
 │   ├── FeedbackReporter      「不具合の報告・改善の依頼…」のフォームを開く（Pin シリーズ共通の部品 FeedbackKit）。自動で付ける設定と使っている様子を集める（名前は送らず、数だけ）
 │   ├── AppInfo               記録（Logger の subsystem）と、版・ビルド番号の読み出し
+│   ├── Waiting               条件がそろうまで、上限まで少しずつ確かめながら待つ（開き直したときの前の Pinstage の終わり・スイッチャーからのデスクトップの切り替え）
 │   ├── AppRelaunch           開き直す（言語を変えたとき）。新しい Pinstage は、前の Pinstage がウインドウの並び順を保存して終わるのを待ってから動き始める
 │   ├── InterfaceLanguage     画面の言語を起動したときに決める（自動なら、Mac のいちばん上の言語が日本語なら日本語、ほかは英語）
 │   ├── DisplayNames          PinstageCore の値から、画面に出す名前を訳して作る（デスクトップ・並べ方・型のひな形・バッジの説明・仮の名前の頭・版の「（β 版）」）
