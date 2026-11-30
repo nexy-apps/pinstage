@@ -103,6 +103,10 @@ final class StageController {
     @ObservationIgnored private var refreshTimer: Timer?
     /// ディスプレイごとの、並べたあとに枠を確かめ直す仕事（並べ直したら、前の仕事はやめる）
     @ObservationIgnored private var placementChecks: [String: Task<Void, Never>] = [:]
+    /// ウインドウバーのダブルクリックで広げたウインドウの、元に戻すための覚え書き（MaximizeToggle）
+    @ObservationIgnored private var maximizeMemories: [AXUIElement: MaximizeToggle.Memory] = [:]
+    /// 直前のクリックで並べ直す前の枠（ダブルクリックの 1 回目で大きさが変わるので、その前の枠を「元の大きさ」にするために取っておく）
+    @ObservationIgnored private var frameBeforeClick: (id: AXUIElement, frame: CGRect, at: TimeInterval)?
     /// 画面に出ているウインドウの一覧が変わったかを、こまめに確かめるタイマー
     @ObservationIgnored private var windowListTimer: Timer?
     /// 前に確かめたときに画面に出ていた、ほかのアプリのふつうのウインドウの番号（まだ確かめていなければ nil）
@@ -387,16 +391,39 @@ final class StageController {
 
     /// クリック: そのウインドウだけを出す
     func showOnly(_ item: WindowItem, on screen: NSScreen) {
+        // ダブルクリックの 1 回目かもしれないので、並べ直す前の枠を取っておく（toggleMaximized）
+        frameBeforeClick = AXWindow.frame(of: item.id).map { (item.id, $0, ProcessInfo.processInfo.systemUptime) }
         updateStage(on: screen, apply: true) { $0.selection.showOnly(item.id) }
     }
 
-    /// ダブルクリック: そのウインドウだけを、ステージいっぱいに広げて出す（並べ方の型にかかわらず）
-    func showMaximized(_ item: WindowItem, on screen: NSScreen) {
+    /// ダブルクリック: そのウインドウだけを、ステージいっぱいに広げて出す（並べ方の型にかかわらず）。
+    /// 広げたまま（動かしたり大きさを変えたりしていない）もう一度ダブルクリックしたら、広げる前の大きさに戻す（決まりは PinstageCore の MaximizeToggle）
+    func toggleMaximized(_ item: WindowItem, on screen: NSScreen) {
         // 1 回目のクリックで並べたあとの確かめ直しが残っていると、広げた枠を 1 回目の枠に戻してしまうので、やめる
         cancelPlacementCheck(on: screen)
         updateStage(on: screen, apply: false) { $0.selection.showOnly(item.id) }
+        // ダブルクリックの前の枠（1 回目のクリックで並べ直す前。取っておいたものがなければ、いまの枠）
+        let now = ProcessInfo.processInfo.systemUptime
+        let before = frameBeforeClick.flatMap { $0.id == item.id && now - $0.at <= NSEvent.doubleClickInterval ? $0.frame : nil }
+            ?? AXWindow.frame(of: item.id)
+        frameBeforeClick = nil
+        // 閉じたウインドウの覚え書きは捨てる
+        maximizeMemories = maximizeMemories.filter { id, _ in windows.contains { $0.id == id } }
+        let stageFrame = stageArea(on: screen)
+        let target: CGRect
+        switch before.map({ MaximizeToggle.toggle(current: $0, memory: maximizeMemories[item.id], stage: stageFrame) }) {
+        case .restore(let frame):
+            target = frame
+            maximizeMemories[item.id] = nil
+        case .maximize(let frame, let memory):
+            target = frame
+            maximizeMemories[item.id] = memory
+        case nil:
+            // 枠が読めないときは、これまでどおり広げるだけ
+            target = stageFrame
+        }
         AXWindow.prepareToShow(item.id, pid: item.pid)
-        AXWindow.setFrame(item.id, pid: item.pid, to: stageArea(on: screen))
+        AXWindow.setFrame(item.id, pid: item.pid, to: target)
         raise([item])
     }
 

@@ -270,7 +270,7 @@ private struct WindowRow: View {
 
     /// ポインタを乗せたときの説明（名前は行に収まらないことがあるので、ここにすべて出す。アプリの名前も添える）
     private var helpText: String {
-        var operations = String(localized: "クリックで出す・ダブルクリックで画面いっぱいに広げる・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・グループの上へドラッグでグループに入れる")
+        var operations = String(localized: "クリックで出す・ダブルクリックで画面いっぱいに広げる（もう一度ダブルクリックで元の大きさ）・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・グループの上へドラッグでグループに入れる")
         if let desktopName { operations = String(localized: "\(desktopName.title)のウインドウです（クリックで、そのデスクトップへ移って出す）") + "\n" + operations }
         if isOnAllDesktops { operations = String(localized: "すべてのデスクトップに割り当てたウインドウです（どのデスクトップのウインドウバーにも並びます）") + "\n" + operations }
         if item.isMinimized { operations = String(localized: "しまってあるウインドウです") + "\n" + operations }
@@ -388,12 +388,12 @@ private struct WindowRow: View {
         return { keys, drop in ListReorder.canInsert(at: drop, keys: keys, key: key) }
     }
 
-    /// クリック（1 回目でそのウインドウだけを出し、2 回目＝ダブルクリックでステージいっぱいに広げる。⌘ なら足す・外す）
+    /// クリック（1 回目でそのウインドウだけを出し、2 回目＝ダブルクリックでステージいっぱいに広げる。広げたままもう一度ダブルクリックすると元の大きさ。⌘ なら足す・外す）
     private func handleClick() {
         if NSEvent.modifierFlags.contains(.command) {
             stage.toggle(item, on: strip.screen)
         } else if NSApp.currentEvent?.clickCount ?? 1 >= 2 {
-            stage.showMaximized(item, on: strip.screen)
+            stage.toggleMaximized(item, on: strip.screen)
         } else {
             stage.showOnly(item, on: strip.screen)
         }

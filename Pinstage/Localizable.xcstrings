@@ -1513,12 +1513,12 @@
         }
       }
     },
-    "ウインドウバーでウインドウを 1 つだけクリックしたときの大きさです（登録した型・記録した配置のときは、型の大きさになります）。ダブルクリックすると、いつもステージいっぱいに広げます。" : {
+    "ウインドウバーでウインドウを 1 つだけクリックしたときの大きさです（登録した型・記録した配置のときは、型の大きさになります）。ダブルクリックすると、いつもステージいっぱいに広げます。広げたままもう一度ダブルクリックすると、元の大きさに戻ります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The size of a window when you click just one window in the Window Bar (with a saved layout or a recorded arrangement, the layout’s size is used). Double-click to always fill the Stage."
+            "value" : "The size of a window when you click just one window in the Window Bar (with a saved layout or a recorded arrangement, the layout’s size is used). Double-click to always fill the Stage, and double-click again while it fills the Stage to restore its previous size."
           }
         }
       }
@@ -1713,12 +1713,12 @@
         }
       }
     },
-    "クリックで出す・ダブルクリックで画面いっぱいに広げる・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・グループの上へドラッグでグループに入れる" : {
+    "クリックで出す・ダブルクリックで画面いっぱいに広げる（もう一度ダブルクリックで元の大きさ）・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・グループの上へドラッグでグループに入れる" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click to show · Double-click to fill the screen · ⌘-click to add or remove · Drag to the Stage to add · Drag to the Window Bar on another display to move · Drag onto a group to add it to the group"
+            "value" : "Click to show · Double-click to fill the screen (double-click again to restore the size) · ⌘-click to add or remove · Drag to the Stage to add · Drag to the Window Bar on another display to move · Drag onto a group to add it to the group"
           }
         }
       }
