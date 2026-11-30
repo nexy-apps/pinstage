@@ -167,14 +167,42 @@ struct StageBoardTests {
         #expect(board.stage(on: "B").layout == .builtIn(.auto))
     }
 
-    @Test("組み合わせ内のウインドウを前に出しても、選択と並び順はそのまま")
+    @Test("組み合わせ内のウインドウを使い始めたら、複数の選択を解いて、そのウインドウだけを選ぶ（並べ方はそのまま）")
     func focusWithinStage() {
         var board = StageBoard<String>()
-        board.update(on: "A") { $0.selection.replace(with: ["a1", "b1"]) }
+        board.update(on: "A") {
+            $0.selection.replace(with: ["a1", "b1"])
+            $0.layout = .builtIn(.rows)
+        }
+        let changed = board.followFocus(of: "a1", on: "A")
+        #expect(changed)
+        #expect(board.stage(on: "A").selection.members == ["a1"])
+        #expect(board.stage(on: "A").layout == .builtIn(.rows))
+    }
+
+    @Test("すでにそのウインドウだけを選んでいれば、何もしない")
+    func focusOnOnlySelected() {
+        var board = StageBoard<String>()
+        board.update(on: "A") { $0.selection.showOnly("a1") }
         let before = board
         let changed = board.followFocus(of: "a1", on: "A")
         #expect(!changed)
         #expect(board == before)
+    }
+
+    @Test("選択を空にする（空なら何もしない。ほかのディスプレイはそのまま）")
+    func clearSelection() {
+        var board = StageBoard<String>()
+        board.update(on: "A") { $0.selection.replace(with: ["a1", "b1"]) }
+        board.update(on: "B") { $0.selection.replace(with: ["c1"]) }
+        let cleared = board.clearSelection(on: "A")
+        #expect(cleared)
+        #expect(board.stage(on: "A").selection.isEmpty)
+        #expect(board.stage(on: "B").selection.members == ["c1"])
+        let clearedAgain = board.clearSelection(on: "A")
+        #expect(!clearedAgain)
+        #expect(board.contains("c1"))
+        #expect(!board.contains("a1"))
     }
 
     @Test("組み合わせ外を前に出すとそのウインドウだけを選び、次はそこに足す")
@@ -195,15 +223,15 @@ struct StageBoardTests {
         #expect(board.stage(on: "A").selection.members == ["a2", "b1"])
     }
 
-    @Test("すでに別のディスプレイの組み合わせに入っているときは、それを崩さない")
+    @Test("別のディスプレイの組み合わせに入っているときは、そのディスプレイで、そのウインドウだけを選ぶ（ほかのディスプレイへは移さない）")
     func focusOnExistingStage() {
         var board = StageBoard<String>()
         board.update(on: "A") { $0.selection.showOnly("a1") }
         board.update(on: "B") { $0.selection.replace(with: ["b1", "b2"]) }
-        let before = board
         let changed = board.followFocus(of: "b1", on: "A")
-        #expect(!changed)
-        #expect(board == before)
+        #expect(changed)
+        #expect(board.stage(on: "A").selection.members == ["a1"])
+        #expect(board.stage(on: "B").selection.members == ["b1"])
     }
 
     @Test("閉じたウインドウは、すべてのステージから外れる")
