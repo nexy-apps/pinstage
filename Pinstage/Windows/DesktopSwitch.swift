@@ -32,17 +32,7 @@ enum DesktopSwitch {
     ///   - screen: そのデスクトップのディスプレイ（足がかりのウインドウを、このディスプレイの隅に置く）
     static func show(_ desktop: UInt64, on screen: NSScreen) async -> Bool {
         finish()
-        let window = AnchorWindow(
-            contentRect: NSRect(x: screen.frame.minX + 2, y: screen.frame.minY + 2, width: 8, height: 8),
-            styleMask: [.borderless], backing: .buffered, defer: false
-        )
-        window.isOpaque = false
-        window.backgroundColor = .clear
-        window.hasShadow = false
-        window.alphaValue = 0.01
-        window.ignoresMouseEvents = true
-        window.isReleasedWhenClosed = false
-        window.collectionBehavior = [.managed, .ignoresCycle]
+        let window = makeAnchor(on: screen)
         anchor = window
         // いまのデスクトップに出してから、行き先へ移す（ウインドウバーをデスクトップごとに置くときと同じ）
         window.orderFrontRegardless()
@@ -54,6 +44,22 @@ enum DesktopSwitch {
         return await Waiting.until(limit: arrivalLimit, interval: .milliseconds(50)) {
             SkyLight.currentSpaces().contains(desktop)
         }
+    }
+
+    /// 足がかりのウインドウを作る（ディスプレイの左下の隅に置く、ほとんど見えない 8×8 のウインドウ。クリックは素通りさせる）
+    private static func makeAnchor(on screen: NSScreen) -> NSWindow {
+        let window = AnchorWindow(
+            contentRect: NSRect(x: screen.frame.minX + 2, y: screen.frame.minY + 2, width: 8, height: 8),
+            styleMask: [.borderless], backing: .buffered, defer: false
+        )
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.hasShadow = false
+        window.alphaValue = 0.01
+        window.ignoresMouseEvents = true
+        window.isReleasedWhenClosed = false
+        window.collectionBehavior = [.managed, .ignoresCycle]
+        return window
     }
 
     /// 足がかりのウインドウを片付ける

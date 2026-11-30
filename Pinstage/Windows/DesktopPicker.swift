@@ -89,14 +89,11 @@ final class DesktopPickerModel {
         previewCapture = appearance == .thumbnails ? DesktopPickerThumbnails(thumbnails: thumbnails) : nil
         // 開いたときは、いま前にあるウインドウ（アクティブなウインドウ）を選ぶ。
         // ウインドウバーのデスクトップの番号から開いたときだけ、そのデスクトップの最初のウインドウを選ぶ
+        // どちらも見つからなければ選ばずにおく（position(in:) が、いまのデスクトップの最初のウインドウを選んだものとして扱う）
         if let desktop {
             selectDesktop(desktop)
         } else {
             selectActive()
-        }
-        // 何も選んでいなければ、いまのデスクトップの最初のウインドウを選ぶ（並び順は変えないので、いまのデスクトップが先頭とは限らない）
-        if selected == nil, let current = stage.currentSpace(on: screen) {
-            selectDesktop(current)
         }
     }
 
@@ -113,8 +110,8 @@ final class DesktopPickerModel {
     /// スイッチャーは前面のアプリを変えないパネルで開くので、開いたときも前面のアプリのウインドウを読める。
     /// すべてのデスクトップに割り当てたウインドウは、いまのデスクトップの欄の行を選ぶ（select の決まり）
     private func selectActive() {
-        if let app = NSWorkspace.shared.frontmostApplication,
-           let focused = AXWindow.focusedWindow(of: app.processIdentifier), stage.item(for: focused) != nil {
+        if let app = NSWorkspace.shared.frontmostApplication, let focused = AXWindow.focusedWindow(of: app.processIdentifier) {
+            // 一覧にないウインドウ（Pinstage の設定の画面など）なら、選ばれずに次へ進む
             select(focused)
             if selected != nil { return }
         }
