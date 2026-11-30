@@ -92,6 +92,10 @@ final class DesktopPickerModel {
         } else if shortcutModifiers != nil {
             selectPrevious()
         }
+        // 何も選んでいなければ、いまのデスクトップの最初のウインドウを選ぶ（並び順は変えないので、いまのデスクトップが先頭とは限らない）
+        if selected == nil, let current = stage.currentSpace(on: screen) {
+            selectDesktop(current)
+        }
     }
 
     /// そのデスクトップの最初のウインドウを選ぶ（デスクトップ別ならその見出しの最初、まとめて表示なら、そのデスクトップにある最初のもの）。
@@ -208,9 +212,18 @@ final class DesktopPickerModel {
     }
 
     /// 表示を変えたあとも、同じウインドウを選んだままにする（グループ分けが変わると、行の番号も変わるので探し直す）
+    /// そのウインドウの行を選ぶ。すべてのデスクトップに割り当てたウインドウはどの欄にもあるので、いまのデスクトップの欄の行を選ぶ
+    /// （ほかのデスクトップの欄の行を選ぶと、決めたときにそのデスクトップへ移ってしまうため）
     private func select(_ window: AXUIElement?) {
-        guard let window, let row = Self.firstRow(in: sections, where: { $0.id == window }) else { return }
+        guard let window, let row = Self.firstRow(in: currentFirst(sections), where: { $0.id == window }) else { return }
         selected = row
+    }
+
+    /// 選ぶ行を探す順（開いたディスプレイのいまのデスクトップ → ほかのディスプレイのいまのデスクトップ → 残り。表示の並び順は変えない）
+    private func currentFirst(_ sections: [DesktopPickerSection]) -> [DesktopPickerSection] {
+        let here = stage.currentSpace(on: screen)
+        let rank: (DesktopPickerSection) -> Int = { $0.spaceID != nil && $0.spaceID == here ? 0 : $0.isCurrent ? 1 : 2 }
+        return sections.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
     }
 
     private static func firstRow(in sections: [DesktopPickerSection], where matches: (WindowItem) -> Bool) -> DesktopPickerRowID? {
@@ -412,7 +425,9 @@ final class DesktopPickerModel {
            let item = sections[section].windows.firstIndex(where: { $0.id == selected.window }) {
             return .init(section: section, item: item)
         }
-        return sections.firstIndex(where: { !$0.windows.isEmpty }).map { .init(section: $0, item: 0) }
+        // 選んだ行がなくなったときは、いまのデスクトップの最初のウインドウ（なければ、最初にウインドウのある欄）
+        let fallback = currentFirst(sections).first { !$0.windows.isEmpty }
+        return fallback.flatMap { section in sections.firstIndex { $0.id == section.id } }.map { .init(section: $0, item: 0) }
     }
 
     func selectedItem(in sections: [DesktopPickerSection]) -> (DesktopPickerSection, WindowItem)? {

@@ -15,15 +15,7 @@ struct DesktopWindowListTests {
         #expect(list.unassigned == ["unknown", "gone"])
     }
 
-    @Test("開いたディスプレイの現在のデスクトップを先頭へ。他のデスクトップの順は変えない")
-    func currentFirst() {
-        let desktops: [UInt64] = [1, 2, 3]
-        typealias Group = DesktopDisplayGroup<Int, UInt64>
-        #expect(Group.grouping(desktops, by: { _ in 0 }, prioritizing: { $0 == 2 }).first?.items == [2, 1, 3])
-        #expect(Group.grouping(desktops, by: { _ in 0 }, prioritizing: { $0 == 4 }).first?.items == desktops)
-    }
-
-    @Test("開いたディスプレイは現在と残りのデスクトップをまとめて先頭にし、残りのグループは順番を保つ")
+    @Test("ディスプレイごとにまとめ、ディスプレイとデスクトップの並び順は変えない")
     func displayGrouping() {
         struct Desktop {
             let id: UInt64
@@ -34,14 +26,12 @@ struct DesktopWindowListTests {
             Desktop(id: 3, display: 2), Desktop(id: 4, display: 2), Desktop(id: 5, display: 2),
             Desktop(id: 6, display: nil),
         ]
-        let groups = DesktopDisplayGroup.grouping(desktops, by: \.display, prioritizing: { $0.id == 4 })
-        #expect(groups.map(\.id) == [2, 1, nil])
-        #expect(groups.map { $0.items.map(\.id) } == [[4, 3, 5], [1, 2], [6]])
+        let groups = DesktopDisplayGroup.grouping(desktops, by: \.display)
+        #expect(groups.map(\.id) == [1, 2, nil])
+        #expect(groups.map { $0.items.map(\.id) } == [[1, 2], [3, 4, 5], [6]])
         let shown = groups.compactMap { $0.compactMapItems { $0.id == 3 ? $0.id : nil } }
         #expect(shown.map(\.id) == [2])
         #expect(shown.map(\.items) == [[3]])
-        let barGroups = DesktopDisplayGroup.grouping(desktops, by: \.display)
-        #expect(barGroups.map { $0.items.map(\.id) } == [[1, 2], [3, 4, 5], [6]])
         #expect(DesktopDisplayGroup.grouping([Desktop](), by: \.display).isEmpty)
     }
 

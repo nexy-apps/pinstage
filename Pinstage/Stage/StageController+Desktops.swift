@@ -66,8 +66,8 @@ extension StageController {
                 }
             }
         }
-        let preferred = surface == .switcher ? display?.current : nil
-        return DesktopSpaceGroup.grouping(spaces, by: \.display, prioritizing: { $0.id == preferred })
+        // 並び順は、ディスプレイもデスクトップも変えない（スイッチャーでも、いまのデスクトップを先頭へ移さない。いまのデスクトップは見た目で示す）
+        return DesktopSpaceGroup.grouping(spaces, by: \.display)
     }
 
     /// 並べ替えずに、選んだウインドウをそのデスクトップで前に出す。

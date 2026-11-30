@@ -47,6 +47,10 @@ struct DesktopPickerView: View {
                     }
                     // スクロールバーを出すと、行の右端（デスクトップの印）がその下に隠れるので出さない（選んだ行へは自動でスクロールする）
                     .scrollIndicators(.never)
+                    // いまのデスクトップの枠（欄の外へ少しはみ出して描く）が切れないよう、スクロールの範囲を枠の分だけ外へ広げ、
+                    // 中身は同じだけ内へ戻す（パネルの寸法の計算 WindowSwitcherLayout は変えない）
+                    .contentMargins(Self.currentOutset, for: .scrollContent)
+                    .padding(-Self.currentOutset)
                     .onChange(of: model.selected) {
                         if let selected = model.selected { proxy.scrollTo(selected) }
                     }
@@ -106,7 +110,29 @@ struct DesktopPickerView: View {
         }
     }
 
+    /// いまのデスクトップの枠を、欄の外へはみ出させる幅（欄の間 Layout.sectionSpacing の半分より小さくする）
+    private static let currentOutset: CGFloat = 6
+
     private func desktopSection(
+        _ section: DesktopPickerSection, number: Int?, selection: DesktopPickerRowID?
+    ) -> some View {
+        desktopSectionContent(section, number: number, selection: selection)
+            // いまのデスクトップは、欄ごと色の付いた枠で囲む（並び順は変えないので、どこにあっても一目で分かるように）
+            .background {
+                if section.isCurrent {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.accentColor.opacity(0.12))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(Color.accentColor.opacity(0.7), lineWidth: 1.5)
+                        }
+                        .padding(-Self.currentOutset)
+                        .allowsHitTesting(false)
+                }
+            }
+    }
+
+    private func desktopSectionContent(
         _ section: DesktopPickerSection, number: Int?, selection: DesktopPickerRowID?
     ) -> some View {
         VStack(alignment: .leading, spacing: Layout.sectionTitleSpacing) {
@@ -161,16 +187,25 @@ struct DesktopPickerView: View {
         .frame(height: Layout.headerHeight)
     }
 
-    /// デスクトップの見出し（名前・いまのデスクトップの印・ウインドウの数。数字キーで移れる番号も添える）
+    /// デスクトップの見出し（名前・いまのデスクトップの印・ウインドウの数。数字キーで移れる番号も添える）。
+    /// いまのデスクトップは、名前に色を付け、塗りつぶした「現在」の印を添える。ほかのデスクトップの名前は控えめにする
     private func sectionTitle(_ section: DesktopPickerSection, number: Int?) -> some View {
         HStack(spacing: 6) {
-            Text(section.title).font(.headline)
             if section.isCurrent {
-                Text("現在")
+                Image(systemName: "eye.fill")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.accentColor)
-                    .padding(.horizontal, 6).padding(.vertical, 1)
-                    .background(Capsule().fill(Color.accentColor.opacity(0.15)))
+                    .accessibilityHidden(true)
+            }
+            Text(section.title)
+                .font(.headline)
+                .foregroundStyle(section.isCurrent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+            if section.isCurrent {
+                Text("現在")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 7).padding(.vertical, 1)
+                    .background(Capsule().fill(Color.accentColor))
             }
             if !section.windows.isEmpty {
                 Text("\(section.windows.count)")
