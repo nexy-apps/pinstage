@@ -20,11 +20,11 @@ struct MaximizeToggleTests {
         expect(MaximizeToggle.toggle(current: stage.insetBy(dx: 1, dy: 1), memory: memory, stage: stage), target: small, memory: nil)
     }
 
-    @Test("広げたあとに、ほかのウインドウと並べた・動かしたなどで枠が変わっても、広げた状態は保ち、次のダブルクリックで広げる前の枠に戻す")
+    @Test("広げたあとに、動かした・大きさを変えたなどで枠が変わっても、広げた状態は保ち、次のダブルクリックで広げる前の枠に戻す")
     func movedAfterMaximize() {
         let memory = MaximizeToggle.Memory(restore: small, maximized: stage)
-        let sideBySide = CGRect(x: 200, y: 25, width: 860, height: 1030)
-        expect(MaximizeToggle.toggle(current: sideBySide, memory: memory, stage: stage), target: small, memory: nil)
+        let moved = CGRect(x: 300, y: 100, width: 1000, height: 700)
+        expect(MaximizeToggle.toggle(current: moved, memory: memory, stage: stage), target: small, memory: nil)
     }
 
     @Test("戻したあとにもう一度ダブルクリックすると、また広げる")
