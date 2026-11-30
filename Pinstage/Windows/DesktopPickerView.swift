@@ -266,14 +266,14 @@ struct DesktopPickerView: View {
                 if model.isDragging {
                     Image(systemName: "hand.draw").foregroundStyle(Color.accentColor)
                     Text("\(model.drag?.items.count ?? 0) 個を運んでいます")
-                    Text("ステージに落とすと入れて閉じる・グループに落とすと足す・esc でやめる").foregroundStyle(.secondary)
+                    Text("ステージに落とすと ✓ を付ける・グループに落とすと足す・esc でやめる").foregroundStyle(.secondary)
                 } else if let notice = model.dragNotice {
                     Image(systemName: "info.circle").foregroundStyle(.secondary)
                     Text(notice).lineLimit(1)
                 } else if !model.marked.isEmpty {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
                     Text("\(model.marked.count) 個を選んでいます")
-                    Text("↩ かドラッグでステージに並べる・esc で選び直す").foregroundStyle(.secondary)
+                    Text("↩ でステージに並べる・esc で選び直す").foregroundStyle(.secondary)
                 } else if case .group(let group, _) = target {
                     Image(systemName: "square.stack.3d.up").foregroundStyle(.secondary)
                     Text(group.name).lineLimit(1)
@@ -328,7 +328,7 @@ struct DesktopPickerView: View {
                     cancelled: { model.cancelDrag() }
                 )
             ) {
-                model.activate(window, in: section)
+                model.click(window, in: section)
             }
             .id(row)
             .onScrollVisibilityChange(threshold: 0.15) { visible in
@@ -699,21 +699,32 @@ private struct DesktopPickerDropBar: View {
                     .font(.callout)
                     .padding(.horizontal, 10)
             }
-            .help("ここに落とすと、ステージに入れて閉じます（space で ✓ を付けて ↩ と同じ）")
+            .help("ここに落とすと ✓ が付きます。↩ で、✓ を付けたウインドウをまとめてステージに並べます")
+            // ✓ を付けた数（ここに集めたもの。space・⌘＋クリックで付けたものも）
+            if !model.marked.isEmpty {
+                Label("\(model.marked.count) 個", systemImage: "checkmark.circle.fill")
+                    .font(.callout.monospacedDigit())
+                    .foregroundStyle(Color.accentColor)
+                    .fixedSize()
+            }
             // 簡単な使い方。ドラッグしている間は、落としたらどうなるかだけを出す
-            Text(model.isDragging
-                 ? "ここに落とすと、ステージに並べて閉じる"
-                 : "ウインドウをここへドラッグするか、space で ✓ を付けて ↩ で、ステージに並べる")
+            Text(usage)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .help("ウインドウをここへドラッグするか、space で ✓ を付けて ↩ で、ステージに並べる")
+                .help(usage)
             Spacer(minLength: 0)
         }
         .frame(height: WindowSwitcherLayout.dropBarHeight)
         .opacity(model.isDragging ? 1 : 0.7)
         .animation(.easeOut(duration: 0.15), value: model.isDragging)
+    }
+
+    private var usage: LocalizedStringKey {
+        if model.isDragging { return "ここに落とすと ✓ を付ける（↩ でまとめて並べる）" }
+        if !model.marked.isEmpty { return "↩ でステージに並べる・ドラッグ・⌘＋クリック・space で足す" }
+        return "ドラッグ・⌘＋クリック・space で ✓ を付けて、↩ でまとめてステージに並べる"
     }
 }
 

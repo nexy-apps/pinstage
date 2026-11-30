@@ -163,6 +163,16 @@
         }
       }
     },
+    "%lld 個" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
+        }
+      }
+    },
     "%lld 個のウインドウ・%@" : {
       "localizations" : {
         "en" : {
@@ -583,12 +593,12 @@
         }
       }
     },
-    "space" : {
+    "space・⌘クリック" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "space"
+            "value" : "space · ⌘-click"
           }
         }
       }
@@ -623,12 +633,22 @@
         }
       }
     },
-    "↩ かドラッグでステージに並べる・esc で選び直す" : {
+    "↩ でステージに並べる・esc で選び直す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press ↩ or drag to arrange them on the Stage · esc to clear"
+            "value" : "Press ↩ to arrange them on the Stage · esc to clear"
+          }
+        }
+      }
+    },
+    "↩ でステージに並べる・ドラッグ・⌘＋クリック・space で足す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press ↩ to arrange them on the Stage · Drag, ⌘-click or press space to add more"
           }
         }
       }
@@ -699,6 +719,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Press it together with ⌘, ⌥, or ⌃"
+          }
+        }
+      }
+    },
+    "✓ を付けておき、↩ でまとめてステージに並べる（もう一度で外す）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check windows, then press ↩ to arrange them all on the Stage (again to uncheck)"
           }
         }
       }
@@ -905,12 +935,12 @@
         }
       }
     },
-    "いまのデスクトップのウインドウを、下の帯のステージ（入れて閉じる）か、いまのデスクトップの欄のグループ（足す）へ落とす。印の付いたものをつかむと、まとめて運ぶ。スイッチャーの中をマウスで押したら、修飾キーを離しても決まらない（↩・esc で閉じる）" : {
+    "いまのデスクトップのウインドウを、下の帯のステージ（✓ を付ける）か、いまのデスクトップの欄のグループ（足す）へ落とす。印の付いたものをつかむと、まとめて運ぶ。スイッチャーの中をマウスで押したら、修飾キーを離しても決まらない（↩・esc で閉じる）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop windows from the current desktop onto the Stage in the bar at the bottom (adds them and closes the switcher) or onto a group in the current desktop’s section (adds them). Dragging a selected window moves all selected windows. Once you click inside the switcher, releasing the modifier key no longer confirms (close with ↩ or esc)"
+            "value" : "Drop windows from the current desktop onto the Stage in the bar at the bottom (checks them) or onto a group in the current desktop’s section (adds them). Dragging a checked window moves all checked windows. Once you click inside the switcher, releasing the modifier key no longer confirms (close with ↩ or esc)"
           }
         }
       }
@@ -935,22 +965,22 @@
         }
       }
     },
-    "ここに落とすと、ステージに並べて閉じる" : {
+    "ここに落とすと ✓ が付きます。↩ で、✓ を付けたウインドウをまとめてステージに並べます" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop here to arrange on the Stage and close"
+            "value" : "Drop here to check windows. Press ↩ to arrange all checked windows on the Stage"
           }
         }
       }
     },
-    "ここに落とすと、ステージに入れて閉じます（space で ✓ を付けて ↩ と同じ）" : {
+    "ここに落とすと ✓ を付ける（↩ でまとめて並べる）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop here to add to the Stage and close (same as checking with space and pressing ↩)"
+            "value" : "Drop here to check (press ↩ to arrange them all)"
           }
         }
       }
@@ -1461,16 +1491,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No windows"
-          }
-        }
-      }
-    },
-    "ウインドウをここへドラッグするか、space で ✓ を付けて ↩ で、ステージに並べる" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drag windows here, or check them with space and press ↩, to arrange them on the Stage"
           }
         }
       }
@@ -2121,12 +2141,12 @@
         }
       }
     },
-    "ステージに落とすと入れて閉じる・グループに落とすと足す・esc でやめる" : {
+    "ステージに落とすと ✓ を付ける・グループに落とすと足す・esc でやめる" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop on the Stage to add and close · Drop on a group to add · esc to cancel"
+            "value" : "Drop on the Stage to check · Drop on a group to add · esc to cancel"
           }
         }
       }
@@ -2297,6 +2317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drag to reorder. Windows of apps that are closed are opened again when you recall the group."
+          }
+        }
+      }
+    },
+    "ドラッグ・⌘＋クリック・space で ✓ を付けて、↩ でまとめてステージに並べる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag, ⌘-click or press space to check windows, then press ↩ to arrange them on the Stage"
           }
         }
       }
@@ -3807,16 +3837,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selected (press ↩ to arrange on the Stage)"
-          }
-        }
-      }
-    },
-    "選んでおき、↩ でまとめてステージに並べる" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select windows, then press ↩ to arrange them all on the Stage"
           }
         }
       }

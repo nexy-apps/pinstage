@@ -332,7 +332,7 @@ final class DesktopPickerModel {
         NSScreen.screens.contains { stage.stage(on: $0).selection.contains(window.id) }
     }
 
-    /// スペースで選んでいるか
+    /// ✓ を付けているか（space・⌘＋クリック・ステージへのドラッグで付ける）
     func isMarked(_ window: WindowItem) -> Bool {
         marked.contains(window.id)
     }
@@ -397,15 +397,15 @@ final class DesktopPickerModel {
         if target != drag.target { drag.target = target }
     }
 
-    /// 離した。ステージなら入れて閉じる（スペースで印を付けて ↩ と同じ）。グループなら足して、開いたまま光らせる。ほかの所では何もしない
+    /// 離した。ステージなら ✓ を付ける（開いたまま。↩ で、✓ を付けたものをまとめて並べる）。グループなら足して、開いたまま光らせる。ほかの所では何もしない
     func endDrag(at location: CGPoint) {
         guard let drag else { return }
         let target = acceptedTarget(at: location, for: drag)
         cancelDrag()
         switch target {
         case .stage:
-            onClose()
-            stage.present(drag.items, on: screen)
+            // 並べたいウインドウを集める所。落とすたびに並べ替えず、続けて足してから ↩ でまとめて並べる
+            marked += drag.items.map(\.id).filter { !marked.contains($0) }
         case .group(let id):
             let name = stage.library.group(id: id)?.name ?? String(localized: singleGroupWord)
             let added = stage.addWindows(drag.items, toGroup: id)
@@ -558,6 +558,17 @@ final class DesktopPickerModel {
     }
 
     private var selectedWindow: WindowItem? { selectedTarget(in: sections)?.window }
+
+    /// ウインドウの項目を押した。⌘＋クリックなら、space と同じく ✓ を付ける・外す（その項目を選びもする。ウインドウバーの ⌘＋クリックで足すのと同じ考え）。
+    /// ほかは、そのウインドウに切り替える
+    func click(_ window: WindowItem, in section: DesktopPickerSection) {
+        if NSEvent.modifierFlags.contains(.command) {
+            selected = section.rowID(window)
+            toggleMark(window)
+        } else {
+            activate(window, in: section)
+        }
+    }
 
     func activate(_ window: WindowItem, in section: DesktopPickerSection) {
         onClose()

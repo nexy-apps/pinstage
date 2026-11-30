@@ -169,7 +169,7 @@ extension WindowSwitcherKeyGuide.Entry {
         switch self {
         case .select: "↑↓←→・Tab"
         case .open: "↩"
-        case .pick: "space"
+        case .pick: "space・⌘クリック"
         case .drag: "ドラッグ"
         case .filter: "文字"
         case .desktop: "1〜9"
@@ -204,8 +204,8 @@ extension WindowSwitcherKeyGuide.Entry {
         switch self {
         case .select: "選ぶ（⇧Tab で戻る）"
         case .open: "選んだウインドウに切り替える（修飾キーを離しても）"
-        case .pick: "選んでおき、↩ でまとめてステージに並べる"
-        case .drag: "いまのデスクトップのウインドウを、下の帯のステージ（入れて閉じる）か、いまのデスクトップの欄のグループ（足す）へ落とす。印の付いたものをつかむと、まとめて運ぶ。スイッチャーの中をマウスで押したら、修飾キーを離しても決まらない（↩・esc で閉じる）"
+        case .pick: "✓ を付けておき、↩ でまとめてステージに並べる（もう一度で外す）"
+        case .drag: "いまのデスクトップのウインドウを、下の帯のステージ（✓ を付ける）か、いまのデスクトップの欄のグループ（足す）へ落とす。印の付いたものをつかむと、まとめて運ぶ。スイッチャーの中をマウスで押したら、修飾キーを離しても決まらない（↩・esc で閉じる）"
         case .filter: "名前で絞り込む（⌫ で 1 文字戻す）"
         case .desktop: "そのデスクトップへ移る（デスクトップ別のとき）"
         case .close: "閉じる（絞り込み・選んだものがあれば、先にそれを消す）"
