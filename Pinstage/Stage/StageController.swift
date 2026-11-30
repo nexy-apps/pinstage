@@ -494,17 +494,39 @@ final class StageController {
         if keepsSelection { lastFocus = (pid, focused) }
         guard let (item, entry) = visibleFocus(focused, pid: pid) else { return }
         if windowFocusHistory.mostRecent != item.id { windowFocusHistory.record(item.id) }
-        guard !keepsSelection, !AXWindow.isFullScreen(focused) else { return }
-        // ウインドウバーが 1 つのときはそこに、複数あるときは実際にウインドウがある画面に反映する。
-        let screen = separatesDisplays
-            ? (entry?.bounds ?? AXWindow.frame(of: focused)).flatMap { DisplayLocator().display(for: $0)?.screen }
-            : stripScreens.first
-        guard let screen else { return }
+        guard !keepsSelection, !AXWindow.isFullScreen(focused), let screen = focusScreen(focused, entry: entry) else { return }
         lastFocus = (pid, focused)
+        // 組み合わせて出しているウインドウの 1 つを使い始めたときも、そのウインドウだけの選択にする（Finder と同じ。ウインドウは動かさない）
+        let wasOnStage = board.contains(item.id)
         var next = board
         guard next.followFocus(of: item.id, on: Self.displayKey(screen)) else { return }
-        cancelPlacementCheck(on: screen)
+        // 組み合わせの外のウインドウに移ったときは、並べたあとの確かめ直しをやめる（組み合わせの中なら、並べた枠のままなので続ける）
+        if !wasOnStage { cancelPlacementCheck(on: screen) }
         board = next
+    }
+
+    /// 選択を合わせるディスプレイ（ウインドウバーが 1 つのときはそこ、複数あるときは実際にウインドウがある画面）
+    private func focusScreen(_ focused: AXUIElement, entry: WindowListEntry?) -> NSScreen? {
+        separatesDisplays
+            ? (entry?.bounds ?? AXWindow.frame(of: focused)).flatMap { DisplayLocator().display(for: $0)?.screen }
+            : stripScreens.first
+    }
+
+    /// ウインドウバーの何もない所を押した。Finder と同じく複数の選択を解き、いま使っているウインドウ（前面のアプリのフォーカス）だけを選ぶ。
+    /// ウインドウは動かさない。使っているウインドウがウインドウバーに並ばないもの（Pinstage 自身・フルスクリーン・ウインドウのないアプリ）なら、
+    /// 押したウインドウバーのディスプレイの選択を空にする
+    func selectOnlyActiveWindow(on screen: NSScreen) {
+        guard isTrusted, raiseTask == nil else { return }
+        var next = board
+        if let app = NSWorkspace.shared.frontmostApplication, app.hasManageableWindows,
+           let focused = AXWindow.focusedWindow(of: app.processIdentifier), !AXWindow.isFullScreen(focused),
+           let (item, entry) = visibleFocus(focused, pid: app.processIdentifier) {
+            lastFocus = (app.processIdentifier, focused)
+            next.followFocus(of: item.id, on: Self.displayKey(focusScreen(focused, entry: entry) ?? screen))
+        } else {
+            next.clearSelection(on: Self.displayKey(screen))
+        }
+        if next != board { board = next }
     }
 
     /// フォーカスされた要素から、いま画面に出ている実際のウインドウを特定する。

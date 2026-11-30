@@ -27,6 +27,8 @@ struct StripView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(.regularMaterial)
                 .desktopListContextMenu(stage: stage)
+                // 何もない所（行・ボタンの外）のクリックで、複数の選択を解く
+                .selectsActiveWindowOnEmptyClick(stage: stage, screen: strip.screen)
         }
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator).allowsHitTesting(false))
         .overlay {
@@ -85,6 +87,18 @@ struct StripView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, StripRowSizing.barPadding)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+extension View {
+    /// ウインドウバーの何もない所のクリックで、複数の選択を解いて、いま使っているウインドウだけを選ぶ（Finder と同じ。ウインドウは動かさない）。
+    /// 行・ボタンは自分でクリックを受けるので、ここには来ない。⌘ を押しながらのクリックでは解かない（⌘＋クリックは足す・外す操作のため）
+    func selectsActiveWindowOnEmptyClick(stage: StageController, screen: NSScreen) -> some View {
+        contentShape(Rectangle())
+            .onTapGesture {
+                guard !NSEvent.modifierFlags.contains(.command) else { return }
+                stage.selectOnlyActiveWindow(on: screen)
+            }
     }
 }
 
