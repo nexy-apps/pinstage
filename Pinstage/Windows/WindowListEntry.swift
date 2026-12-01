@@ -14,6 +14,8 @@ nonisolated struct WindowListEntry {
     let bounds: CGRect
     /// 名前（画面収録の許可がないと空になる）
     let title: String
+    /// いま画面に出ているか（ほかのデスクトップのもの・最小化したもの・隠しているだけのものは false）
+    let isOnScreen: Bool
 
     init?(_ info: [String: Any]) {
         guard let number = info[kCGWindowNumber as String] as? Int,
@@ -27,6 +29,7 @@ nonisolated struct WindowListEntry {
         self.layer = layer
         self.bounds = bounds
         title = info[kCGWindowName as String] as? String ?? ""
+        isOnScreen = info[kCGWindowIsOnscreen as String] as? Bool ?? false
     }
 
     /// ふつうの高さにある、大きさのあるウインドウか（パネル・ツールチップ・タブのバーなどの部品ではない）

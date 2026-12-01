@@ -59,16 +59,18 @@ nonisolated enum RemoteWindows {
 }
 
 extension RemoteWindows {
-    /// まだ部品を持っていない、どこかのデスクトップにあるふつうのウインドウ（アプリごと）。
+    /// まだ部品を持っていない、ほかのデスクトップにあるふつうのウインドウ（アプリごと）。
     /// 画面に出ているウインドウの一覧（画面の外のものも含む）から、ふつうのアプリの、大きさのあるウインドウのうち、
-    /// どこかのデスクトップにあるもの（隠しているだけのものは、どのデスクトップにもない）を選ぶ
+    /// 拾うものを選ぶ（決まりは PinstageCore の OtherSpaceWindows。隠しているだけのものは拾わない）
     @MainActor
     static func missingWindows(known: Set<CGWindowID>) -> [pid_t: Set<CGWindowID>] {
         let apps = Set(NSWorkspace.shared.runningApplications.filter(\.hasManageableWindows).map(\.processIdentifier))
         var result: [pid_t: Set<CGWindowID>] = [:]
         for entry in WindowListEntry.all() where entry.isNormalWindow && apps.contains(entry.pid) {
             let id = CGWindowID(entry.number)
-            guard !known.contains(id), !SkyLight.spaces(ofWindow: id).isEmpty else { continue }
+            guard !known.contains(id),
+                  OtherSpaceWindows.isDiscoverable(spaces: SkyLight.spaces(ofWindow: id), isOnScreen: entry.isOnScreen)
+            else { continue }
             result[entry.pid, default: []].insert(id)
         }
         return result

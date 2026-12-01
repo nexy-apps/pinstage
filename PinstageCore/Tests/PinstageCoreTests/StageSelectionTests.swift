@@ -48,6 +48,17 @@ struct RecentOrderTests {
         #expect(RecentOrder.syncing([1, 2, 3], with: [3, 4, 1]) == [1, 3, 4])
     }
 
+    @Test("同じものは 1 つだけにする（並びに 2 回入っていても、いまの一覧に 2 回出てきても）")
+    func removesDuplicates() {
+        // 前の並びに同じウインドウが 2 回入っていたら、最初の位置だけを残す
+        #expect(RecentOrder.syncing([1, 2, 1, 1], with: [1, 2]) == [1, 2])
+        // いまの一覧に同じものが 2 回出てきても、1 回だけ足す
+        #expect(RecentOrder.syncing([1], with: [1, 3, 3]) == [1, 3])
+        // すでに並んでいるものは足さない（同じアプリのすぐ後ろにも入れない）
+        let apps = [1: "A", 2: "B"]
+        #expect(RecentOrder.appending([1, 2, 2], to: [1], app: { apps[$0] }) == [1, 2])
+    }
+
     @Test("新しいものは、同じアプリのウインドウの最後のすぐ後ろに入れる（なければ末尾）")
     func groupsSameApp() {
         // 1・3 は A、2 は B、4・5 は新しい A と C

@@ -221,18 +221,29 @@ final class StageController {
     /// いま開いているウインドウを、ストリップに並べる順番で読む
     private func readWindows() -> [WindowItem] {
         var current = WindowCatalog.enumerate()
+        // 番号を読めなかったウインドウは、前に読めた番号を使う（応答の遅いアプリで、ときどき読めないことがある）
+        let knownNumbers = Dictionary(windows.compactMap { item in item.windowID.map { (item.id, $0) } }, uniquingKeysWith: { first, _ in first })
+        for index in current.indices where current[index].windowID == nil {
+            current[index].windowID = knownNumbers[current[index].id]
+        }
         // 別の操作スペースのウインドウは、多くのアプリでウインドウの一覧に出てこない。
         // まだあるウインドウは残しておく（ステージから外したり、並び順を崩したりしないように）
         let listed = Set(current.map(\.id))
         let listedNumbers = Set(current.compactMap(\.windowID))
-        var isRunning: [pid_t: Bool] = [:]
-        current += windows.filter { item in
+        let unlisted = windows.filter { item in
             // 一覧に出てきたウインドウは、一覧のほうを使う（ほかのデスクトップで見つけた部品と、同じウインドウのことがある）
-            guard !listed.contains(item.id), !item.windowID.map(listedNumbers.contains).orFalse else { return false }
-            // アプリが動いているかは、アプリごとに 1 回だけ調べる
-            let running = isRunning[item.pid] ?? AXWindow.isRunning(pid: item.pid)
-            isRunning[item.pid] = running
-            return running && AXWindow.isValid(item.id)
+            !listed.contains(item.id) && !item.windowID.map(listedNumbers.contains).orFalse
+        }
+        if !unlisted.isEmpty {
+            // 画面のウインドウの一覧は、残すものがあるときだけ、1 回だけ読む
+            let entries = Dictionary(WindowListEntry.all().map { ($0.number, $0) }, uniquingKeysWith: { first, _ in first })
+            var isRunning: [pid_t: Bool] = [:]
+            current += unlisted.compactMap { item in
+                // アプリが動いているかは、アプリごとに 1 回だけ調べる
+                let running = isRunning[item.pid] ?? AXWindow.isRunning(pid: item.pid)
+                isRunning[item.pid] = running
+                return running ? keptUnlisted(item, entries: entries) : nil
+            }
         }
         if !restoredWindowOrder, !current.isEmpty {
             // 起動して初めて読んだときは、前に終了したときの並び順に並べ直す
@@ -246,6 +257,26 @@ final class StageController {
         // 新しいウインドウは、同じアプリのウインドウのすぐ後ろに入れる（なければ末尾）。まとめる設定なら、すでに並んでいるものもまとめる
         return RecentOrder.syncing(windows.map(\.id), with: current.map(\.id), clusters: stripSettings.groupsSameApp) { byID[$0]?.appKey }
             .compactMap { byID[$0] }
+    }
+
+    /// 前に並べていて、いまアクセシビリティの一覧に出てこないウインドウを残すか（決まりは PinstageCore の OtherSpaceWindows）。
+    /// 部品がまだ使えて、画面のウインドウの一覧にもまだあるものを残す（すべてのデスクトップに割り当てたアプリの、隠しているだけのものは残さない）。
+    /// 残すものは、しまってあるかを読み直す（最小化すると一覧から外れるアプリがあり、古い値のままだと、× で閉じて隠したものと取り違える）
+    private func keptUnlisted(_ item: WindowItem, entries: [Int: WindowListEntry]) -> WindowItem? {
+        guard AXWindow.isValid(item.id) else { return nil }
+        let presence: OtherSpaceWindows.Presence
+        if let id = item.windowID {
+            presence = entries[Int(id)].map { .listed(spaces: SkyLight.spaces(ofWindow: id), isOnScreen: $0.isOnScreen) } ?? .gone
+        } else {
+            presence = .unknownNumber
+        }
+        var kept = item
+        if let minimized: Bool = AXWindow.attribute(item.id, kAXMinimizedAttribute) { kept.isMinimized = minimized }
+        let keeps = OtherSpaceWindows.keepsUnlisted(
+            presence: presence,
+            isMinimizedOrHidden: kept.isMinimized || NSRunningApplication(processIdentifier: item.pid)?.isHidden == true
+        )
+        return keeps ? kept : nil
     }
 
     /// いまのデスクトップのもの・どのディスプレイのものかを見分ける（見分け方は WindowClassifier）
@@ -292,14 +323,28 @@ final class StageController {
     private func discoverOtherSpaceWindows() {
         discovery.discover(known: Set(windows.compactMap(\.windowID))) { [weak self] found in
             guard let self else { return }
-            // 探している間に一覧に入ったものは除く
+            adoptWindowNumbers(from: found)
+            // 探している間に一覧に入ったもの・もう並んでいる部品は除く（同じ部品を足すと、同じウインドウがウインドウバーに 2 つ並ぶ）
             let known = Set(windows.compactMap(\.windowID))
-            let new = found.filter { !known.contains($0.windowID ?? 0) }
+            let listed = Set(windows.map(\.id))
+            let new = found.filter { !known.contains($0.windowID ?? 0) && !listed.contains($0.id) }
             guard !new.isEmpty else { return }
             // 新しく開いたものと同じく足す（同じアプリのすぐ後ろ、なければ末尾。あとの読み直しで、閉じるまで残る）
             let byID = Dictionary((windows + new).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             windows = RecentOrder.appending(new.map(\.id), to: windows.map(\.id)) { byID[$0]?.appKey }.compactMap { byID[$0] }
             refresh()
+        }
+    }
+
+    /// 番号を読めていなかったウインドウが、探して見つけた部品と同じなら、その番号を覚える
+    /// （覚えないと、知らないウインドウとして、また探してしまう）
+    private func adoptWindowNumbers(from found: [WindowItem]) {
+        let numbers = Dictionary(found.compactMap { item in item.windowID.map { (item.id, $0) } }, uniquingKeysWith: { first, _ in first })
+        guard windows.contains(where: { $0.windowID == nil && numbers[$0.id] != nil }) else { return }
+        windows = windows.map { item in
+            var item = item
+            if item.windowID == nil { item.windowID = numbers[item.id] }
+            return item
         }
     }
 

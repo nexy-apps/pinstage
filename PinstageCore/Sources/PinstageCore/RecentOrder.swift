@@ -7,14 +7,15 @@ import Foundation
 /// 「同じアプリをまとめる」（StripSettings.groupsSameApp）がオンなら、すでに並んでいるものも、いつも同じアプリをまとめる。
 /// オフなら、利用者がドラッグで離したものは、その位置のまま動かさない。
 public enum RecentOrder {
-    /// いまあるものに合わせる（なくなったものは除き、新しいものを足す）
+    /// いまあるものに合わせる（なくなったものは除き、新しいものを足す）。
+    /// 同じものは 1 つだけにする（同じウインドウが 2 回入っていても、最初の位置だけを残す）
     /// - Parameters:
     ///   - app: ウインドウのアプリ（同じアプリをとなりに並べる。nil なら末尾に足す）
     ///   - clusters: すでに並んでいるものも、同じアプリをまとめるか
     public static func syncing<ID: Hashable>(_ order: [ID], with current: [ID], clusters: Bool = false, app: (ID) -> String? = { _ in nil }) -> [ID] {
         let currentSet = Set(current)
-        let kept = order.filter { currentSet.contains($0) }
-        let keptSet = Set(kept)
+        var keptSet: Set<ID> = []
+        let kept = order.filter { currentSet.contains($0) && keptSet.insert($0).inserted }
         let added = current.filter { !keptSet.contains($0) }
         let result = appending(added, to: kept, app: app)
         return clusters ? clustered(result, app: app) : result
@@ -36,10 +37,12 @@ public enum RecentOrder {
         return clusters.flatMap { $0 }
     }
 
-    /// 新しいものを足した並び。同じアプリのものがあれば、その最後のすぐ後ろに入れ、なければ末尾に足す
-    public static func appending<ID>(_ added: [ID], to base: [ID], app: (ID) -> String?) -> [ID] {
+    /// 新しいものを足した並び。同じアプリのものがあれば、その最後のすぐ後ろに入れ、なければ末尾に足す。
+    /// すでに並んでいるものは足さない（同じウインドウを 2 回並べない）
+    public static func appending<ID: Hashable>(_ added: [ID], to base: [ID], app: (ID) -> String?) -> [ID] {
         var result = base
-        for item in added {
+        var present = Set(base)
+        for item in added where present.insert(item).inserted {
             if let key = app(item), let last = result.lastIndex(where: { app($0) == key }) {
                 result.insert(item, at: last + 1)
             } else {
