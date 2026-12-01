@@ -11,7 +11,7 @@ struct WindowItem: Identifiable, Equatable {
     let appName: String
     let title: String
     let icon: NSImage?
-    let isMinimized: Bool
+    var isMinimized: Bool
     /// macOS のウインドウの番号（非公開の API で得る。得られなければ nil で、アプリ・名前・位置で照らし合わせる）
     var windowID: CGWindowID?
 
@@ -20,9 +20,12 @@ struct WindowItem: Identifiable, Equatable {
         title.isEmpty ? appName : title
     }
 
-    /// 読み直したときに、ストリップを描き直す必要があるか（アイコンは同じアプリなら同じなので比べない）
+    /// 読み直したときに、入れ直す必要があるか（アイコンは同じアプリなら同じなので比べない）。
+    /// ウインドウの番号も比べる（最初に読めなかった番号があとで読めたら、入れ直して覚える。
+    /// 覚えないと、ほかのデスクトップのウインドウを探すときに、知らないウインドウとして同じ部品をもう一度足してしまう）
     static func == (lhs: WindowItem, rhs: WindowItem) -> Bool {
         lhs.id == rhs.id && lhs.pid == rhs.pid && lhs.title == rhs.title && lhs.isMinimized == rhs.isMinimized
+            && lhs.windowID == rhs.windowID
     }
 
     /// 再起動のあとも見つけるための手がかり（識別名のないアプリは覚えられない）
