@@ -41,6 +41,26 @@
         }
       }
     },
+    "%@のアプリで上書き" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace with Apps on %@"
+          }
+        }
+      }
+    },
+    "%@のアプリを登録…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Apps on %@ as App Set…"
+          }
+        }
+      }
+    },
     "%@のウインドウです（クリックで、そのデスクトップへ移って出す）" : {
       "localizations" : {
         "en" : {
@@ -1015,6 +1035,26 @@
         }
       }
     },
+    "このデスクトップのアプリで上書き" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace with Apps on This Desktop"
+          }
+        }
+      }
+    },
+    "このデスクトップのアプリを登録…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Apps on This Desktop as App Set…"
+          }
+        }
+      }
+    },
     "このデスクトップのグループはありません。ここで ＋ から保存すると、このデスクトップのグループになります" : {
       "localizations" : {
         "en" : {
@@ -1285,6 +1325,16 @@
         }
       }
     },
+    "ほかのデスクトップで起動しているアプリ: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running on another desktop: %@"
+          }
+        }
+      }
+    },
     "ほかのデスクトップのウインドウは、いまのデスクトップへ連れてこられないので運べません" : {
       "localizations" : {
         "en" : {
@@ -1451,6 +1501,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit the app"
+          }
+        }
+      }
+    },
+    "アプリ一覧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Set"
+          }
+        }
+      }
+    },
+    "アプリ一覧の名前" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Set Name"
+          }
+        }
+      }
+    },
+    "アプリ一覧を呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open App Set"
+          }
+        }
+      }
+    },
+    "アプリ一覧を編集" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit App Sets"
           }
         }
       }
@@ -2507,6 +2597,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "List"
+          }
+        }
+      }
+    },
+    "一部のアプリを、このデスクトップに出せませんでした" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some apps couldn't be brought to this desktop"
           }
         }
       }
@@ -3677,6 +3777,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appearance (⌘1 List · ⌘2 Icons only · ⌘3 Thumbnails)"
+          }
+        }
+      }
+    },
+    "見つからなかったアプリ: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not found: %@"
           }
         }
       }

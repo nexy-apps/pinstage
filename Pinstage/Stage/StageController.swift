@@ -840,7 +840,7 @@ final class StageController {
         // 見つからなかったウインドウのアプリを起動する（動いていれば、ウインドウを開き直すよう頼む）
         let needsLaunch = Set(zip(group.members, matches).filter { $0.1.windowIndex == nil }.map(\.0.bundleID))
         if !needsLaunch.isEmpty {
-            needsLaunch.forEach(launchApp(bundleID:))
+            needsLaunch.forEach { launchApp(bundleID: $0) }
             // 起動したアプリのウインドウが出るまで、最大 6 秒待つ
             for _ in 0..<30 {
                 try? await Task.sleep(for: .milliseconds(200))
@@ -890,15 +890,17 @@ final class StageController {
         )
     }
 
-    /// アプリを起動する（動いていれば、ウインドウを開き直すよう頼む）
-    private func launchApp(bundleID: String) {
+    /// アプリを起動する（動いていれば、ウインドウを開き直すよう頼む）。アプリが見つからなければ false
+    @discardableResult
+    func launchApp(bundleID: String) -> Bool {
         guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
             log.notice("アプリが見つかりません: \(bundleID, privacy: .public)")
-            return
+            return false
         }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
         NSWorkspace.shared.openApplication(at: url, configuration: configuration, completionHandler: nil)
+        return true
     }
 
     #if DEBUG

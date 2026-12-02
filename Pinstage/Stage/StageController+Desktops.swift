@@ -122,7 +122,7 @@ extension StageController {
     }
 
     /// そのデスクトップのあるディスプレイ（デスクトップがすべてのディスプレイにまたがる設定では、メインのディスプレイ）
-    private func screen(showing desktop: UInt64) -> NSScreen? {
+    func screen(showing desktop: UInt64) -> NSScreen? {
         guard let display = desktopDisplays?.first(where: { $0.spaces.contains { $0.id == desktop } }) else { return nil }
         return NSScreen.screen(withDisplayUUID: display.identifier) ?? NSScreen.screens.first
     }

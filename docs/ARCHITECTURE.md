@@ -54,6 +54,7 @@ Pinstage/
 │   ├── StageController           ウインドウの読み直し（見分けは WindowClassifier、ほかのデスクトップは OtherSpaceDiscovery）・ディスプレイごとのステージ・並べて前に出す・グループの呼び出し（アプリの起動し直し）・保存
 │   ├── StageController+Groups    グループの保存（ステージから・見えている画面を記録）・上書き・編集・中身のドラッグ・並べ替え・メンバーが 1 つ以下になったときの解消（editMembers）・メンバーのいるデスクトップについていく・分かれた印
 │   ├── StageController+Desktops  デスクトップ切り替えの見出しと、選んだウインドウを配置せずに前へ出す操作
+│   ├── StageController+AppSets   アプリの一覧（デスクトップのウインドウバーに並ぶアプリ）の登録・上書き・名前の変更・削除・呼び出し（起動していないアプリを起動し、揃えられなかったアプリを知らせる）
 │   └── StageController+Layouts   並べ方の名前と、登録した型（登録・保存・名前の変更・削除）
 ├── Strip/          ウインドウバー（ディスプレイの端の一覧。辺は設定で選ぶ）
 │   ├── StripPanel            ウインドウバーのウインドウ（フォーカスを奪わない）と、1 回目のクリックから反応するビュー
@@ -64,6 +65,7 @@ Pinstage/
 │   ├── StripNotices          案内（アクセシビリティの許可・ステージマネージャ）
 │   ├── StripWindowList       ウインドウの一覧と行（アイコン・名前・サムネイル・クリックの操作・開け閉めの動き）
 │   ├── StripDesktopList      ウインドウスイッチャーを開くボタンと、表示を切り替えるメニュー
+│   ├── AppSetMenu            デスクトップのボタン（まとめボタンも）の右クリックの、アプリの一覧のメニュー（登録・呼び出す・編集）
 │   ├── StripWindowDrag       バーの外をドラッグするときに出す見本と、行き先のバーの表示
 │   ├── StripRowCluster       同じアプリのウインドウのまとまり（となり合った行を、うすい枠でつなぐ。RowJoin・ClusterTray。アイコンの格子では、列の数から折り返しを決め、タイルの間まで枠を伸ばす）
 │   ├── StripGroupList        グループの一覧と行（見本・アイコンだけのときの形・右クリックのメニュー）
@@ -136,9 +138,10 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 │                              行き先が落ち着くまで待つ仕組み（DesktopFollowStabilizer）・ついていく・まとめて外す（StageLibrary.followDesktop・removeMembers）
 ├── GroupDissolution           メンバーを書き換えて 1 つ以下になったグループを解消する決まり（GroupMemberEdit。複数のグループもまとめて）・確かめるかの設定（確かめの文はアプリの側の GroupDissolutionText）
 ├── WindowSwitcherDrag         ウインドウスイッチャーのドラッグの決まり（つかめるか・運ぶ組み合わせ WindowSwitcherDragRules・落とせる先か WindowSwitcherDrop）。グループにまとめて足すのは StageLibrary.addMembers（StageGroup）
+├── AppSet                     アプリの一覧（ウインドウバーのウインドウから登録するアプリを決める）・呼び出したときにアプリごとにすること（AppSetRecall）・StageLibrary の書き換え（足す・入れ替え・名前・削除）
 ├── StageGroup                 グループとその中身（StageGroup.Content）・出すデスクトップの決まり（isShown）・保存する中身（StageLibrary）とその書き換え（足す・中身の入れ替え・名前・並べ替え・型の登録と削除）・JSON ファイルへの読み書き
 ├── ScreenCoordinates          AppKit（左下が原点）とアクセシビリティの API（左上が原点）の座標の変換
-├── GroupNaming                グループ・型の仮の名前（頭の言葉はアプリの側で訳して渡す。ほかの言語の頭で付いた名前の番号も数える）
+├── GroupNaming                グループ・型・アプリの一覧の仮の名前（頭の言葉はアプリの側で訳して渡す。ほかの言語の頭で付いた名前の番号も数える）
 ├── AppLanguage                画面の言語の設定（自動・日本語・English。アプリの設定の AppleLanguages に書く）と、画面に出す言語の決め方
 ├── AppVersion                 アプリの版の見分け方（1.0.0 より前は β 版。「（β 版）」の言葉はアプリの側で付ける。Pinshot・Pinshelf と同じ）
 └── DesktopNaming              デスクトップの番号（ディスプレイごとに左から 1・2…。名前「デスクトップ 1」はアプリの側で、番号から訳して作る）
