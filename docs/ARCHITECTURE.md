@@ -42,6 +42,7 @@ Pinstage/
 │   ├── WindowClassifier      読んだウインドウを、どのデスクトップ・どのディスプレイのものか見分ける（いまのデスクトップのもの・どこにも並べるもの・デスクトップの名前）
 │   ├── DisplayLocator        ウインドウの枠から、どのディスプレイのものかを決める（ディスプレイを 1 回読んで、いくつものウインドウに使う）
 │   ├── DockBadges            Dock のアイコンの標準のバッジを読む（Dock のアクセシビリティの情報 AXStatusLabel。アプリが絵に描いた印は読めない）
+│   ├── DockItems             Dock に並ぶアプリの項目とアプリの場所を読む（Dock が応えないときは待たない。DockBadges・DockAssignment が使う）
 │   ├── ThumbnailStore        ウインドウバー・切り替え画面で共有するサムネイル（ScreenCaptureKit。画面収録の許可）
 │   ├── DesktopPicker         ウインドウスイッチャー（一覧の組み立て、パネルの出し入れ、キー操作）
 │   ├── DesktopPickerView     一覧・アイコン・サムネイルの表示と、ボタンから出したときの矢印。項目のドラッグ・落とす先（下の帯のステージ（✓ を付ける。右に ✓ を付けたウインドウのアイコン `DesktopPickerMarkedIcons`（押すと外す）と簡単な使い方）と、欄のグループの項目）・ポインタについて動く見本
