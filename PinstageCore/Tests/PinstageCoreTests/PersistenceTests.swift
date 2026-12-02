@@ -331,6 +331,16 @@ struct PinstageURLTests {
         #expect(parse("pinstage://group/") == nil)
     }
 
+    @Test("アプリの一覧を名前で呼び出す（日本語の名前も。名前がなければ受け取らない）")
+    func appSet() throws {
+        let url = try #require(PinstageURL.appSetURL(name: "資料 作り", scheme: PinstageURL.scheme))
+        #expect(url.host() == "apps")
+        #expect(PinstageURL.parse(url, scheme: PinstageURL.scheme) == .recallAppSet("資料 作り"))
+        #expect(parse("pinstage://apps/dev") == .recallAppSet("dev"))
+        #expect(parse("pinstage://apps/") == nil)
+        #expect(parse("pinstage://apps") == nil)
+    }
+
     @Test("ストリップ・検索・保存")
     func others() {
         #expect(parse("pinstage://strip/show") == .strip(.show))

@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
+    "${appSet} を揃える" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring together ${appSet}"
+          }
+        }
+      }
+    },
     "${group} を呼び出す" : {
       "localizations" : {
         "en" : {
@@ -473,6 +483,16 @@
         }
       }
     },
+    "Pinstage に登録したアプリ一覧を、ポインタのあるディスプレイの、いま見ているデスクトップに揃えます。起動していないアプリは起動し、ほかのデスクトップで起動しているアプリは連れてきます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brings the apps in a Pinstage app set to the current desktop of the display under the pointer. Apps that aren't running are opened, and apps running on another desktop are brought over."
+          }
+        }
+      }
+    },
     "Pinstage のウインドウバー（画面の端の、ウインドウとグループの一覧）を出す・隠す・切り替えます。" : {
       "localizations" : {
         "en" : {
@@ -865,12 +885,12 @@
         }
       }
     },
-    "「ショートカット」アプリで、Pinstage の操作（グループを呼び出す・ウインドウバーを出す／隠す・ステージをグループとして保存・検索）を使えます。「オートメーション」と組み合わせると、時刻・アプリの起動・ディスプレイの接続・集中モードなどをきっかけに、自動で動かせます。Siri・Spotlight からも呼び出せます。" : {
+    "「ショートカット」アプリで、Pinstage の操作（グループを呼び出す・アプリ一覧を呼び出す・ウインドウバーを出す／隠す・ステージをグループとして保存・検索）を使えます。「オートメーション」と組み合わせると、時刻・アプリの起動・ディスプレイの接続・集中モードなどをきっかけに、自動で動かせます。Siri・Spotlight からも呼び出せます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can use Pinstage actions (recall a group, show or hide the Window Bar, save the Stage as a group, search) in the Shortcuts app. Combined with Automations, they can run automatically — at a set time, when an app opens, when a display is connected, when a Focus turns on, and more. You can also run them from Siri and Spotlight."
+            "value" : "You can use Pinstage actions (recall a group, open an app set, show or hide the Window Bar, save the Stage as a group, search) in the Shortcuts app. Combined with Automations, they can run automatically — at a set time, when an app opens, when a display is connected, when a Focus turns on, and more. You can also run them from Siri and Spotlight."
           }
         }
       }
@@ -1525,6 +1545,16 @@
         }
       }
     },
+    "アプリ一覧「%@」が見つかりません。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t find the app set “%@”."
+          }
+        }
+      }
+    },
     "アプリ一覧の名前" : {
       "localizations" : {
         "en" : {
@@ -1541,6 +1571,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open App Set"
+          }
+        }
+      }
+    },
+    "アプリ一覧を呼び出す URL" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Set URLs"
+          }
+        }
+      }
+    },
+    "アプリ一覧を登録すると、ここにアプリ一覧を呼び出す URL が並びます（ウインドウバーのデスクトップのボタンの右クリックで登録します）。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you save an app set, its URL appears here. (Save one by right-clicking a desktop button in the Window Bar.)"
           }
         }
       }
@@ -4057,6 +4107,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open"
+          }
+        }
+      }
+    },
+    "開くと、ポインタのあるディスプレイの、いま見ているデスクトップにアプリを揃えます。一覧の名前を変えたら、URL も変わります。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening the URL brings the apps to the current desktop of the display under the pointer. If you rename the app set, its URL changes too."
           }
         }
       }

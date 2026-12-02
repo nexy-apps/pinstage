@@ -2,7 +2,7 @@ import AppKit
 import PinstageCore
 import SwiftUI
 
-/// 「自動化」のタブ: 「ショートカット」アプリでの使い方と、操作の URL（グループごとの URL をコピーできる）
+/// 「自動化」のタブ: 「ショートカット」アプリでの使い方と、操作の URL（グループ・アプリ一覧ごとの URL をコピーできる）
 struct AutomationSettingsView: View {
     let stage: StageController
 
@@ -23,7 +23,7 @@ struct AutomationSettingsView: View {
     var body: some View {
         SettingsPane {
             Section {
-                SettingsNote("「ショートカット」アプリで、Pinstage の操作（グループを呼び出す・ウインドウバーを出す／隠す・ステージをグループとして保存・検索）を使えます。「オートメーション」と組み合わせると、時刻・アプリの起動・ディスプレイの接続・集中モードなどをきっかけに、自動で動かせます。Siri・Spotlight からも呼び出せます。")
+                SettingsNote("「ショートカット」アプリで、Pinstage の操作（グループを呼び出す・アプリ一覧を呼び出す・ウインドウバーを出す／隠す・ステージをグループとして保存・検索）を使えます。「オートメーション」と組み合わせると、時刻・アプリの起動・ディスプレイの接続・集中モードなどをきっかけに、自動で動かせます。Siri・Spotlight からも呼び出せます。")
                 HStack {
                     Spacer()
                     Button("「ショートカット」アプリを開く") {
@@ -43,6 +43,17 @@ struct AutomationSettingsView: View {
                 }
             } header: {
                 SettingTitle("グループを呼び出す URL", info: "ランチャーのアプリ・ボタン操作のデバイス・ターミナルの open コマンドなどから開くと、そのグループを呼び出します。グループの名前を変えたら、URL も変わります。")
+            }
+
+            Section {
+                ForEach(stage.library.appSets) { set in
+                    URLRow(title: set.name, url: PinstageURL.appSetURL(name: set.name, scheme: Self.scheme)?.absoluteString ?? "")
+                }
+                if stage.library.appSets.isEmpty {
+                    SettingsNote("アプリ一覧を登録すると、ここにアプリ一覧を呼び出す URL が並びます（ウインドウバーのデスクトップのボタンの右クリックで登録します）。")
+                }
+            } header: {
+                SettingTitle("アプリ一覧を呼び出す URL", info: "開くと、ポインタのあるディスプレイの、いま見ているデスクトップにアプリを揃えます。一覧の名前を変えたら、URL も変わります。")
             }
 
             Section("そのほかの操作の URL") {

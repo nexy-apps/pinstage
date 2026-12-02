@@ -71,4 +71,17 @@ struct AppSetTests {
         let data = try JSONEncoder().encode(library)
         #expect(try JSONDecoder().decode(StageLibrary.self, from: data) == library)
     }
+
+    @Test("名前か ID で探す（ID → ぴったり同じ名前 → 大文字小文字・全角半角・ひらがなカタカナの違いを除いた名前）")
+    func matching() {
+        let dev = AppSet(name: "Dev", apps: [])
+        let docs = AppSet(name: "しりょう", apps: [])
+        let library = StageLibrary(appSets: [dev, docs])
+        #expect(library.appSet(matching: dev.id.uuidString)?.id == dev.id)
+        #expect(library.appSet(matching: " Dev ")?.id == dev.id)
+        #expect(library.appSet(matching: "ｄｅｖ")?.id == dev.id)
+        #expect(library.appSet(matching: "シリョウ")?.id == docs.id)
+        #expect(library.appSet(matching: "ない") == nil)
+        #expect(library.appSet(matching: "") == nil)
+    }
 }

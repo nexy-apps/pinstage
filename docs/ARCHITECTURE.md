@@ -12,7 +12,7 @@
 Pinstage/
 ├── App/            起動と、アプリ全体に関わるもの
 │   ├── AppDelegate           起動・各部品のつなぎ・ショートカットの操作・終了の合図（make stop の kill。SIGTERM）を受けて終わる
-│   ├── StatusItemController  メニューバーのアイコンとメニュー（ウインドウバーの出し入れ・出し方・新しい型・設定・アップデートを確認・不具合の報告・改善の依頼・終了）。新しい版があるときの印も出す
+│   ├── StatusItemController  メニューバーのアイコンとメニュー（ウインドウバーの出し入れ・アプリの一覧の呼び出し・出し方・新しい型・設定・アップデートを確認・不具合の報告・改善の依頼・終了）。新しい版があるときの印も出す
 │   ├── ShortcutCenter        ショートカットの割り当て（保存・ほかの操作とぶつかったときに外す）と登録。押したキーからショートカットを作る
 │   ├── HotKey                どこからでも使えるショートカット（Carbon の RegisterEventHotKey。Pinshot・Pinshelf と同じ）
 │   ├── DockIcon              設定・型の編集・更新の画面を開いている間だけ Dock に出す（Pinshelf と同じ）
@@ -79,7 +79,7 @@ Pinstage/
 │   └── DesktopTrace          開発用: 実機でしか起きない不具合を確かめるための記録（デスクトップの切り替え・サムネイル・ウインドウバーの幅・並べなかったウインドウ）を ~/Library/Logs/Pinstage/desktops.log に書く（Debug ビルドだけ。Release では何もしない）
 ├── Automation/     自動化
 │   ├── AutomationCenter      URL・「ショートカット」アプリから頼まれた操作を行う（どちらも同じところを通す）
-│   └── PinstageIntents       「ショートカット」アプリに渡す操作（App Intents）・グループの一覧・Siri の言い方
+│   └── PinstageIntents       「ショートカット」アプリに渡す操作（App Intents）・グループとアプリの一覧の一覧・Siri の言い方
 ├── Search/         検索の欄
 │   ├── SearchController      検索の欄のウインドウ（フォーカスを奪わない）を出す・閉じる。SearchModel は絞り込みと、選んだときにすること
 │   └── SearchView            打つ欄と結果の一覧（↑↓・↩・⌘↩・esc）
@@ -95,7 +95,7 @@ Pinstage/
     ├── SwitcherSettingsView      ウインドウスイッチャーの開き方（ショートカット・確定のしかた）・表示（グループ分け・見た目・大きさ）・開いているときに使えるキー
     ├── LayoutsSettingsView       登録した型の一覧（編集・名前の変更・複製・削除）と小さな見本
     ├── ShortcutSettingsView      ショートカットの記録（Pinshot と同じ作り）
-    ├── AutomationSettingsView    「ショートカット」アプリでの使い方と、操作の URL（コピーできる）
+    ├── AutomationSettingsView    「ショートカット」アプリでの使い方と、操作の URL（グループ・アプリの一覧ごとの URL も。コピーできる）
     ├── SettingsComponents        設定の共通の部品（Pinshelf と同じ）
     └── SettingsLabels            選択肢の表示名・ショートカットの操作の名前・ウインドウスイッチャーのキーの説明（PinstageCore には画面の言葉を置かないので、ここで付ける）
 ├── Localizable.xcstrings   画面の言葉の翻訳表（日本語が元で、英語の訳を書く。make l10n-check で抜けを確かめる）
@@ -111,7 +111,7 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 ├── DesktopWindowList・WindowSwitcher  切り替え画面のデスクトップ別の一覧、設定、列の数、キーで移動する先
 ├── WindowFocusHistory        起動中に前面で使ったウインドウの順
 ├── StripRowSizing             行の高さと間（どの形式も大きさで決まった高さ。ウインドウが少なくても広げない）・アイコンの格子の列の数と左右の余白（gridLayout）・上下の帯の高さとタブの幅
-├── PinstageCommand            外から頼まれる操作・pinstage:// の URL の読み取り・名前か ID でグループを探す
+├── PinstageCommand            外から頼まれる操作・pinstage:// の URL の読み取り・名前か ID でグループ・アプリの一覧を探す
 ├── SearchMatcher              検索の絞り込みと並べる順（ひらがなカタカナ・全角半角を区別しない）
 ├── WindowOrderStore           ウインドウバーのウインドウの並び順を、再起動のあとも残す（グループと同じ照らし合わせ）
 ├── Cycling                    次・前のグループやウインドウへ順に切り替える計算

@@ -60,11 +60,13 @@ extension StageController {
     /// （移り方は DesktopSwitch。移れなかったときは、いま見ているデスクトップに呼び出す）。呼び出している途中なら何もしない
     /// - Parameters:
     ///   - desktop: 呼び出すデスクトップ（nil なら、いま見ているデスクトップ）
-    ///   - screen: 右クリックしたウインドウバーのディスプレイ
-    func recallAppSet(_ set: AppSet, onDesktop desktop: UInt64?, screen: NSScreen) {
-        guard !AppSetRecallProgress.isRecalling else { return }
+    ///   - screen: 呼び出すディスプレイ（右クリックしたウインドウバーのディスプレイ。メニューバー・自動化からは、ポインタのあるディスプレイ）
+    /// - Returns: 呼び出す仕事（終わるまで待つときに使う。呼び出している途中で何もしなかったときは nil）
+    @discardableResult
+    func recallAppSet(_ set: AppSet, onDesktop desktop: UInt64?, screen: NSScreen) -> Task<Void, Never>? {
+        guard !AppSetRecallProgress.isRecalling else { return nil }
         AppSetRecallProgress.isRecalling = true
-        Task { @MainActor in
+        return Task { @MainActor in
             defer { AppSetRecallProgress.isRecalling = false }
             if let desktop, !SkyLight.currentSpaces().contains(desktop), let target = self.screen(showing: desktop) {
                 let arrived = await DesktopSwitch.show(desktop, on: target)
