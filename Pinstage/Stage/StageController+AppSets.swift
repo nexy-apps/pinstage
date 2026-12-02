@@ -6,7 +6,8 @@ import PinstageCore
 /// 呼び出すと、一覧のアプリを、呼び出したデスクトップに揃える（何をするかは PinstageCore の AppSetRecall が決める）。
 /// - 起動していないアプリは起動する（ウインドウは、いまのデスクトップに出る）
 /// - 起動しているのにウインドウがないアプリには、ウインドウを開き直すよう頼む
-/// - ほかのデスクトップにだけウインドウがあるアプリは、連れてこられないので、あとでまとめて知らせる
+/// - ほかのデスクトップにだけウインドウがあるアプリは、Dock の「割り当て先」で連れてくる（DockAssignment。アプリのウインドウは全部移る）
+/// - 揃えられなかったアプリ（見つからない・連れてこられない・Dock で割り当て先を決めてある）は、あとでまとめて知らせる
 /// 一覧にないアプリのウインドウは、そのまま残す。並べ方も変えない
 extension StageController {
     /// そのデスクトップのウインドウバーに並ぶウインドウ（そのディスプレイの。ウインドウバーと同じ並び順）
@@ -56,30 +57,34 @@ extension StageController {
     // MARK: - 呼び出す
 
     /// 一覧を、そのデスクトップに呼び出す。いま見ていないデスクトップなら、先にそのデスクトップへ移る
-    /// （移り方は DesktopSwitch。移れなかったときは、いま見ているデスクトップに呼び出す）
+    /// （移り方は DesktopSwitch。移れなかったときは、いま見ているデスクトップに呼び出す）。呼び出している途中なら何もしない
     /// - Parameters:
     ///   - desktop: 呼び出すデスクトップ（nil なら、いま見ているデスクトップ）
     ///   - screen: 右クリックしたウインドウバーのディスプレイ
     func recallAppSet(_ set: AppSet, onDesktop desktop: UInt64?, screen: NSScreen) {
+        guard !AppSetRecallProgress.isRecalling else { return }
+        AppSetRecallProgress.isRecalling = true
         Task { @MainActor in
+            defer { AppSetRecallProgress.isRecalling = false }
             if let desktop, !SkyLight.currentSpaces().contains(desktop), let target = self.screen(showing: desktop) {
                 let arrived = await DesktopSwitch.show(desktop, on: target)
                 DesktopTrace.log("アプリの一覧の呼び出しでデスクトップへ", arrived ? "移れた: \(desktop)" : "移れなかった（いまのデスクトップに呼び出す）: \(desktop)")
-                bringApps(of: set, toDesktop: arrived ? desktop : nil, screen: target)
                 DesktopSwitch.finish()
+                await bringApps(of: set, toDesktop: arrived ? desktop : nil, screen: target)
             } else {
-                bringApps(of: set, toDesktop: desktop, screen: screen)
+                await bringApps(of: set, toDesktop: desktop, screen: screen)
             }
         }
     }
 
     /// 一覧のアプリを、そのデスクトップに揃える（揃えられなかったアプリは、まとめて知らせる）
-    private func bringApps(of set: AppSet, toDesktop desktop: UInt64?, screen: NSScreen) {
+    @MainActor
+    private func bringApps(of set: AppSet, toDesktop desktop: UInt64?, screen: NSScreen) async {
         refresh()
         let running = NSWorkspace.shared.runningBundleIDs
         let here = Set(windowBarItems(onDesktop: desktop, screen: screen).compactMap(\.bundleID))
         let anywhere = Set(windows.lazy.filter { !self.hiddenWindowIDs.contains($0.id) }.compactMap(\.bundleID))
-        var missing: [AppSet.App] = []
+        var report = AppSetReport()
         var elsewhere: [AppSet.App] = []
         for app in set.apps {
             let action = AppSetRecall.action(
@@ -89,29 +94,72 @@ extension StageController {
             )
             switch action {
             case .launch, .reopen:
-                if !launchApp(bundleID: app.bundleID) { missing.append(app) }
+                if !launchApp(bundleID: app.bundleID) { report.missing.append(app) }
             case .present:
                 break
             case .elsewhere:
                 elsewhere.append(app)
             }
         }
-        if !missing.isEmpty || !elsewhere.isEmpty {
-            AppSetReport.show(missing: missing, elsewhere: elsewhere)
+        // ほかのデスクトップにだけウインドウがあるアプリは、Dock の「割り当て先」で連れてくる（1 つずつ）
+        let target = desktop ?? currentDesktop(of: screen)
+        for app in elsewhere {
+            guard let target, let process = NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).first else {
+                report.failed.append(app)
+                continue
+            }
+            let result = await DockAssignment.bring(process, to: target)
+            DesktopTrace.log("アプリの一覧で連れてくる", "\(app.bundleID): \(result)")
+            switch result {
+            case .moved: break
+            case .failed: report.failed.append(app)
+            case .alreadyAssigned: report.assigned.append(app)
+            case .stillAssigned: report.stillAssigned.append(app)
+            }
         }
+        if !elsewhere.isEmpty { refresh() }
+        report.showIfNeeded()
+    }
+
+    /// そのディスプレイで、いま表に出ているデスクトップ（非公開の API が使えなければ nil）
+    private func currentDesktop(of screen: NSScreen) -> UInt64? {
+        SkyLight.displays().flatMap { SkyLight.display(forKey: Self.displayKey(screen), in: $0) }?.current
     }
 }
 
+/// アプリの一覧を呼び出している途中か（続けて押したとき、二重に連れてこないように）
+@MainActor
+private enum AppSetRecallProgress {
+    static var isRecalling = false
+}
+
 /// アプリの一覧を呼び出したとき、揃えられなかったアプリを知らせるダイアログ
-private enum AppSetReport {
-    static func show(missing: [AppSet.App], elsewhere: [AppSet.App]) {
+private struct AppSetReport {
+    /// 見つからなかった（消したアプリ）
+    var missing: [AppSet.App] = []
+    /// 連れてこられなかった（Dock に出ないアプリ・Dock のメニューの形が違う・移ってこなかった）
+    var failed: [AppSet.App] = []
+    /// Dock で割り当て先を決めてあるので、触らなかった（連れてくると、元の割り当てに戻せないため）
+    var assigned: [AppSet.App] = []
+    /// 連れてきたが、割り当て先を「なし」に戻せなかった
+    var stillAssigned: [AppSet.App] = []
+
+    @MainActor
+    func showIfNeeded() {
         var lines: [String] = []
-        if !elsewhere.isEmpty {
-            lines.append(String(localized: "ほかのデスクトップで起動しているアプリ: \(names(elsewhere))"))
+        if !failed.isEmpty {
+            lines.append(String(localized: "ほかのデスクトップから連れてこられなかったアプリ: \(Self.names(failed))"))
+        }
+        if !assigned.isEmpty {
+            lines.append(String(localized: "Dock で割り当て先を決めてあるアプリ: \(Self.names(assigned))"))
+        }
+        if !stillAssigned.isEmpty {
+            lines.append(String(localized: "割り当て先を「なし」に戻せなかったアプリ（Dock の「オプション」で戻せます）: \(Self.names(stillAssigned))"))
         }
         if !missing.isEmpty {
-            lines.append(String(localized: "見つからなかったアプリ: \(names(missing))"))
+            lines.append(String(localized: "見つからなかったアプリ: \(Self.names(missing))"))
         }
+        guard !lines.isEmpty else { return }
         // メニューバーだけに常駐しているので、前面に出してから見せる
         NSApp.activate()
         let alert = NSAlert()
