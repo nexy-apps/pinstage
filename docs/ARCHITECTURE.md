@@ -34,6 +34,7 @@ Pinstage/
 │   ├── WindowCatalog         いま開いているウインドウを集める（ふつうのウインドウだけ。決まりは PinstageCore の WindowEligibility）。ディスプレイの UUID・動いているアプリの識別名などの小さな道具
 │   ├── WindowListEntry       画面のウインドウの一覧（CGWindowList）の 1 つ分。一覧の読み方は、ここだけに置く
 │   ├── SkyLight              macOS の非公開の API の窓口（デスクトップの一覧・ウインドウのあるデスクトップ・自分のウインドウをデスクトップへ移す・ウインドウの番号・前面でなくてもポインタの形を変えられるようにする設定 SetsCursorInBackground）。
+│   ├── DockAssignment        ほかのデスクトップにあるアプリのウインドウを、いまのデスクトップへ連れてくる（Dock の項目をアプリの場所で探し、「割り当て先: このデスクトップ」を押してから「なし」に戻して確かめる。項目の見分け方は PinstageCore の DockAssignmentMenu）
 │   ├── DesktopSwitch         見ていないデスクトップへ移る（ほとんど見えない小さなウインドウを行き先に置き、Pinstage を前面にしてキーウインドウにする。スイッチャーで、すべてのデスクトップのウインドウをほかの欄から選んだとき）
 │   │                         関数は名前で探し、見つからなければ使わない（公開の API だけの推測の仕組みに戻る）。非公開の関数は、ここの外からは呼ばない
 │   ├── RemoteWindows         ほかのデスクトップのウインドウを見つける（非公開の API。部品を番号から作って探す。メインの処理の外で、見つけていないウインドウがあるアプリだけ）
@@ -54,7 +55,7 @@ Pinstage/
 │   ├── StageController           ウインドウの読み直し（見分けは WindowClassifier、ほかのデスクトップは OtherSpaceDiscovery）・ディスプレイごとのステージ・並べて前に出す・グループの呼び出し（アプリの起動し直し）・保存
 │   ├── StageController+Groups    グループの保存（ステージから・見えている画面を記録）・上書き・編集・中身のドラッグ・並べ替え・メンバーが 1 つ以下になったときの解消（editMembers）・メンバーのいるデスクトップについていく・分かれた印
 │   ├── StageController+Desktops  デスクトップ切り替えの見出しと、選んだウインドウを配置せずに前へ出す操作
-│   ├── StageController+AppSets   アプリの一覧（デスクトップのウインドウバーに並ぶアプリ）の登録・上書き・名前の変更・削除・呼び出し（起動していないアプリを起動し、揃えられなかったアプリを知らせる）
+│   ├── StageController+AppSets   アプリの一覧（デスクトップのウインドウバーに並ぶアプリ）の登録・上書き・名前の変更・削除・呼び出し（起動していないアプリを起動し、ほかのデスクトップのアプリを DockAssignment で連れてきて、揃えられなかったアプリを知らせる）
 │   └── StageController+Layouts   並べ方の名前と、登録した型（登録・保存・名前の変更・削除）
 ├── Strip/          ウインドウバー（ディスプレイの端の一覧。辺は設定で選ぶ）
 │   ├── StripPanel            ウインドウバーのウインドウ（フォーカスを奪わない）と、1 回目のクリックから反応するビュー
@@ -138,6 +139,7 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 │                              行き先が落ち着くまで待つ仕組み（DesktopFollowStabilizer）・ついていく・まとめて外す（StageLibrary.followDesktop・removeMembers）
 ├── GroupDissolution           メンバーを書き換えて 1 つ以下になったグループを解消する決まり（GroupMemberEdit。複数のグループもまとめて）・確かめるかの設定（確かめの文はアプリの側の GroupDissolutionText）
 ├── WindowSwitcherDrag         ウインドウスイッチャーのドラッグの決まり（つかめるか・運ぶ組み合わせ WindowSwitcherDragRules・落とせる先か WindowSwitcherDrop）。グループにまとめて足すのは StageLibrary.addMembers（StageGroup）
+├── DockAssignmentMenu         Dock の「オプション」の中から「割り当て先」の「このデスクトップ」「なし」を、言葉ではなく並び方と ✓ の印で見つける（もう割り当ててあるかも）
 ├── AppSet                     アプリの一覧（ウインドウバーのウインドウから登録するアプリを決める）・呼び出したときにアプリごとにすること（AppSetRecall）・StageLibrary の書き換え（足す・入れ替え・名前・削除）
 ├── StageGroup                 グループとその中身（StageGroup.Content）・出すデスクトップの決まり（isShown）・保存する中身（StageLibrary）とその書き換え（足す・中身の入れ替え・名前・並べ替え・型の登録と削除）・JSON ファイルへの読み書き
 ├── ScreenCoordinates          AppKit（左下が原点）とアクセシビリティの API（左上が原点）の座標の変換
