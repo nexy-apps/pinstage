@@ -2,21 +2,22 @@ import Foundation
 
 /// Dock の項目の右クリック →「オプション」の、「割り当て先」の見つけ方
 ///
-/// 「オプション」の中は、いちばん下の区切り線から後ろが「割り当て先:」「すべてのデスクトップ」「このデスクトップ」「なし」の 4 つで、
-/// いまの割り当てに ✓ が付く（2026-12-03 に実機の macOS 27 で確かめた形）。
-/// 言葉は macOS の言語で変わるので、言葉ではなく並び方と ✓ の印で見分ける。形が違えば（複数のディスプレイで項目が増えたときなど）、見つからないとする
+/// 「オプション」の中は、いちばん下の区切り線から後ろが「割り当て先:」「すべてのデスクトップ」・デスクトップの項目・「なし」で、
+/// デスクトップの項目は、ディスプレイが 1 つなら「このデスクトップ」、ディスプレイが複数なら「ディスプレイ1のデスクトップ」「ディスプレイ2のデスクトップ」…
+/// （ディスプレイの順は、非公開の API が返すディスプレイの並び順と同じ）になる（2026-12-03 に実機の macOS 27 で確かめた形）。
+/// 言葉は macOS の言語で変わるので、言葉ではなく並び方で見分ける。形が違えば、見つからないとする。
+///
+/// いまの割り当ては ✓ では見ない（ディスプレイが複数あると、割り当てたあとも「なし」に ✓ が付いたままのことがあった）。
+/// macOS の設定（com.apple.spaces の app-bindings）で見る（isBound）
 public enum DockAssignmentMenu {
     /// メニューの 1 項目（アクセシビリティの API で読んだもの）
     public struct Item: Equatable, Sendable {
         public let title: String
         public let isEnabled: Bool
-        /// ✓ が付いているか
-        public let isChecked: Bool
 
-        public init(title: String, isEnabled: Bool, isChecked: Bool) {
+        public init(title: String, isEnabled: Bool) {
             self.title = title
             self.isEnabled = isEnabled
-            self.isChecked = isChecked
         }
 
         /// 区切り線（名前がなく、押せない）
@@ -25,20 +26,34 @@ public enum DockAssignmentMenu {
 
     /// 見つけた「割り当て先」の項目（「オプション」の中での番号）
     public struct Section: Equatable, Sendable {
-        /// 「このデスクトップ」
-        public let thisDesktop: Int
+        /// デスクトップの項目（「このデスクトップ」1 つか、ディスプレイの順の「ディスプレイ N のデスクトップ」）
+        public let desktops: [Int]
         /// 「なし」
         public let none: Int
-        /// もう、どこかに割り当ててあるか（「すべてのデスクトップ」か「このデスクトップ」に ✓）
-        public let isAssigned: Bool
+
+        /// そのディスプレイ（非公開の API の並び順の番号）のデスクトップに割り当てる項目
+        public func desktop(forDisplayAt index: Int) -> Int? {
+            if desktops.count == 1 { return desktops[0] }
+            return desktops.indices.contains(index) ? desktops[index] : nil
+        }
     }
 
     /// 「オプション」の中の項目から、「割り当て先」を見つける（形が違えば nil）
-    public static func section(in items: [Item]) -> Section? {
+    /// - Parameter displayCount: つながっているディスプレイの数
+    public static func section(in items: [Item], displayCount: Int) -> Section? {
         let start = (items.lastIndex(where: \.isSeparator).map { $0 + 1 }) ?? 0
         let tail = Array(items[start...])
-        // 見出し・すべてのデスクトップ・このデスクトップ・なし
-        guard tail.count == 4, tail.allSatisfy({ !$0.title.isEmpty }), tail[1...].allSatisfy(\.isEnabled) else { return nil }
-        return Section(thisDesktop: start + 2, none: start + 3, isAssigned: tail[1].isChecked || tail[2].isChecked)
+        // 見出し・すべてのデスクトップ・デスクトップの項目・なし
+        let desktopCount = tail.count - 3
+        guard desktopCount == 1 || (desktopCount == displayCount && displayCount > 1),
+              tail.allSatisfy({ !$0.title.isEmpty }), tail[1...].allSatisfy(\.isEnabled)
+        else { return nil }
+        return Section(desktops: Array((start + 2)..<(start + 2 + desktopCount)), none: items.count - 1)
+    }
+
+    /// そのアプリを、Dock の「割り当て先」でどこかのデスクトップに割り当ててあるか
+    /// - Parameter bindings: macOS の設定（com.apple.spaces）の app-bindings（キーは bundle ID を小文字にしたもの）
+    public static func isBound(_ bundleID: String, in bindings: [String: Any]) -> Bool {
+        bindings.keys.contains { $0.caseInsensitiveCompare(bundleID) == .orderedSame }
     }
 }
