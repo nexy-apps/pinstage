@@ -18,14 +18,12 @@ final class AutomationCenter {
         self.search = search
     }
 
-    /// 保存しているグループ（「ショートカット」アプリの、グループを選ぶ欄に出す）
-    var groups: [StageGroup] {
-        stage.library.groups
-    }
-
-    /// 登録したアプリの一覧（「ショートカット」アプリの、アプリの一覧を選ぶ欄に出す）
-    var appSets: [AppSet] {
-        stage.library.appSets
+    /// 「ショートカット」アプリの、選ぶ欄に出す一覧（グループ・アプリの一覧）。
+    /// Pinstage が動いていない・まだ読み込んでいなければ、保存したファイルから読む
+    static func savedItems<Item>(_ items: KeyPath<StageLibrary, [Item]>) -> [Item] {
+        let running = shared?.stage.library[keyPath: items] ?? []
+        guard running.isEmpty else { return running }
+        return (try? StageLibraryStore(fileURL: StageLibraryStore.defaultFileURL()).load()[keyPath: items]) ?? []
     }
 
     /// 操作を行う。グループが見つからない・ステージが空のときは、理由を投げる

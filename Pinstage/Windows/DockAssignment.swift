@@ -88,15 +88,10 @@ enum DockAssignment {
         var isAssigned: Bool { found.isAssigned }
     }
 
-    /// そのアプリの Dock の項目（アプリの場所で探す）
+    /// そのアプリの Dock の項目（アプリの場所で探す。末尾の「/」の有無は見ない）
     private static func dockItem(for bundleURL: URL) -> AXUIElement? {
-        guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first else { return nil }
-        let wanted = bundleURL.standardizedFileURL.path(percentEncoded: false).trimmingSuffix("/")
-        let lists = children(of: AXUIElementCreateApplication(dock.processIdentifier)).filter { role(of: $0) == kAXListRole }
-        return lists.flatMap(children(of:)).first { element in
-            string(element, kAXSubroleAttribute) == "AXApplicationDockItem"
-                && (value(element, kAXURLAttribute) as? URL)?.standardizedFileURL.path(percentEncoded: false).trimmingSuffix("/") == wanted
-        }
+        let wanted = bundleURL.standardizedFileURL.pathComponents
+        return DockItems.applications().first { $0.bundleURL.standardizedFileURL.pathComponents == wanted }?.element
     }
 
     /// 項目のメニューを開き、「オプション」の中の「割り当て先」を見つける（見つからなければ nil。メニューは開いたまま）
@@ -116,7 +111,7 @@ enum DockAssignment {
         let described = items.map { element in
             DockAssignmentMenu.Item(
                 title: string(element, kAXTitleAttribute),
-                isEnabled: (value(element, kAXEnabledAttribute) as? Bool) ?? false,
+                isEnabled: AXWindow.attribute(element, kAXEnabledAttribute) ?? false,
                 isChecked: !string(element, kAXMenuItemMarkCharAttribute).isEmpty
             )
         }
@@ -150,13 +145,8 @@ enum DockAssignment {
 
     // MARK: - アクセシビリティ
 
-    private static func value(_ element: AXUIElement, _ attribute: String) -> AnyObject? {
-        var result: AnyObject?
-        return AXUIElementCopyAttributeValue(element, attribute as CFString, &result) == .success ? result : nil
-    }
-
     private static func string(_ element: AXUIElement, _ attribute: String) -> String {
-        (value(element, attribute) as? String) ?? ""
+        AXWindow.attribute(element, attribute) ?? ""
     }
 
     private static func role(of element: AXUIElement) -> String {
@@ -164,12 +154,6 @@ enum DockAssignment {
     }
 
     private static func children(of element: AXUIElement) -> [AXUIElement] {
-        (value(element, kAXChildrenAttribute) as? [AXUIElement]) ?? []
-    }
-}
-
-private extension String {
-    func trimmingSuffix(_ suffix: String) -> String {
-        hasSuffix(suffix) && count > 1 ? String(dropLast(suffix.count)) : self
+        AXWindow.attribute(element, kAXChildrenAttribute) ?? []
     }
 }

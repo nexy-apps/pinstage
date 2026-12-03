@@ -54,19 +54,22 @@ struct AppSetMenu: View {
 
     /// 名前を聞いてから登録する（ウインドウバーにアプリがなければ、警告音だけ）
     private func register() {
-        guard !stage.appSetApps(onDesktop: desktop, screen: screen).isEmpty else {
-            NSSound.beep()
-            return
-        }
-        guard let name = TextPrompt.ask(title: "アプリ一覧の名前", defaultValue: stage.library.nextAppSetName(prefix: .appSet)) else { return }
+        guard hasApps(),
+              let name = TextPrompt.ask(title: "アプリ一覧の名前", defaultValue: stage.library.nextAppSetName(prefix: .appSet))
+        else { return }
         stage.saveAppSet(onDesktop: desktop, screen: screen, name: name)
     }
 
+    /// ウインドウバーに並ぶアプリで上書きする（アプリがなければ、警告音だけ）
     private func overwrite(_ set: AppSet) {
-        guard !stage.appSetApps(onDesktop: desktop, screen: screen).isEmpty else {
-            NSSound.beep()
-            return
-        }
+        guard hasApps() else { return }
         stage.overwriteAppSet(set.id, onDesktop: desktop, screen: screen)
+    }
+
+    /// そのデスクトップのウインドウバーにアプリが並んでいるか（なければ警告音を鳴らす）
+    private func hasApps() -> Bool {
+        guard stage.appSetApps(onDesktop: desktop, screen: screen).isEmpty else { return true }
+        NSSound.beep()
+        return false
     }
 }

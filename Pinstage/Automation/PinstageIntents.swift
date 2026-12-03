@@ -33,11 +33,7 @@ nonisolated struct GroupEntityQuery: EntityQuery {
 
     @MainActor
     static func allGroups() -> [GroupEntity] {
-        let groups = AutomationCenter.shared?.groups ?? []
-        let source = groups.isEmpty
-            ? ((try? StageLibraryStore(fileURL: StageLibraryStore.defaultFileURL()).load().groups) ?? [])
-            : groups
-        return source.map { GroupEntity(id: $0.id, name: $0.name) }
+        AutomationCenter.savedItems(\.groups).map { GroupEntity(id: $0.id, name: $0.name) }
     }
 }
 
@@ -68,11 +64,7 @@ nonisolated struct AppSetEntityQuery: EntityQuery {
 
     @MainActor
     static func allAppSets() -> [AppSetEntity] {
-        let sets = AutomationCenter.shared?.appSets ?? []
-        let source = sets.isEmpty
-            ? ((try? StageLibraryStore(fileURL: StageLibraryStore.defaultFileURL()).load().appSets) ?? [])
-            : sets
-        return source.map { AppSetEntity(id: $0.id, name: $0.name) }
+        AutomationCenter.savedItems(\.appSets).map { AppSetEntity(id: $0.id, name: $0.name) }
     }
 }
 
