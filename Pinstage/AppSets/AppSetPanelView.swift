@@ -127,8 +127,8 @@ struct AppSetPanelView: View {
     }
 
     private var registerHeading: LocalizedStringKey {
-        guard let title = model.desktopTitle else { return "このデスクトップのアプリ" }
-        return "\(title)のアプリ"
+        guard let title = model.desktopTitle else { return "このデスクトップのアプリ一覧" }
+        return "\(title)のアプリ一覧"
     }
 
     @ViewBuilder
@@ -141,8 +141,8 @@ struct AppSetPanelView: View {
     }
 
     private var overwriteTitle: LocalizedStringKey {
-        guard let title = model.desktopTitle else { return "このデスクトップのアプリで上書き" }
-        return "\(title)のアプリで上書き"
+        guard let title = model.desktopTitle else { return "このデスクトップのアプリ一覧で上書き" }
+        return "\(title)のアプリ一覧で上書き"
     }
 }
 

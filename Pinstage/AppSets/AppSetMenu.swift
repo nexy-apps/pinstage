@@ -7,7 +7,7 @@ import SwiftUI
 /// - 登録: そのデスクトップのウインドウバーに並ぶアプリを、名前を付けて一覧にする
 /// - 呼び出す: 一覧のアプリを、そのデスクトップに揃える（いま見ていないデスクトップなら、先に移る）。一覧の名前の下に、入っているアプリの名前を出す
 /// - 開く: アプリの一覧の画面（AppSetPanelController。中身をアイコンで見て選べる）
-/// - 編集: そのデスクトップのアプリで上書き・名前の変更・削除
+/// - 編集: そのデスクトップのアプリ一覧で上書き・名前の変更・削除
 struct AppSetMenu: View {
     let stage: StageController
     let actions: AppActions
@@ -51,13 +51,13 @@ struct AppSetMenu: View {
     }
 
     private var registerTitle: LocalizedStringKey {
-        guard let desktopTitle else { return "このデスクトップのアプリを登録…" }
-        return "\(desktopTitle)のアプリを登録…"
+        guard let desktopTitle else { return "このデスクトップのアプリ一覧を登録…" }
+        return "\(desktopTitle)のアプリ一覧を登録…"
     }
 
     private var overwriteTitle: LocalizedStringKey {
-        guard let desktopTitle else { return "このデスクトップのアプリで上書き" }
-        return "\(desktopTitle)のアプリで上書き"
+        guard let desktopTitle else { return "このデスクトップのアプリ一覧で上書き" }
+        return "\(desktopTitle)のアプリ一覧で上書き"
     }
 
     /// 名前を聞いてから登録する（ウインドウバーにアプリがなければ、警告音だけ）
