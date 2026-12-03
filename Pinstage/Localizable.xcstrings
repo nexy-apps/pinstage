@@ -433,12 +433,22 @@
         }
       }
     },
-    "Dock で割り当て先を決めてあるアプリ: %@" : {
+    "Dock で「すべてのデスクトップ」に割り当ててあり、ウインドウがほかのディスプレイにあるアプリ（割り当てを変えないよう、そのままにしました）: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assigned to a desktop in the Dock: %@"
+            "value" : "Apps assigned to All Desktops in the Dock whose windows are on another display (left as they are so their assignment doesn’t change): %@"
+          }
+        }
+      }
+    },
+    "Dock でほかのデスクトップに割り当ててあるアプリ（割り当てを変えないよう、そのままにしました）: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps assigned to another desktop in the Dock (left as they are so their assignment doesn’t change): %@"
           }
         }
       }

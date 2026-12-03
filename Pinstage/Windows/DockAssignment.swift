@@ -21,8 +21,8 @@ enum DockAssignment {
         case moved
         /// Dock に項目がない（Dock に出ないアプリ）・メニューの形が違う・移ってこなかった
         case failed
-        /// もう割り当て先を決めてあるので、触らなかった
-        case alreadyAssigned
+        /// もう割り当て先を決めてあるので、触らなかった（どの割り当てか）
+        case alreadyAssigned(DockAssignmentMenu.Binding)
         /// 連れてきたが、割り当て先を「なし」に戻せなかった（このデスクトップに割り当てたまま）
         case stillAssigned
     }
@@ -44,7 +44,7 @@ enum DockAssignment {
               let displayIndex = displays.firstIndex(where: { $0.spaces.contains { $0.id == desktop } }),
               let item = dockItem(for: bundleURL)
         else { return .failed }
-        if isBound(bundleID) { return .alreadyAssigned }
+        if let binding = binding(of: bundleID) { return .alreadyAssigned(binding) }
         let opened = await openAssignment(item, displayCount: displays.count)
         guard let opened, let target = opened.found.desktop(forDisplayAt: displayIndex), press(opened.items[target]) else {
             closeMenu(of: item)
@@ -69,20 +69,20 @@ enum DockAssignment {
             try? await Task.sleep(for: settleTime)
             if let opened = await openAssignment(item, displayCount: displayCount), press(opened.items[opened.found.none]) {
                 try? await Task.sleep(for: settleTime)
-                if !isBound(bundleID) { return true }
+                if binding(of: bundleID) == nil { return true }
             } else {
                 closeMenu(of: item)
             }
         }
-        return !isBound(bundleID)
+        return binding(of: bundleID) == nil
     }
 
-    /// そのアプリを、Dock の「割り当て先」でどこかのデスクトップに割り当ててあるか（macOS の設定を読み直して見る）
-    private static func isBound(_ bundleID: String) -> Bool {
+    /// そのアプリの、Dock の「割り当て先」での割り当て（macOS の設定を読み直して見る。割り当てていなければ nil）
+    private static func binding(of bundleID: String) -> DockAssignmentMenu.Binding? {
         let domain = "com.apple.spaces" as CFString
         CFPreferencesAppSynchronize(domain)
         let bindings = CFPreferencesCopyAppValue("app-bindings" as CFString, domain) as? [String: Any] ?? [:]
-        return DockAssignmentMenu.isBound(bundleID, in: bindings)
+        return DockAssignmentMenu.binding(of: bundleID, in: bindings)
     }
 
     // MARK: - Dock の項目とメニュー

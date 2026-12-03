@@ -117,7 +117,8 @@ extension StageController {
             switch result {
             case .moved: brought.insert(app.bundleID)
             case .failed: report.failed.append(app)
-            case .alreadyAssigned: report.assigned.append(app)
+            case .alreadyAssigned(.allDesktops): report.allDesktops.append(app)
+            case .alreadyAssigned(.desktop): report.assigned.append(app)
             case .stillAssigned:
                 brought.insert(app.bundleID)
                 report.stillAssigned.append(app)
@@ -165,7 +166,10 @@ private struct AppSetReport {
     var missing: [AppSet.App] = []
     /// 連れてこられなかった（Dock に出ないアプリ・Dock のメニューの形が違う・移ってこなかった）
     var failed: [AppSet.App] = []
-    /// Dock で割り当て先を決めてあるので、触らなかった（連れてくると、元の割り当てに戻せないため）
+    /// Dock で「すべてのデスクトップ」に割り当ててあり、ウインドウがほかのディスプレイにある
+    /// （「すべてのデスクトップ」のウインドウは、そのディスプレイのデスクトップにだけ出る。連れてくると、元の割り当てに戻せないため触らない）
+    var allDesktops: [AppSet.App] = []
+    /// Dock で決まったデスクトップに割り当ててあるので、触らなかった（連れてくると、元の割り当てに戻せないため）
     var assigned: [AppSet.App] = []
     /// 連れてきたが、割り当て先を「なし」に戻せなかった
     var stillAssigned: [AppSet.App] = []
@@ -176,8 +180,11 @@ private struct AppSetReport {
         if !failed.isEmpty {
             lines.append(String(localized: "ほかのデスクトップから連れてこられなかったアプリ: \(AppSet.joinedNames(failed))"))
         }
+        if !allDesktops.isEmpty {
+            lines.append(String(localized: "Dock で「すべてのデスクトップ」に割り当ててあり、ウインドウがほかのディスプレイにあるアプリ（割り当てを変えないよう、そのままにしました）: \(AppSet.joinedNames(allDesktops))"))
+        }
         if !assigned.isEmpty {
-            lines.append(String(localized: "Dock で割り当て先を決めてあるアプリ: \(AppSet.joinedNames(assigned))"))
+            lines.append(String(localized: "Dock でほかのデスクトップに割り当ててあるアプリ（割り当てを変えないよう、そのままにしました）: \(AppSet.joinedNames(assigned))"))
         }
         if !stillAssigned.isEmpty {
             lines.append(String(localized: "割り当て先を「なし」に戻せなかったアプリ（Dock の「オプション」で戻せます）: \(AppSet.joinedNames(stillAssigned))"))

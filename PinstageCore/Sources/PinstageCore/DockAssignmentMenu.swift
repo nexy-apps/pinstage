@@ -8,7 +8,7 @@ import Foundation
 /// 言葉は macOS の言語で変わるので、言葉ではなく並び方で見分ける。形が違えば、見つからないとする。
 ///
 /// いまの割り当ては ✓ では見ない（ディスプレイが複数あると、割り当てたあとも「なし」に ✓ が付いたままのことがあった）。
-/// macOS の設定（com.apple.spaces の app-bindings）で見る（isBound）
+/// macOS の設定（com.apple.spaces の app-bindings）で見る（binding）
 public enum DockAssignmentMenu {
     /// メニューの 1 項目（アクセシビリティの API で読んだもの）
     public struct Item: Equatable, Sendable {
@@ -51,9 +51,19 @@ public enum DockAssignmentMenu {
         return Section(desktops: Array((start + 2)..<(start + 2 + desktopCount)), none: items.count - 1)
     }
 
-    /// そのアプリを、Dock の「割り当て先」でどこかのデスクトップに割り当ててあるか
-    /// - Parameter bindings: macOS の設定（com.apple.spaces）の app-bindings（キーは bundle ID を小文字にしたもの）
-    public static func isBound(_ bundleID: String, in bindings: [String: Any]) -> Bool {
-        bindings.keys.contains { $0.caseInsensitiveCompare(bundleID) == .orderedSame }
+    /// Dock の「割り当て先」で決めた割り当て
+    public enum Binding: Equatable, Sendable {
+        /// 「すべてのデスクトップ」（ウインドウは、そのディスプレイのどのデスクトップにも出る）
+        case allDesktops
+        /// 「このデスクトップ」など、決まったデスクトップ
+        case desktop
+    }
+
+    /// そのアプリの、Dock の「割り当て先」での割り当て（割り当てていなければ nil）
+    /// - Parameter bindings: macOS の設定（com.apple.spaces）の app-bindings
+    ///   （キーは bundle ID を小文字にしたもの。値は「すべてのデスクトップ」なら "AllSpaces"、ほかはデスクトップの UUID）
+    public static func binding(of bundleID: String, in bindings: [String: Any]) -> Binding? {
+        guard let value = bindings.first(where: { $0.key.caseInsensitiveCompare(bundleID) == .orderedSame })?.value else { return nil }
+        return (value as? String) == "AllSpaces" ? .allDesktops : .desktop
     }
 }

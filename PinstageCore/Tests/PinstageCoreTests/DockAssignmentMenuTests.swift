@@ -50,10 +50,11 @@ struct DockAssignmentMenuTests {
         #expect(DockAssignmentMenu.section(in: [], displayCount: 1) == nil)
     }
 
-    @Test("割り当ては macOS の設定で見る（bundle ID の大文字小文字は問わない）")
-    func bound() {
+    @Test("割り当ては macOS の設定で見て、「すべてのデスクトップ」と決まったデスクトップを分ける（bundle ID の大文字小文字は問わない）")
+    func binding() {
         let bindings: [String: Any] = ["com.apple.textedit": "F1B0D821-B928-4F93-AB4A-9E8F3C6B1743", "us.zoom.xos": "AllSpaces"]
-        #expect(DockAssignmentMenu.isBound("com.apple.TextEdit", in: bindings))
-        #expect(!DockAssignmentMenu.isBound("com.apple.Notes", in: bindings))
+        #expect(DockAssignmentMenu.binding(of: "com.apple.TextEdit", in: bindings) == .desktop)
+        #expect(DockAssignmentMenu.binding(of: "us.zoom.xos", in: bindings) == .allDesktops)
+        #expect(DockAssignmentMenu.binding(of: "com.apple.Notes", in: bindings) == nil)
     }
 }
