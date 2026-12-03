@@ -159,12 +159,3 @@ extension StageController {
 private enum AppSetRecallProgress {
     static var isRecalling = false
 }
-
-extension AppSet {
-    /// 入っているアプリの名前（登録したときの名前）を、画面の言語の並べ方でつないだもの（「Safari、メール」）
-    var appNames: String { Self.joinedNames(apps) }
-
-    static func joinedNames(_ apps: [App]) -> String {
-        ListFormatter.localizedString(byJoining: apps.map(\.name))
-    }
-}

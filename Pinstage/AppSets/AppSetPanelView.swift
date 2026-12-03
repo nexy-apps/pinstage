@@ -92,17 +92,17 @@ struct AppSetPanelView: View {
 
     /// 呼び出す先の説明
     private var destination: LocalizedStringKey {
-        guard let title = model.desktopTitle else { return "選ぶと、このデスクトップにアプリを揃えます" }
+        guard let title = model.editor.desktopTitle else { return "選ぶと、このデスクトップにアプリを揃えます" }
         return "選ぶと、\(title)に移ってアプリを揃えます"
     }
 
     /// 登録の欄（いま登録すると一覧になるアプリ）と、操作の案内
     private var footer: some View {
-        let apps = model.currentApps
+        let apps = model.editor.currentApps
         return VStack(spacing: 8) {
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(registerHeading)
+                    Text(model.editor.appsHeading)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if apps.isEmpty {
@@ -126,23 +126,13 @@ struct AppSetPanelView: View {
         .frame(height: Self.footerHeight)
     }
 
-    private var registerHeading: LocalizedStringKey {
-        guard let title = model.desktopTitle else { return "このデスクトップのアプリ一覧" }
-        return "\(title)のアプリ一覧"
-    }
-
     @ViewBuilder
     private func cardMenu(_ set: AppSet) -> some View {
         Button("呼び出す") { model.recall(set) }
-        Button(overwriteTitle) { model.overwrite(set) }
+        Button(model.editor.overwriteTitle) { model.overwrite(set) }
         Button("名前を変更…") { model.rename(set) }
         Divider()
         Button("削除", role: .destructive) { model.delete(set) }
-    }
-
-    private var overwriteTitle: LocalizedStringKey {
-        guard let title = model.desktopTitle else { return "このデスクトップのアプリ一覧で上書き" }
-        return "\(title)のアプリ一覧で上書き"
     }
 }
 
@@ -186,23 +176,29 @@ private struct AppSetCard: View {
     }
 }
 
-/// アプリのアイコンを並べる（多いときは「+n」を添える。起動していないアプリは薄く）
+/// アプリのアイコンを並べる（多いときは「+n」を添える。起動していないアプリは薄く）。
+/// アプリの一覧の画面と、ウインドウスイッチャーの札（DesktopPickerAppSetChip）で使う
 struct AppSetIcons: View {
     let apps: [AppSet.App]
     /// 起動しているアプリ（nil なら、どれも濃く出す）
     let running: Set<String>?
     let size: CGFloat
     let limit: Int
+    /// ポインタを乗せたアイコンのアプリの名前を出すか（並べた側でまとめて出すときは false）
+    var showsNames = true
+    /// 「+n」の字
+    var overflowFont: Font = .caption2
 
     var body: some View {
         HStack(spacing: 4) {
             ForEach(apps.prefix(limit), id: \.bundleID) { app in
-                MemberIcon(bundleID: app.bundleID, size: size, isRunning: running?.contains(app.bundleID) ?? true)
-                    .help(app.name)
+                let icon = MemberIcon(bundleID: app.bundleID, size: size, isRunning: running?.contains(app.bundleID) ?? true)
+                // 空の案内を付けると、並べた側の案内を隠すので、付けないときは何もしない
+                if showsNames { icon.help(app.name) } else { icon }
             }
             if apps.count > limit {
                 Text("+\(apps.count - limit)")
-                    .font(.caption2)
+                    .font(overflowFont)
                     .foregroundStyle(.secondary)
             }
         }

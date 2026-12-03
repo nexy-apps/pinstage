@@ -526,23 +526,23 @@ private struct DesktopPickerControls: View {
             .fixedSize()
             .help("ウインドウスイッチャーの大きさ")
             if showsConfirmation {
-            HStack(spacing: 4) {
-                Text("確定")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                Picker("確定方法", selection: Binding(get: { model.confirmation }, set: { model.setConfirmation($0) })) {
-                    ForEach(WindowSwitcherSettings.Confirmation.allCases, id: \.self) { confirmation in
-                        Text(confirmation == .onModifierRelease ? String(localized: "キーを離す") : String(localized: "Enter"))
-                            .accessibilityLabel(Text(confirmation.title))
-                            .tag(confirmation)
+                HStack(spacing: 4) {
+                    Text("確定")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    Picker("確定方法", selection: Binding(get: { model.confirmation }, set: { model.setConfirmation($0) })) {
+                        ForEach(WindowSwitcherSettings.Confirmation.allCases, id: \.self) { confirmation in
+                            Text(confirmation == .onModifierRelease ? String(localized: "キーを離す") : String(localized: "Enter"))
+                                .accessibilityLabel(Text(confirmation.title))
+                                .tag(confirmation)
+                        }
                     }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-            }
-            .fixedSize()
-            .help("ショートカットで開いたときの確定方法。⌥ を離して確定するか、Enter またはクリックで確定するかを選びます。")
+                .fixedSize()
+                .help("ショートカットで開いたときの確定方法。⌥ を離して確定するか、Enter またはクリックで確定するかを選びます。")
             }
         }
         .controlSize(.small)
@@ -898,18 +898,14 @@ private struct DesktopPickerAppSetChip: View {
     private static let limit = 5
 
     var body: some View {
-        let iconSize = WindowSwitcherLayout.appSetIconSize(for: size)
-        let running = NSWorkspace.shared.runningBundleIDs
-        HStack(spacing: 4) {
-            ForEach(set.apps.prefix(Self.limit), id: \.bundleID) { app in
-                MemberIcon(bundleID: app.bundleID, size: iconSize, isRunning: running.contains(app.bundleID))
-            }
-            if set.apps.count > Self.limit {
-                Text(verbatim: "+\(set.apps.count - Self.limit)")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.secondary)
-            }
-        }
+        AppSetIcons(
+            apps: set.apps,
+            running: NSWorkspace.shared.runningBundleIDs,
+            size: WindowSwitcherLayout.appSetIconSize(for: size),
+            limit: Self.limit,
+            showsNames: false,
+            overflowFont: .caption.monospacedDigit()
+        )
         .padding(.horizontal, 10)
         .frame(height: WindowSwitcherLayout.appSetRowHeight(for: size))
         .background(Capsule().fill(Color.primary.opacity(hovering ? 0.16 : 0.07)))

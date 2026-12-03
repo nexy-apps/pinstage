@@ -517,11 +517,12 @@ final class DesktopPickerModel {
             return unlabelledGroup([section])
         }
         let index = DesktopWindowList(windows: ids, membership: membership, desktops: Set(spaces.map(\.id)))
+        // アプリの一覧は、どのデスクトップの欄にも同じものを並べる
+        let appSets = shownAppSets(filter: filter)
         let groups: [DesktopPickerDisplayGroup] = spaceGroups.compactMap { group in
             group.compactMapItems { space in
                 let windows = (index.byDesktop[space.id] ?? []).compactMap { items[$0] }
                 let groups = shownGroups(stage.groups(onDesktop: space.id), filter: filter)
-                let appSets = shownAppSets(filter: filter)
                 // 絞り込み中は、合うもののないデスクトップやディスプレイの枠を出さない。
                 guard query.isEmpty || !windows.isEmpty || !groups.isEmpty || !appSets.isEmpty else { return nil }
                 return DesktopPickerSection(id: .desktop(space.id), title: space.name.title, isCurrent: space.isCurrent,

@@ -9,13 +9,8 @@ final class AppSetPanelModel {
     /// 選んでいる一覧（nil か、なくなっていたら先頭）。番号で覚えると、消したときに違う一覧を指してしまう
     var selectedID: UUID?
 
-    @ObservationIgnored let stage: StageController
-    /// 呼び出す先のデスクトップ（nil なら、いま見ているデスクトップ）
-    @ObservationIgnored let desktop: UInt64?
-    /// 呼び出す先のデスクトップの名前（「デスクトップ 2」。いま見ているデスクトップなら nil）
-    @ObservationIgnored let desktopTitle: String?
-    /// 呼び出す先のディスプレイ
-    @ObservationIgnored let screen: NSScreen
+    /// 呼び出す先のデスクトップを相手にした、登録・呼び出し・編集（右クリックのメニューと同じもの）
+    @ObservationIgnored let editor: AppSetEditor
     @ObservationIgnored var onClose: () -> Void = {}
     /// 一覧の数が変わったとき（パネルの大きさを合わせる）
     @ObservationIgnored var onSetsChanged: () -> Void = {}
@@ -25,14 +20,11 @@ final class AppSetPanelModel {
     /// 1 行に並べるカードの数
     static let columns = 3
 
-    init(stage: StageController, desktop: UInt64?, desktopTitle: String?, screen: NSScreen) {
-        self.stage = stage
-        self.desktop = desktop
-        self.desktopTitle = desktopTitle
-        self.screen = screen
+    init(editor: AppSetEditor) {
+        self.editor = editor
     }
 
-    var sets: [AppSet] { stage.library.appSets }
+    var sets: [AppSet] { editor.stage.library.appSets }
 
     /// 選んでいる一覧の番号（選んでいたものがなくなっていたら先頭。一覧がなければ nil）
     var selectedIndex: Int? {
@@ -41,9 +33,9 @@ final class AppSetPanelModel {
         return selectedID.flatMap { id in sets.firstIndex { $0.id == id } } ?? 0
     }
 
-    /// 呼び出す先のデスクトップのウインドウバーに並ぶアプリ（登録すると一覧になるもの）
-    var currentApps: [AppSet.App] {
-        stage.appSetApps(onDesktop: desktop, screen: screen)
+    /// 選んでいる一覧
+    var selectedSet: AppSet? {
+        selectedIndex.map { sets[$0] }
     }
 
     /// 選ぶカードを動かす（端で止める）
@@ -56,39 +48,22 @@ final class AppSetPanelModel {
     /// 一覧を呼び出す（パネルを閉じてから）
     func recall(_ set: AppSet) {
         onClose()
-        stage.recallAppSet(set, onDesktop: desktop, screen: screen)
+        editor.recall(set)
     }
 
-    /// 名前を聞いてから、ウインドウバーに並ぶアプリを一覧として登録する（アプリがなければ、警告音だけ）
+    /// 名前を聞いてから登録し、登録した一覧を選ぶ
     func register() {
-        guard !currentApps.isEmpty else {
-            NSSound.beep()
-            return
-        }
-        var name: String?
-        whilePrompting {
-            name = TextPrompt.ask(title: "アプリ一覧の名前", defaultValue: stage.library.nextAppSetName(prefix: .appSet))
-        }
-        guard let name, let saved = stage.saveAppSet(onDesktop: desktop, screen: screen, name: name) else { return }
+        guard let saved = editor.register(whilePrompting: whilePrompting) else { return }
         selectedID = saved.id
         onSetsChanged()
     }
 
-    /// 一覧のアプリを、ウインドウバーに並ぶアプリで上書きする（アプリがなければ、警告音だけ）
     func overwrite(_ set: AppSet) {
-        guard !currentApps.isEmpty else {
-            NSSound.beep()
-            return
-        }
-        stage.overwriteAppSet(set.id, onDesktop: desktop, screen: screen)
+        editor.overwrite(set)
     }
 
     func rename(_ set: AppSet) {
-        var name: String?
-        whilePrompting {
-            name = TextPrompt.ask(title: "アプリ一覧の名前", defaultValue: set.name)
-        }
-        if let name { stage.renameAppSet(set.id, to: name) }
+        editor.rename(set, whilePrompting: whilePrompting)
     }
 
     /// 消して、隣の一覧を選ぶ
@@ -98,22 +73,21 @@ final class AppSetPanelModel {
             let rest = sets.filter { $0.id != set.id }
             selectedID = rest.isEmpty ? nil : rest[min(index, rest.count - 1)].id
         }
-        stage.deleteAppSet(set.id)
+        editor.delete(set)
         onSetsChanged()
     }
 
     /// 押したキー（受け取ったら true）。←→↑↓ で選び、↩ で呼び出し、⌘⌫ で消し、esc で閉じる
     func handleKey(_ event: NSEvent) -> Bool {
-        let selected = selectedIndex.map { sets[$0] }
         switch event.keyCode {
         case 123: move(-1) // ←
         case 124: move(1) // →
         case 125: move(Self.columns) // ↓
         case 126: move(-Self.columns) // ↑
         case 36, 76: // ↩・テンキーの enter
-            if let selected { recall(selected) }
+            if let set = selectedSet { recall(set) }
         case 51 where event.modifierFlags.contains(.command): // ⌘⌫
-            if let selected { delete(selected) }
+            if let set = selectedSet { delete(set) }
         case 53: // esc
             onClose()
         default:
@@ -146,7 +120,7 @@ final class AppSetPanelController: NSObject, NSWindowDelegate {
     func show(desktop: UInt64?, desktopTitle: String?, screen: NSScreen) {
         close()
         stage.refresh()
-        let model = AppSetPanelModel(stage: stage, desktop: desktop, desktopTitle: desktopTitle, screen: screen)
+        let model = AppSetPanelModel(editor: AppSetEditor(stage: stage, desktop: desktop, desktopTitle: desktopTitle, screen: screen))
         model.onClose = { [weak self] in self?.close() }
         model.onSetsChanged = { [weak self] in self?.fitSize() }
         model.whilePrompting = { [weak self] body in self?.prompting(body) }
@@ -177,7 +151,7 @@ final class AppSetPanelController: NSObject, NSWindowDelegate {
     private func fitSize() {
         guard let panel, let model else { return }
         let size = AppSetPanelView.size(setCount: model.sets.count)
-        let visible = model.screen.visibleFrame
+        let visible = model.editor.screen.visibleFrame
         let origin = CGPoint(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2)
         panel.setFrame(CGRect(origin: origin, size: size), display: true)
     }

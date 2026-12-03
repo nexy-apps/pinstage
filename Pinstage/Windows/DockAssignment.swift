@@ -45,8 +45,10 @@ enum DockAssignment {
               let item = dockItem(for: bundleURL)
         else { return .failed }
         if let binding = binding(of: bundleID) { return .alreadyAssigned(binding) }
-        let opened = await openAssignment(item, displayCount: displays.count)
-        guard let opened, let target = opened.found.desktop(forDisplayAt: displayIndex), press(opened.items[target]) else {
+        guard let opened = await openAssignment(item, displayCount: displays.count),
+              let target = opened.found.desktop(forDisplayAt: displayIndex),
+              press(opened.items[target])
+        else {
             closeMenu(of: item)
             return .failed
         }
