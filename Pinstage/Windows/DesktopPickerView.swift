@@ -179,12 +179,12 @@ struct DesktopPickerView: View {
         let height = Layout.appSetRowHeight(for: model.displaySize)
         return HStack(spacing: 6) {
             Image(systemName: "square.grid.2x2")
-                .font(.caption.weight(.semibold))
+                .font(.body.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .help("アプリ一覧（押すと、このデスクトップにアプリを揃えます）")
                 .accessibilityLabel(Text("アプリ一覧"))
             ScrollView(.horizontal) {
-                HStack(spacing: 6) {
+                HStack(spacing: 8) {
                     ForEach(section.appSets) { set in
                         DesktopPickerAppSetChip(set: set, size: model.displaySize) {
                             model.activate(set, in: section)
@@ -900,17 +900,17 @@ private struct DesktopPickerAppSetChip: View {
     var body: some View {
         let iconSize = WindowSwitcherLayout.appSetIconSize(for: size)
         let running = NSWorkspace.shared.runningBundleIDs
-        HStack(spacing: 2) {
+        HStack(spacing: 4) {
             ForEach(set.apps.prefix(Self.limit), id: \.bundleID) { app in
                 MemberIcon(bundleID: app.bundleID, size: iconSize, isRunning: running.contains(app.bundleID))
             }
             if set.apps.count > Self.limit {
                 Text(verbatim: "+\(set.apps.count - Self.limit)")
-                    .font(.caption2.monospacedDigit())
+                    .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 10)
         .frame(height: WindowSwitcherLayout.appSetRowHeight(for: size))
         .background(Capsule().fill(Color.primary.opacity(hovering ? 0.16 : 0.07)))
         .overlay(Capsule().strokeBorder(Color.accentColor.opacity(hovering ? 0.8 : 0), lineWidth: 1.5))

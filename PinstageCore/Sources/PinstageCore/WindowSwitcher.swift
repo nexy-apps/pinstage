@@ -182,10 +182,10 @@ public enum WindowSwitcherLayout {
     public static let appSetBlockSpacing: CGFloat = 8
 
     /// アプリの一覧の行の高さ（見た目によらず同じ形）
-    public static func appSetRowHeight(for size: DisplaySize) -> CGFloat { size.scaled(28) }
+    public static func appSetRowHeight(for size: DisplaySize) -> CGFloat { size.scaled(44) }
 
     /// アプリの一覧のアイコンの大きさ
-    public static func appSetIconSize(for size: DisplaySize) -> CGFloat { size.scaled(18) }
+    public static func appSetIconSize(for size: DisplaySize) -> CGFloat { size.scaled(30) }
 
     /// デスクトップの欄の最下部のアプリの一覧の高さ（上の間を含む。並べなければ 0）
     public static func appSetsHeight(size: DisplaySize, shows: Bool) -> CGFloat {
