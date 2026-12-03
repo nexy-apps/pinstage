@@ -6,7 +6,8 @@ import PinstageCore
 /// 呼び出すと、一覧のアプリを、呼び出したデスクトップに揃える（何をするかは PinstageCore の AppSetRecall が決める）。
 /// - 起動していないアプリは起動する（ウインドウは、いまのデスクトップに出る）
 /// - 起動しているのにウインドウがないアプリには、ウインドウを開き直すよう頼む
-/// - ほかのデスクトップにだけウインドウがあるアプリは、Dock の「割り当て先」で連れてくる（DockAssignment。アプリのウインドウは全部移る）
+/// - ほかのデスクトップにだけウインドウがあるアプリは、Dock の「割り当て先」で連れてくる（DockAssignment。アプリのウインドウは全部移る）。
+///   行き先のディスプレイからはみ出たウインドウは、ステージの中へ入れる
 /// - 揃えられなかったアプリ（見つからない・連れてこられない・Dock で割り当て先を決めてある）は、あとでまとめて知らせる
 /// 一覧にないアプリのウインドウは、そのまま残す。並べ方も変えない
 extension StageController {
@@ -105,6 +106,7 @@ extension StageController {
         }
         // ほかのデスクトップにだけウインドウがあるアプリは、Dock の「割り当て先」で連れてくる（1 つずつ）
         let target = desktop ?? currentDesktop(of: screen)
+        var brought = Set<String>()
         for app in elsewhere {
             guard let target, let process = NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).first else {
                 report.failed.append(app)
@@ -113,14 +115,36 @@ extension StageController {
             let result = await DockAssignment.bring(process, to: target)
             DesktopTrace.log("アプリの一覧で連れてくる", "\(app.bundleID): \(result)")
             switch result {
-            case .moved: break
+            case .moved: brought.insert(app.bundleID)
             case .failed: report.failed.append(app)
             case .alreadyAssigned: report.assigned.append(app)
-            case .stillAssigned: report.stillAssigned.append(app)
+            case .stillAssigned:
+                brought.insert(app.bundleID)
+                report.stillAssigned.append(app)
             }
         }
         if !elsewhere.isEmpty { refresh() }
+        if let target, !brought.isEmpty, fitWindows(of: brought, onDesktop: target, screen: screen) { refresh() }
         report.showIfNeeded()
+    }
+
+    /// 連れてきたアプリのウインドウが、行き先のディスプレイのステージからはみ出ていたら、はみ出た分だけ中へ入れる（入りきらなければ縮める）。
+    /// 動かしたら true
+    ///
+    /// ほかのディスプレイのデスクトップから連れてくると、ウインドウが元の位置のまま、行き先のディスプレイからはみ出て着くことがある。
+    /// ウインドウバーは、枠がいちばん大きく重なるディスプレイに並べるので、はみ出たままだと、どちらのウインドウバーにも出ない
+    private func fitWindows(of bundleIDs: Set<String>, onDesktop desktop: UInt64, screen: NSScreen) -> Bool {
+        let area = stageArea(on: screen)
+        var moved = false
+        for item in windows where item.bundleID.map(bundleIDs.contains) == true && !item.isMinimized
+            && windowSpaces?[item.id]?.contains(desktop) != false {
+            guard let frame = AXWindow.frame(of: item.id) else { continue }
+            let fitted = StageLayout.fit(frame, into: area)
+            guard fitted != frame else { continue }
+            AXWindow.setFrame(item.id, pid: item.pid, to: fitted)
+            moved = true
+        }
+        return moved
     }
 
     /// そのディスプレイで、いま表に出ているデスクトップ（非公開の API が使えなければ nil）
