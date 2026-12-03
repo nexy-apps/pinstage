@@ -16,6 +16,9 @@ final class AppActions {
     var openWindowSwitcher: (UInt64?, StripController) -> Void = { _, _ in }
     /// ストリップを指定すれば、そのストリップから開いた一覧だけを閉じる。
     var closeWindowSwitcher: (StripController?) -> Void = { _ in }
+    /// アプリの一覧の画面を、そのデスクトップ（nil なら、いま見ているデスクトップ）に呼び出す形で開く。
+    /// デスクトップの名前は、いま見ていないデスクトップのときだけ渡す
+    var openAppSets: (_ desktop: UInt64?, _ desktopTitle: String?, NSScreen) -> Void = { _, _, _ in }
     /// グループの編集画面を開く
     var editGroup: (StageGroup) -> Void = { _ in }
 }

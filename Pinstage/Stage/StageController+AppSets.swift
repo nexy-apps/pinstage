@@ -6,7 +6,8 @@ import PinstageCore
 /// 呼び出すと、一覧のアプリを、呼び出したデスクトップに揃える（何をするかは PinstageCore の AppSetRecall が決める）。
 /// - 起動していないアプリは起動する（ウインドウは、いまのデスクトップに出る）
 /// - 起動しているのにウインドウがないアプリには、ウインドウを開き直すよう頼む
-/// - ほかのデスクトップにだけウインドウがあるアプリは、Dock の「割り当て先」で連れてくる（DockAssignment。アプリのウインドウは全部移る）
+/// - ほかのデスクトップにだけウインドウがあるアプリは、Dock の「割り当て先」で連れてくる（DockAssignment。アプリのウインドウは全部移る）。
+///   行き先のディスプレイからはみ出たウインドウは、ステージの中へ入れる
 /// - 揃えられなかったアプリ（見つからない・連れてこられない・Dock で割り当て先を決めてある）は、あとでまとめて知らせる
 /// 一覧にないアプリのウインドウは、そのまま残す。並べ方も変えない
 extension StageController {
@@ -105,6 +106,7 @@ extension StageController {
         }
         // ほかのデスクトップにだけウインドウがあるアプリは、Dock の「割り当て先」で連れてくる（1 つずつ）
         let target = desktop ?? currentDesktop(of: screen)
+        var brought = Set<String>()
         for app in elsewhere {
             guard let target, let process = NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).first else {
                 report.failed.append(app)
@@ -113,14 +115,37 @@ extension StageController {
             let result = await DockAssignment.bring(process, to: target)
             DesktopTrace.log("アプリの一覧で連れてくる", "\(app.bundleID): \(result)")
             switch result {
-            case .moved: break
+            case .moved: brought.insert(app.bundleID)
             case .failed: report.failed.append(app)
-            case .alreadyAssigned: report.assigned.append(app)
-            case .stillAssigned: report.stillAssigned.append(app)
+            case .alreadyAssigned(.allDesktops): report.allDesktops.append(app)
+            case .alreadyAssigned(.desktop): report.assigned.append(app)
+            case .stillAssigned:
+                brought.insert(app.bundleID)
+                report.stillAssigned.append(app)
             }
         }
         if !elsewhere.isEmpty { refresh() }
+        if let target, !brought.isEmpty, fitWindows(of: brought, onDesktop: target, screen: screen) { refresh() }
         report.showIfNeeded()
+    }
+
+    /// 連れてきたアプリのウインドウが、行き先のディスプレイのステージからはみ出ていたら、はみ出た分だけ中へ入れる（入りきらなければ縮める）。
+    /// 動かしたら true
+    ///
+    /// ほかのディスプレイのデスクトップから連れてくると、ウインドウが元の位置のまま、行き先のディスプレイからはみ出て着くことがある。
+    /// ウインドウバーは、枠がいちばん大きく重なるディスプレイに並べるので、はみ出たままだと、どちらのウインドウバーにも出ない
+    private func fitWindows(of bundleIDs: Set<String>, onDesktop desktop: UInt64, screen: NSScreen) -> Bool {
+        let area = stageArea(on: screen)
+        var moved = false
+        for item in windows where item.bundleID.map(bundleIDs.contains) == true && !item.isMinimized
+            && windowSpaces?[item.id]?.contains(desktop) != false {
+            guard let frame = AXWindow.frame(of: item.id) else { continue }
+            let fitted = StageLayout.fit(frame, into: area)
+            guard fitted != frame else { continue }
+            AXWindow.setFrame(item.id, pid: item.pid, to: fitted)
+            moved = true
+        }
+        return moved
     }
 
     /// そのディスプレイで、いま表に出ているデスクトップ（非公開の API が使えなければ nil）
@@ -135,44 +160,11 @@ private enum AppSetRecallProgress {
     static var isRecalling = false
 }
 
-/// アプリの一覧を呼び出したとき、揃えられなかったアプリを知らせるダイアログ
-private struct AppSetReport {
-    /// 見つからなかった（消したアプリ）
-    var missing: [AppSet.App] = []
-    /// 連れてこられなかった（Dock に出ないアプリ・Dock のメニューの形が違う・移ってこなかった）
-    var failed: [AppSet.App] = []
-    /// Dock で割り当て先を決めてあるので、触らなかった（連れてくると、元の割り当てに戻せないため）
-    var assigned: [AppSet.App] = []
-    /// 連れてきたが、割り当て先を「なし」に戻せなかった
-    var stillAssigned: [AppSet.App] = []
+extension AppSet {
+    /// 入っているアプリの名前（登録したときの名前）を、画面の言語の並べ方でつないだもの（「Safari、メール」）
+    var appNames: String { Self.joinedNames(apps) }
 
-    @MainActor
-    func showIfNeeded() {
-        var lines: [String] = []
-        if !failed.isEmpty {
-            lines.append(String(localized: "ほかのデスクトップから連れてこられなかったアプリ: \(Self.names(failed))"))
-        }
-        if !assigned.isEmpty {
-            lines.append(String(localized: "Dock で割り当て先を決めてあるアプリ: \(Self.names(assigned))"))
-        }
-        if !stillAssigned.isEmpty {
-            lines.append(String(localized: "割り当て先を「なし」に戻せなかったアプリ（Dock の「オプション」で戻せます）: \(Self.names(stillAssigned))"))
-        }
-        if !missing.isEmpty {
-            lines.append(String(localized: "見つからなかったアプリ: \(Self.names(missing))"))
-        }
-        guard !lines.isEmpty else { return }
-        // メニューバーだけに常駐しているので、前面に出してから見せる
-        NSApp.activate()
-        let alert = NSAlert()
-        alert.messageText = String(localized: "一部のアプリを、このデスクトップに出せませんでした")
-        alert.informativeText = lines.joined(separator: "\n")
-        alert.addButton(withTitle: String(localized: "OK"))
-        alert.runModal()
-    }
-
-    /// アプリの名前（登録したときの名前）を、画面の言語の並べ方でつなぐ（「Safari、メール」）
-    private static func names(_ apps: [AppSet.App]) -> String {
+    static func joinedNames(_ apps: [App]) -> String {
         ListFormatter.localizedString(byJoining: apps.map(\.name))
     }
 }

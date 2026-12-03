@@ -77,8 +77,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
                 let setItem = NSMenuItem(title: set.name, action: #selector(recallAppSet(_:)), keyEquivalent: "")
                 setItem.target = self
                 setItem.representedObject = set.id
+                setItem.subtitle = set.appNames
                 menu.addItem(setItem)
             }
+            menu.addItem(item("アプリ一覧を開く…", action: #selector(openAppSets)))
             menu.addItem(.separator())
         }
 
@@ -131,6 +133,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         guard let id = sender.representedObject as? UUID, let set = stage.library.appSet(id: id),
               let screen = StageController.screenUnderPointer else { return }
         stage.recallAppSet(set, onDesktop: nil, screen: screen)
+    }
+
+    @objc private func openAppSets() {
+        guard let screen = StageController.screenUnderPointer else { return }
+        actions.openAppSets(nil, nil, screen)
     }
 
     @objc private func newLayout() { actions.createLayout([]) }

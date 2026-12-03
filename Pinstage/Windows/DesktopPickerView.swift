@@ -165,7 +165,36 @@ struct DesktopPickerView: View {
                     // ウインドウとの間を、欄の中の間（sectionTitleSpacing）より広げる（WindowSwitcherLayout.groupsHeight と同じ寸法）
                     .padding(.top, Layout.groupBlockSpacing - Layout.sectionTitleSpacing)
             }
+            if !section.appSets.isEmpty {
+                appSetsRow(in: section)
+                    // 上との間（WindowSwitcherLayout.appSetsHeight と同じ寸法）
+                    .padding(.top, Layout.appSetBlockSpacing - Layout.sectionTitleSpacing)
+            }
         }
+    }
+
+    /// 欄のいちばん下のアプリの一覧（一覧ごとに、中身のアプリのアイコンだけを小さな札にして 1 行に並べる。押すと、この欄のデスクトップに揃える）。
+    /// キーでは選ばない（マウスだけ）。入りきらなければ横にスクロールする
+    private func appSetsRow(in section: DesktopPickerSection) -> some View {
+        let height = Layout.appSetRowHeight(for: model.displaySize)
+        return HStack(spacing: 6) {
+            Image(systemName: "square.grid.2x2")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .help("アプリ一覧（押すと、このデスクトップにアプリを揃えます）")
+                .accessibilityLabel(Text("アプリ一覧"))
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(section.appSets) { set in
+                        DesktopPickerAppSetChip(set: set, size: model.displaySize) {
+                            model.activate(set, in: section)
+                        }
+                    }
+                }
+            }
+            .scrollIndicators(.never)
+        }
+        .frame(height: height)
     }
 
     /// 欄の最下部のグループ（ウインドウとは分けて、「グループ」の小見出しの下に格子で並べる。選ぶ・押すと、そのグループを呼び出す）
@@ -192,7 +221,30 @@ struct DesktopPickerView: View {
 
     /// 上の見出し（題か、打った文字）と、表示・確定方法の切り替え
     private var header: some View {
+        // 幅が足りないときは、題 → 確定方法の切り替えの順に省く（切り替えは縮まないので、入りきらないと中身全体がパネルより広くなり、左右が切れる）
+        ViewThatFits(in: .horizontal) {
+            headerRow(showsTitle: true, compactControls: false)
+            headerRow(showsTitle: false, compactControls: false)
+            headerRow(showsTitle: false, compactControls: true)
+        }
+        .frame(height: Layout.headerHeight)
+    }
+
+    private func headerRow(showsTitle: Bool, compactControls: Bool) -> some View {
         HStack(spacing: 10) {
+            if !model.query.isEmpty || showsTitle {
+                headerLeading
+            }
+            Spacer(minLength: 8)
+            DesktopPickerControls(model: model, showsConfirmation: !compactControls)
+                .layoutPriority(1)
+        }
+    }
+
+    /// 題か、打った文字
+    @ViewBuilder
+    private var headerLeading: some View {
+        Group {
             if model.query.isEmpty {
                 Text(WindowSwitcherSettings.title)
                     .font(.title3.weight(.semibold))
@@ -212,11 +264,7 @@ struct DesktopPickerView: View {
                 .background(Capsule().fill(Color.primary.opacity(0.08)))
                 .accessibilityLabel("絞り込み: \(model.query)")
             }
-            Spacer(minLength: 8)
-            DesktopPickerControls(model: model)
-                .layoutPriority(1)
         }
-        .frame(height: Layout.headerHeight)
     }
 
     /// デスクトップの見出し（名前・いまのデスクトップの印・ウインドウの数。数字キーで移れる番号も添える）。
@@ -268,14 +316,14 @@ struct DesktopPickerView: View {
                 if model.isDragging {
                     Image(systemName: "hand.draw").foregroundStyle(Color.accentColor)
                     Text("\(model.drag?.items.count ?? 0) 個を運んでいます")
-                    Text("ステージに落とすと ✓ を付ける・グループに落とすと足す・esc でやめる").foregroundStyle(.secondary)
+                    Text("ステージに落とすと ✓ を付ける・グループに落とすと足す・esc でやめる").foregroundStyle(.secondary).lineLimit(1)
                 } else if let notice = model.dragNotice {
                     Image(systemName: "info.circle").foregroundStyle(.secondary)
                     Text(notice).lineLimit(1)
                 } else if !model.marked.isEmpty {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
                     Text("\(model.marked.count) 個を選んでいます")
-                    Text("↩ でステージに並べる・esc で選び直す").foregroundStyle(.secondary)
+                    Text("↩ でステージに並べる・esc で選び直す").foregroundStyle(.secondary).lineLimit(1)
                 } else if case .group(let group, _) = target {
                     Image(systemName: "square.stack.3d.up").foregroundStyle(.secondary)
                     Text(group.name).lineLimit(1)
@@ -396,16 +444,26 @@ private struct DesktopPickerHints: View {
     var body: some View {
         // 設定のタブの一覧と同じものから作る（PinstageCore の WindowSwitcherKeyGuide）
         let hints = WindowSwitcherKeyGuide.hints
-        HStack(spacing: 12) {
-            ForEach(hints.leading, id: \.self) { hint($0.keys, $0.short) }
-            Spacer(minLength: 0)
-            ForEach(hints.trailing, id: \.self) { hint($0.keys, $0.short) }
+        // 幅が足りないときは、右側（⌘ の操作）→ 左側の後ろから省く（案内は縮まないので、入りきらないと中身全体がパネルより広くなる）
+        ViewThatFits(in: .horizontal) {
+            row(hints.leading, hints.trailing)
+            row(hints.leading, [])
+            row(Array(hints.leading.prefix(3)), [])
+            row(Array(hints.leading.prefix(2)), [])
         }
         .font(.caption2)
         .foregroundStyle(.secondary)
         .lineLimit(1)
         .minimumScaleFactor(0.75)
         .frame(height: WindowSwitcherLayout.hintsHeight)
+    }
+
+    private func row(_ leading: [WindowSwitcherKeyGuide.Entry], _ trailing: [WindowSwitcherKeyGuide.Entry]) -> some View {
+        HStack(spacing: 12) {
+            ForEach(leading, id: \.self) { hint($0.keys, $0.short) }
+            Spacer(minLength: 0)
+            ForEach(trailing, id: \.self) { hint($0.keys, $0.short) }
+        }
     }
 
     private func hint(_ key: LocalizedStringResource, _ action: LocalizedStringResource) -> some View {
@@ -422,6 +480,8 @@ private struct DesktopPickerHints: View {
 
 private struct DesktopPickerControls: View {
     let model: DesktopPickerModel
+    /// 確定方法の切り替えを出すか（幅が足りないときは省く。設定の「ウインドウスイッチャー」でも変えられる）
+    var showsConfirmation = true
 
     var body: some View {
         HStack(spacing: 8) {
@@ -465,6 +525,7 @@ private struct DesktopPickerControls: View {
             .labelsHidden()
             .fixedSize()
             .help("ウインドウスイッチャーの大きさ")
+            if showsConfirmation {
             HStack(spacing: 4) {
                 Text("確定")
                     .font(.caption)
@@ -482,6 +543,7 @@ private struct DesktopPickerControls: View {
             }
             .fixedSize()
             .help("ショートカットで開いたときの確定方法。⌥ を離して確定するか、Enter またはクリックで確定するかを選びます。")
+            }
         }
         .controlSize(.small)
     }
@@ -823,5 +885,42 @@ private struct DesktopPickerDragStack: View {
             }
         }
         .shadow(radius: 4)
+    }
+}
+
+/// 欄のいちばん下の、アプリの一覧 1 つ分の札（中身のアプリのアイコンだけ。名前と中身は、ポインタを乗せると出る）
+private struct DesktopPickerAppSetChip: View {
+    let set: AppSet
+    let size: WindowSwitcherSettings.DisplaySize
+    let action: () -> Void
+    @State private var hovering = false
+    /// 札に並べるアイコンの数（多いときは「+n」を添える）
+    private static let limit = 5
+
+    var body: some View {
+        let iconSize = WindowSwitcherLayout.appSetIconSize(for: size)
+        let running = NSWorkspace.shared.runningBundleIDs
+        HStack(spacing: 4) {
+            ForEach(set.apps.prefix(Self.limit), id: \.bundleID) { app in
+                MemberIcon(bundleID: app.bundleID, size: iconSize, isRunning: running.contains(app.bundleID))
+            }
+            if set.apps.count > Self.limit {
+                Text(verbatim: "+\(set.apps.count - Self.limit)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 10)
+        .frame(height: WindowSwitcherLayout.appSetRowHeight(for: size))
+        .background(Capsule().fill(Color.primary.opacity(hovering ? 0.16 : 0.07)))
+        .overlay(Capsule().strokeBorder(Color.accentColor.opacity(hovering ? 0.8 : 0), lineWidth: 1.5))
+        .contentShape(Capsule())
+        .onHover { hovering = $0 }
+        .onTapGesture(perform: action)
+        .help("「\(set.name)」を、このデスクトップに揃える: \(set.appNames)")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: set.name))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, action)
     }
 }

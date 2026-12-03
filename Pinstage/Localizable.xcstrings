@@ -51,7 +51,17 @@
         }
       }
     },
-    "%@のアプリで上書き" : {
+    "%@のアプリ一覧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps on %@"
+          }
+        }
+      }
+    },
+    "%@のアプリ一覧で上書き" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -61,7 +71,7 @@
         }
       }
     },
-    "%@のアプリを登録…" : {
+    "%@のアプリ一覧を登録…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -199,6 +209,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Press %lld to go here"
+          }
+        }
+      }
+    },
+    "%lld 個" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld apps"
           }
         }
       }
@@ -413,12 +433,22 @@
         }
       }
     },
-    "Dock で割り当て先を決めてあるアプリ: %@" : {
+    "Dock に出ないアプリか、ウインドウが移ってきませんでした。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Assigned to a desktop in the Dock: %@"
+            "value" : "The app isn’t in the Dock, or its windows didn’t move."
+          }
+        }
+      }
+    },
+    "Dock の割り当てを変えないよう、そのままにしました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left as is so its Dock assignment doesn’t change."
           }
         }
       }
@@ -653,6 +683,16 @@
         }
       }
     },
+    "←→↑↓ で選ぶ　↩ で呼び出す　⌘⌫ で削除　右クリックで上書き・名前の変更　esc で閉じる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "←→↑↓ to select · ↩ to open · ⌘⌫ to delete · Right-click to overwrite or rename · esc to close"
+          }
+        }
+      }
+    },
     "↑↓ で選ぶ　↩ で出す　⌘↩ でステージに足す　esc で閉じる" : {
       "localizations" : {
         "en" : {
@@ -845,6 +885,16 @@
         }
       }
     },
+    "「%@」を、このデスクトップに揃える: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring “%1$@” together on this desktop: %2$@"
+          }
+        }
+      }
+    },
     "「%@」を呼び出す" : {
       "localizations" : {
         "en" : {
@@ -871,6 +921,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "With “All displays”, each display has its own Window Bar and Stage. Windows are arranged on the display whose Window Bar you click."
+          }
+        }
+      }
+    },
+    "「すべてのデスクトップ」に割り当て済み" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assigned to All Desktops"
           }
         }
       }
@@ -1065,7 +1125,27 @@
         }
       }
     },
-    "このデスクトップのアプリで上書き" : {
+    "このデスクトップに割り当てたままです。Dock の項目の右クリック →「オプション」で戻せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s still assigned to this desktop. Right-click its Dock icon and choose Options to change it back."
+          }
+        }
+      }
+    },
+    "このデスクトップのアプリ一覧" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps on This Desktop"
+          }
+        }
+      }
+    },
+    "このデスクトップのアプリ一覧で上書き" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1075,7 +1155,7 @@
         }
       }
     },
-    "このデスクトップのアプリを登録…" : {
+    "このデスクトップのアプリ一覧を登録…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1355,12 +1435,22 @@
         }
       }
     },
-    "ほかのデスクトップから連れてこられなかったアプリ: %@" : {
+    "ほかのデスクトップから連れてこられませんでした" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't bring from another desktop: %@"
+            "value" : "Couldn’t Bring from Another Desktop"
+          }
+        }
+      }
+    },
+    "ほかのデスクトップに割り当て済み" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assigned to Another Desktop"
           }
         }
       }
@@ -1565,6 +1655,16 @@
         }
       }
     },
+    "アプリ一覧はまだありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No App Sets Yet"
+          }
+        }
+      }
+    },
     "アプリ一覧を呼び出す" : {
       "localizations" : {
         "en" : {
@@ -1605,6 +1705,36 @@
         }
       }
     },
+    "アプリ一覧を表示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show App Sets"
+          }
+        }
+      }
+    },
+    "アプリ一覧を開く…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show App Sets…"
+          }
+        }
+      }
+    },
+    "アプリ一覧（押すと、このデスクトップにアプリを揃えます）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Sets (click one to bring its apps together on this desktop)"
+          }
+        }
+      }
+    },
     "ウインドウ" : {
       "localizations" : {
         "en" : {
@@ -1621,6 +1751,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No windows"
+          }
+        }
+      }
+    },
+    "ウインドウがほかのディスプレイにあります。Dock の割り当てを変えないよう、そのままにしました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its windows are on another display. Left as is so its Dock assignment doesn’t change."
           }
         }
       }
@@ -1741,6 +1881,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The size of a window when you click just one window in the Window Bar (with a saved layout or a recorded arrangement, the layout’s size is used). Double-click to always fill the Stage, and double-click again while it fills the Stage to restore its previous size."
+          }
+        }
+      }
+    },
+    "ウインドウバーにアプリがありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No apps in the window bar"
           }
         }
       }
@@ -2661,16 +2811,6 @@
         }
       }
     },
-    "一部のアプリを、このデスクトップに出せませんでした" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Some apps couldn't be brought to this desktop"
-          }
-        }
-      }
-    },
     "上" : {
       "localizations" : {
         "en" : {
@@ -2707,6 +2847,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bottom"
+          }
+        }
+      }
+    },
+    "下の「登録…」で、このデスクトップのウインドウバーに並ぶアプリを一覧にできます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click “Save…” below to save the apps in this desktop’s window bar as an app set."
           }
         }
       }
@@ -2951,6 +3101,16 @@
         }
       }
     },
+    "削除したか、場所を移したアプリです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app was deleted or moved."
+          }
+        }
+      }
+    },
     "前のウインドウを出す" : {
       "localizations" : {
         "en" : {
@@ -2971,12 +3131,12 @@
         }
       }
     },
-    "割り当て先を「なし」に戻せなかったアプリ（Dock の「オプション」で戻せます）: %@" : {
+    "割り当てを「なし」に戻せませんでした" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Still assigned to this desktop (change it back in the Dock's Options menu): %@"
+            "value" : "Couldn’t Set Assignment Back to None"
           }
         }
       }
@@ -2997,6 +3157,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move Right"
+          }
+        }
+      }
+    },
+    "各デスクトップの欄のいちばん下に、登録したアプリの一覧を、中身のアプリのアイコンだけで小さく並べます。押すと、そのデスクトップに一覧のアプリを揃えます（いま見ていないデスクトップなら、先に移ります）。ポインタを乗せると、一覧の名前と中身が出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows your app sets as small rows of app icons at the bottom of each desktop. Click one to bring its apps together on that desktop (going to that desktop first if needed). Hover over one to see its name and apps."
           }
         }
       }
@@ -3067,6 +3237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rename…"
+          }
+        }
+      }
+    },
+    "呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
           }
         }
       }
@@ -3277,6 +3457,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Style"
+          }
+        }
+      }
+    },
+    "揃えられなかったアプリがあります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some Apps Couldn’t Be Brought Together"
           }
         }
       }
@@ -3591,6 +3781,16 @@
         }
       }
     },
+    "登録…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save…"
+          }
+        }
+      }
+    },
     "登録した型" : {
       "localizations" : {
         "en" : {
@@ -3851,22 +4051,22 @@
         }
       }
     },
-    "見つからなかったアプリ: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not found: %@"
-          }
-        }
-      }
-    },
     "見つかりません" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No results"
+          }
+        }
+      }
+    },
+    "見つかりませんでした" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Found"
           }
         }
       }
@@ -3987,6 +4187,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select"
+          }
+        }
+      }
+    },
+    "選ぶと、%@に移ってアプリを揃えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one to go to %@ and bring its apps together"
+          }
+        }
+      }
+    },
+    "選ぶと、このデスクトップにアプリを揃えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one to bring its apps together on this desktop"
           }
         }
       }

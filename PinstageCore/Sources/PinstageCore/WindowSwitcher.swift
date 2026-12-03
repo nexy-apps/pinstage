@@ -66,6 +66,8 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
     public var confirmation: Confirmation = .onModifierRelease
     /// 各デスクトップの欄の最下部に、グループを並べるか（初期値は並べる）
     public var showsGroups = true
+    /// 各デスクトップの欄の最下部に、登録したアプリの一覧をアイコンだけで並べるか（初期値は並べる）
+    public var showsAppSets = true
 
     public init() {}
 
@@ -75,6 +77,7 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
         displaySize = defaults.string(forKey: "windowSwitcher.displaySize").flatMap(DisplaySize.init(rawValue:)) ?? .small
         confirmation = defaults.string(forKey: "windowSwitcher.confirmation").flatMap(Confirmation.init(rawValue:)) ?? .onModifierRelease
         showsGroups = defaults.object(forKey: "windowSwitcher.showsGroups") as? Bool ?? true
+        showsAppSets = defaults.object(forKey: "windowSwitcher.showsAppSets") as? Bool ?? true
     }
 
     public func save(to defaults: UserDefaults) {
@@ -83,6 +86,7 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
         defaults.set(displaySize.rawValue, forKey: "windowSwitcher.displaySize")
         defaults.set(confirmation.rawValue, forKey: "windowSwitcher.confirmation")
         defaults.set(showsGroups, forKey: "windowSwitcher.showsGroups")
+        defaults.set(showsAppSets, forKey: "windowSwitcher.showsAppSets")
     }
 }
 
@@ -174,6 +178,20 @@ public enum WindowSwitcherLayout {
     public static let groupTitleHeight: CGFloat = 16
     public static let groupTitleSpacing: CGFloat = 6
 
+    /// デスクトップの欄の最下部に並べるアプリの一覧（アイコンだけの小さな札を 1 行に）: グループ・ウインドウとの間
+    public static let appSetBlockSpacing: CGFloat = 8
+
+    /// アプリの一覧の行の高さ（見た目によらず同じ形）
+    public static func appSetRowHeight(for size: DisplaySize) -> CGFloat { size.scaled(44) }
+
+    /// アプリの一覧のアイコンの大きさ
+    public static func appSetIconSize(for size: DisplaySize) -> CGFloat { size.scaled(30) }
+
+    /// デスクトップの欄の最下部のアプリの一覧の高さ（上の間を含む。並べなければ 0）
+    public static func appSetsHeight(size: DisplaySize, shows: Bool) -> CGFloat {
+        shows ? appSetBlockSpacing + appSetRowHeight(for: size) : 0
+    }
+
     /// グループ 1 つの高さ（中身のアイコンと名前を 1 行に並べる。見た目によらず同じ形）
     public static func groupTileHeight(for size: DisplaySize) -> CGFloat { size.scaled(44) }
 
@@ -229,10 +247,11 @@ public enum WindowSwitcherLayout {
     ///   - showsDropBar: 下に、ドラッグで落とす先の帯（ステージ・グループ）を出すか
     ///   - groupCounts: デスクトップごとの、欄の最下部に並べるグループの数（sectionCounts と同じ順。なければ 0）
     ///   - groupColumns: グループの格子の列の数
+    ///   - appSetSections: デスクトップごとの、欄の最下部にアプリの一覧を並べるか（sectionCounts と同じ順。なければ並べない）
     public static func overviewHeight(
         for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize = .medium, sectionCounts: [Int], titledSections: Bool,
         columns: Int, maximumHeight: CGFloat, displayGroupCount: Int = 0, showsNotice: Bool = false, showsFooter: Bool = true,
-        showsDropBar: Bool = false, groupCounts: [Int] = [], groupColumns: Int = 1
+        showsDropBar: Bool = false, groupCounts: [Int] = [], groupColumns: Int = 1, appSetSections: [Bool] = []
     ) -> CGFloat {
         var content = CGFloat(displayGroupCount) * (2 * displayGroupInset + displayTitleHeight + displayTitleSpacing)
         for (index, count) in sectionCounts.enumerated() {
@@ -241,6 +260,7 @@ public enum WindowSwitcherLayout {
             content += bodyHeight(for: appearance, size: size, count: count, columns: columns)
             let groups = groupCounts.indices.contains(index) ? groupCounts[index] : 0
             content += groupsHeight(size: size, count: groups, columns: groupColumns)
+            content += appSetsHeight(size: size, shows: appSetSections.indices.contains(index) && appSetSections[index])
         }
         var height = inset * 2 + headerHeight + blockSpacing + content
         if showsNotice { height += blockSpacing + noticeHeight }

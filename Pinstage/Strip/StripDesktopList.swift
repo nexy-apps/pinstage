@@ -74,7 +74,7 @@ struct StripDesktopList: View {
                             actions.openWindowSwitcher(space.id, strip)
                         }
                         .contextMenu {
-                            AppSetMenu(stage: stage, desktop: space.id,
+                            AppSetMenu(stage: stage, actions: actions, desktop: space.id,
                                        desktopTitle: space.isCurrent ? nil : space.name.title, screen: strip.screen)
                         }
                     }
@@ -106,7 +106,7 @@ struct StripDesktopList: View {
         .accessibilityLabel(Text(WindowSwitcherSettings.title))
         // まとめボタンでは、このウインドウバーのデスクトップのアプリを扱う（デスクトップごとのボタンを出さない設定でも使えるように）
         .contextMenu {
-            AppSetMenu(stage: stage, desktop: strip.spaceID, desktopTitle: nil, screen: strip.screen)
+            AppSetMenu(stage: stage, actions: actions, desktop: strip.spaceID, desktopTitle: nil, screen: strip.screen)
         }
     }
 }
