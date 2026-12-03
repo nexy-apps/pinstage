@@ -5,10 +5,12 @@ import SwiftUI
 /// ウインドウバーのデスクトップのボタン（まとめボタンも）の右クリックに出す、アプリの一覧のメニュー
 ///
 /// - 登録: そのデスクトップのウインドウバーに並ぶアプリを、名前を付けて一覧にする
-/// - 呼び出す: 一覧のアプリを、そのデスクトップに揃える（いま見ていないデスクトップなら、先に移る）
+/// - 呼び出す: 一覧のアプリを、そのデスクトップに揃える（いま見ていないデスクトップなら、先に移る）。一覧の名前の下に、入っているアプリの名前を出す
+/// - 開く: アプリの一覧の画面（AppSetPanelController。中身をアイコンで見て選べる）
 /// - 編集: そのデスクトップのアプリで上書き・名前の変更・削除
 struct AppSetMenu: View {
     let stage: StageController
+    let actions: AppActions
     /// 相手のデスクトップ（nil なら、いま見ているデスクトップ）
     let desktop: UInt64?
     /// 相手のデスクトップの名前（「デスクトップ 2」。いま見ているデスクトップなら nil で、「このデスクトップ」と書く）
@@ -22,9 +24,15 @@ struct AppSetMenu: View {
         if !sets.isEmpty {
             Section("アプリ一覧を呼び出す") {
                 ForEach(sets) { set in
-                    Button(set.name) { stage.recallAppSet(set, onDesktop: desktop, screen: screen) }
+                    Button {
+                        stage.recallAppSet(set, onDesktop: desktop, screen: screen)
+                    } label: {
+                        Text(set.name)
+                        Text(set.appNames)
+                    }
                 }
             }
+            Button("アプリ一覧を開く…") { actions.openAppSets(desktop, desktopTitle, screen) }
             Menu("アプリ一覧を編集") {
                 ForEach(sets) { set in
                     Menu(set.name) {

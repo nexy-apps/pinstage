@@ -34,7 +34,7 @@ Pinstage/
 │   ├── WindowCatalog         いま開いているウインドウを集める（ふつうのウインドウだけ。決まりは PinstageCore の WindowEligibility）。ディスプレイの UUID・動いているアプリの識別名などの小さな道具
 │   ├── WindowListEntry       画面のウインドウの一覧（CGWindowList）の 1 つ分。一覧の読み方は、ここだけに置く
 │   ├── SkyLight              macOS の非公開の API の窓口（デスクトップの一覧・ウインドウのあるデスクトップ・自分のウインドウをデスクトップへ移す・ウインドウの番号・前面でなくてもポインタの形を変えられるようにする設定 SetsCursorInBackground）。
-│   ├── DockAssignment        ほかのデスクトップにあるアプリのウインドウを、いまのデスクトップへ連れてくる（Dock の項目をアプリの場所で探し、「割り当て先: このデスクトップ」を押してから「なし」に戻して確かめる。項目の見分け方は PinstageCore の DockAssignmentMenu）
+│   ├── DockAssignment        ほかのデスクトップにあるアプリのウインドウを、いまのデスクトップへ連れてくる（Dock の項目をアプリの場所で探し、「割り当て先」の行き先のデスクトップ（ディスプレイが複数なら、行き先のディスプレイの項目）を押してから「なし」に戻す。いまの割り当ては ✓ ではなく com.apple.spaces の app-bindings で見る。項目の見分け方は PinstageCore の DockAssignmentMenu）
 │   ├── DesktopSwitch         見ていないデスクトップへ移る（ほとんど見えない小さなウインドウを行き先に置き、Pinstage を前面にしてキーウインドウにする。スイッチャーで、すべてのデスクトップのウインドウをほかの欄から選んだとき）
 │   │                         関数は名前で探し、見つからなければ使わない（公開の API だけの推測の仕組みに戻る）。非公開の関数は、ここの外からは呼ばない
 │   ├── RemoteWindows         ほかのデスクトップのウインドウを見つける（非公開の API。部品を番号から作って探す。メインの処理の外で、見つけていないウインドウがあるアプリだけ）
@@ -67,7 +67,6 @@ Pinstage/
 │   ├── StripNotices          案内（アクセシビリティの許可・ステージマネージャ）
 │   ├── StripWindowList       ウインドウの一覧と行（アイコン・名前・サムネイル・クリックの操作・開け閉めの動き）
 │   ├── StripDesktopList      ウインドウスイッチャーを開くボタンと、表示を切り替えるメニュー
-│   ├── AppSetMenu            デスクトップのボタン（まとめボタンも）の右クリックの、アプリの一覧のメニュー（登録・呼び出す・編集）
 │   ├── StripWindowDrag       バーの外をドラッグするときに出す見本と、行き先のバーの表示
 │   ├── StripRowCluster       同じアプリのウインドウのまとまり（となり合った行を、うすい枠でつなぐ。RowJoin・ClusterTray。アイコンの格子では、列の数から折り返しを決め、タイルの間まで枠を伸ばす）
 │   ├── StripGroupList        グループの一覧と行（見本・アイコンだけのときの形・右クリックのメニュー）
@@ -81,6 +80,10 @@ Pinstage/
 ├── Automation/     自動化
 │   ├── AutomationCenter      URL・「ショートカット」アプリから頼まれた操作を行う（どちらも同じところを通す）
 │   └── PinstageIntents       「ショートカット」アプリに渡す操作（App Intents）・グループとアプリの一覧の一覧・Siri の言い方
+├── AppSets/        アプリの一覧の画面とメニュー
+│   ├── AppSetPanel           アプリの一覧の画面（フォーカスを奪わないパネル）を出す・閉じる。AppSetPanelModel は選んでいる一覧と、呼び出す・登録・上書き・名前の変更・削除
+│   ├── AppSetPanelView       一覧のカード（名前・アプリのアイコンと名前）の格子・登録の欄（いま登録すると入るアプリ）・操作の案内
+│   ├── AppSetMenu            デスクトップのボタン（まとめボタンも）の右クリックの、アプリの一覧のメニュー（登録・呼び出す（名前の下に中身のアプリ）・画面を開く・編集）
 ├── Search/         検索の欄
 │   ├── SearchController      検索の欄のウインドウ（フォーカスを奪わない）を出す・閉じる。SearchModel は絞り込みと、選んだときにすること
 │   └── SearchView            打つ欄と結果の一覧（↑↓・↩・⌘↩・esc）
@@ -140,7 +143,7 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 │                              行き先が落ち着くまで待つ仕組み（DesktopFollowStabilizer）・ついていく・まとめて外す（StageLibrary.followDesktop・removeMembers）
 ├── GroupDissolution           メンバーを書き換えて 1 つ以下になったグループを解消する決まり（GroupMemberEdit。複数のグループもまとめて）・確かめるかの設定（確かめの文はアプリの側の GroupDissolutionText）
 ├── WindowSwitcherDrag         ウインドウスイッチャーのドラッグの決まり（つかめるか・運ぶ組み合わせ WindowSwitcherDragRules・落とせる先か WindowSwitcherDrop）。グループにまとめて足すのは StageLibrary.addMembers（StageGroup）
-├── DockAssignmentMenu         Dock の「オプション」の中から「割り当て先」の「このデスクトップ」「なし」を、言葉ではなく並び方と ✓ の印で見つける（もう割り当ててあるかも）
+├── DockAssignmentMenu         Dock の「オプション」の中から「割り当て先」のデスクトップの項目（「このデスクトップ」か、ディスプレイの順の「ディスプレイ N のデスクトップ」）と「なし」を、言葉ではなく並び方で見つける。app-bindings で割り当ててあるかも見る
 ├── AppSet                     アプリの一覧（ウインドウバーのウインドウから登録するアプリを決める）・呼び出したときにアプリごとにすること（AppSetRecall）・StageLibrary の書き換え（足す・入れ替え・名前・削除）
 ├── StageGroup                 グループとその中身（StageGroup.Content）・出すデスクトップの決まり（isShown）・保存する中身（StageLibrary）とその書き換え（足す・中身の入れ替え・名前・並べ替え・型の登録と削除）・JSON ファイルへの読み書き
 ├── ScreenCoordinates          AppKit（左下が原点）とアクセシビリティの API（左上が原点）の座標の変換

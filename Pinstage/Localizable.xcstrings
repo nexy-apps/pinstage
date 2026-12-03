@@ -51,6 +51,16 @@
         }
       }
     },
+    "%@のアプリ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps on %@"
+          }
+        }
+      }
+    },
     "%@のアプリで上書き" : {
       "localizations" : {
         "en" : {
@@ -199,6 +209,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Press %lld to go here"
+          }
+        }
+      }
+    },
+    "%lld 個" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld apps"
           }
         }
       }
@@ -653,6 +673,16 @@
         }
       }
     },
+    "←→↑↓ で選ぶ　↩ で呼び出す　⌘⌫ で削除　右クリックで上書き・名前の変更　esc で閉じる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "←→↑↓ to select · ↩ to open · ⌘⌫ to delete · Right-click to overwrite or rename · esc to close"
+          }
+        }
+      }
+    },
     "↑↓ で選ぶ　↩ で出す　⌘↩ でステージに足す　esc で閉じる" : {
       "localizations" : {
         "en" : {
@@ -1061,6 +1091,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This Desktop Only (%@)"
+          }
+        }
+      }
+    },
+    "このデスクトップのアプリ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps on This Desktop"
           }
         }
       }
@@ -1565,6 +1605,16 @@
         }
       }
     },
+    "アプリ一覧はまだありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No App Sets Yet"
+          }
+        }
+      }
+    },
     "アプリ一覧を呼び出す" : {
       "localizations" : {
         "en" : {
@@ -1601,6 +1651,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit App Sets"
+          }
+        }
+      }
+    },
+    "アプリ一覧を開く…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show App Sets…"
           }
         }
       }
@@ -1741,6 +1801,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The size of a window when you click just one window in the Window Bar (with a saved layout or a recorded arrangement, the layout’s size is used). Double-click to always fill the Stage, and double-click again while it fills the Stage to restore its previous size."
+          }
+        }
+      }
+    },
+    "ウインドウバーにアプリがありません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No apps in the window bar"
           }
         }
       }
@@ -2711,6 +2781,16 @@
         }
       }
     },
+    "下の「登録…」で、このデスクトップのウインドウバーに並ぶアプリを一覧にできます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click “Save…” below to save the apps in this desktop’s window bar as an app set."
+          }
+        }
+      }
+    },
     "下へ" : {
       "localizations" : {
         "en" : {
@@ -3067,6 +3147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rename…"
+          }
+        }
+      }
+    },
+    "呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
           }
         }
       }
@@ -3591,6 +3681,16 @@
         }
       }
     },
+    "登録…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save…"
+          }
+        }
+      }
+    },
     "登録した型" : {
       "localizations" : {
         "en" : {
@@ -3987,6 +4087,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select"
+          }
+        }
+      }
+    },
+    "選ぶと、%@に移ってアプリを揃えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one to go to %@ and bring its apps together"
+          }
+        }
+      }
+    },
+    "選ぶと、このデスクトップにアプリを揃えます" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one to bring its apps together on this desktop"
           }
         }
       }

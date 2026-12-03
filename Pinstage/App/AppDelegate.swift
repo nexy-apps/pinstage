@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var editor = LayoutEditorWindowController(stage: stage)
     private lazy var groupEditor = GroupEditorWindowController(stage: stage)
     private lazy var search = SearchController(stage: stage)
+    private lazy var appSetPanel = AppSetPanelController(stage: stage)
     private lazy var desktopPicker = DesktopPickerController(stage: stage, thumbnails: thumbnails)
     private lazy var stripAvoider = StripAvoider(stage: stage, shownStripScreens: { [weak self] in self?.strips.shownScreens ?? [] })
     /// ログイン時に起動（設定の「一般」で切り替える。起動の記録にも状態を残す）
@@ -108,6 +109,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         actions.closeWindowSwitcher = { [weak self] strip in self?.desktopPicker.close(openedFrom: strip) }
         actions.editGroup = { [weak self] group in self?.groupEditor.edit(group) }
+        actions.openAppSets = { [weak self] desktop, title, screen in
+            // メニューの項目から開くので、メニューが閉じ終わってから出す
+            // （閉じる途中に出すと、メニューが閉じたときにキーウインドウでなくなり、すぐ閉じてしまう）
+            DispatchQueue.main.async {
+                self?.appSetPanel.show(desktop: desktop, desktopTitle: title, screen: screen)
+            }
+        }
         // 自動化（URL・「ショートカット」アプリ）から操作できるようにする
         AutomationCenter.shared = automation
         stage.onLibraryChanged = { PinstageShortcuts.updateAppShortcutParameters() }

@@ -150,16 +150,16 @@ private struct AppSetReport {
     func showIfNeeded() {
         var lines: [String] = []
         if !failed.isEmpty {
-            lines.append(String(localized: "ほかのデスクトップから連れてこられなかったアプリ: \(Self.names(failed))"))
+            lines.append(String(localized: "ほかのデスクトップから連れてこられなかったアプリ: \(AppSet.joinedNames(failed))"))
         }
         if !assigned.isEmpty {
-            lines.append(String(localized: "Dock で割り当て先を決めてあるアプリ: \(Self.names(assigned))"))
+            lines.append(String(localized: "Dock で割り当て先を決めてあるアプリ: \(AppSet.joinedNames(assigned))"))
         }
         if !stillAssigned.isEmpty {
-            lines.append(String(localized: "割り当て先を「なし」に戻せなかったアプリ（Dock の「オプション」で戻せます）: \(Self.names(stillAssigned))"))
+            lines.append(String(localized: "割り当て先を「なし」に戻せなかったアプリ（Dock の「オプション」で戻せます）: \(AppSet.joinedNames(stillAssigned))"))
         }
         if !missing.isEmpty {
-            lines.append(String(localized: "見つからなかったアプリ: \(Self.names(missing))"))
+            lines.append(String(localized: "見つからなかったアプリ: \(AppSet.joinedNames(missing))"))
         }
         guard !lines.isEmpty else { return }
         // メニューバーだけに常駐しているので、前面に出してから見せる
@@ -170,9 +170,13 @@ private struct AppSetReport {
         alert.addButton(withTitle: String(localized: "OK"))
         alert.runModal()
     }
+}
 
-    /// アプリの名前（登録したときの名前）を、画面の言語の並べ方でつなぐ（「Safari、メール」）
-    private static func names(_ apps: [AppSet.App]) -> String {
+extension AppSet {
+    /// 入っているアプリの名前（登録したときの名前）を、画面の言語の並べ方でつないだもの（「Safari、メール」）
+    var appNames: String { Self.joinedNames(apps) }
+
+    static func joinedNames(_ apps: [App]) -> String {
         ListFormatter.localizedString(byJoining: apps.map(\.name))
     }
 }
