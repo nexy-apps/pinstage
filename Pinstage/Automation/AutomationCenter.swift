@@ -23,6 +23,11 @@ final class AutomationCenter {
         stage.library.groups
     }
 
+    /// 登録したアプリの一覧（「ショートカット」アプリの、アプリの一覧を選ぶ欄に出す）
+    var appSets: [AppSet] {
+        stage.library.appSets
+    }
+
     /// 操作を行う。グループが見つからない・ステージが空のときは、理由を投げる
     func perform(_ command: PinstageCommand) async throws {
         switch command {
@@ -45,6 +50,11 @@ final class AutomationCenter {
             guard let screen = StageController.screenUnderPointer,
                   stage.saveStageAsGroup(on: screen, name: name) != nil
             else { throw AutomationError.emptyStage }
+        case .recallAppSet(let key):
+            guard let set = stage.library.appSet(matching: key) else { throw AutomationError.appSetNotFound(key) }
+            guard let screen = StageController.screenUnderPointer else { return }
+            // ポインタのあるディスプレイの、いま見ているデスクトップに揃える（揃え終えるまで待つ）
+            await stage.recallAppSet(set, onDesktop: nil, screen: screen)?.value
         }
     }
 
@@ -67,12 +77,14 @@ final class AutomationCenter {
 /// 自動化で頼まれた操作ができなかった理由（「ショートカット」アプリに出す）
 enum AutomationError: LocalizedError {
     case groupNotFound(String)
+    case appSetNotFound(String)
     case emptyStage
     case notReady
 
     var errorDescription: String? {
         switch self {
         case .groupNotFound(let key): String(localized: "グループ「\(key)」が見つかりません。")
+        case .appSetNotFound(let key): String(localized: "アプリ一覧「\(key)」が見つかりません。")
         case .emptyStage: String(localized: "ステージにウインドウがありません。ウインドウバーでウインドウを選んでから保存してください。")
         case .notReady: String(localized: "Pinstage の用意ができていません。少し待ってから、もう一度お試しください。")
         }

@@ -1,7 +1,7 @@
 import AppKit
 import PinstageCore
 
-/// メニューバーのアイコンとメニュー（ストリップの出し入れ・出し方・型・設定・アップデートを確認・不具合の報告・終了）
+/// メニューバーのアイコンとメニュー（ストリップの出し入れ・アプリの一覧の呼び出し・出し方・型・設定・アップデートを確認・不具合の報告・終了）
 ///
 /// 新しい版を見つけたら、アイコンを右下に下向きの矢印の丸が入ったものに替え、メニューのいちばん上で知らせる（Pinshelf と同じ）
 final class StatusItemController: NSObject, NSMenuDelegate {
@@ -70,6 +70,18 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(search)
         menu.addItem(.separator())
 
+        // 登録したアプリの一覧（選ぶと、ポインタのあるディスプレイの、いま見ているデスクトップに揃える）
+        if !stage.library.appSets.isEmpty {
+            menu.addItem(.sectionHeader(title: String(localized: "アプリ一覧を呼び出す")))
+            for set in stage.library.appSets {
+                let setItem = NSMenuItem(title: set.name, action: #selector(recallAppSet(_:)), keyEquivalent: "")
+                setItem.target = self
+                setItem.representedObject = set.id
+                menu.addItem(setItem)
+            }
+            menu.addItem(.separator())
+        }
+
         menu.addItem(.sectionHeader(title: String(localized: "ウインドウバー")))
         for mode in StripMode.allCases {
             let modeItem = item(mode.title, action: #selector(selectMode(_:)))
@@ -113,6 +125,12 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     @objc private func selectMode(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let mode = StripMode(rawValue: raw) else { return }
         stage.stripSettings.mode = mode
+    }
+
+    @objc private func recallAppSet(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? UUID, let set = stage.library.appSet(id: id),
+              let screen = StageController.screenUnderPointer else { return }
+        stage.recallAppSet(set, onDesktop: nil, screen: screen)
     }
 
     @objc private func newLayout() { actions.createLayout([]) }

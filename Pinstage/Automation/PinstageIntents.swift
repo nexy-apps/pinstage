@@ -41,6 +41,41 @@ nonisolated struct GroupEntityQuery: EntityQuery {
     }
 }
 
+// MARK: - アプリ一覧
+
+/// 「ショートカット」アプリで選べるアプリ一覧
+nonisolated struct AppSetEntity: AppEntity {
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "アプリ一覧")
+    static let defaultQuery = AppSetEntityQuery()
+
+    let id: UUID
+    let name: String
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(name)")
+    }
+}
+
+/// 「ショートカット」アプリに、アプリ一覧を渡す（動いていなければ、保存したファイルから読む）
+nonisolated struct AppSetEntityQuery: EntityQuery {
+    func entities(for identifiers: [UUID]) async throws -> [AppSetEntity] {
+        await Self.allAppSets().filter { identifiers.contains($0.id) }
+    }
+
+    func suggestedEntities() async throws -> [AppSetEntity] {
+        await Self.allAppSets()
+    }
+
+    @MainActor
+    static func allAppSets() -> [AppSetEntity] {
+        let sets = AutomationCenter.shared?.appSets ?? []
+        let source = sets.isEmpty
+            ? ((try? StageLibraryStore(fileURL: StageLibraryStore.defaultFileURL()).load().appSets) ?? [])
+            : sets
+        return source.map { AppSetEntity(id: $0.id, name: $0.name) }
+    }
+}
+
 // MARK: - 操作
 
 /// グループを呼び出す
@@ -58,6 +93,25 @@ struct RecallGroupIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         try await AutomationCenter.waitForShared().perform(.recallGroup(group.id.uuidString))
+        return .result()
+    }
+}
+
+/// アプリ一覧を呼び出す
+struct RecallAppSetIntent: AppIntent {
+    static let title: LocalizedStringResource = "アプリ一覧を呼び出す"
+    static let description = IntentDescription("Pinstage に登録したアプリ一覧を、ポインタのあるディスプレイの、いま見ているデスクトップに揃えます。起動していないアプリは起動し、ほかのデスクトップで起動しているアプリは連れてきます。")
+
+    @Parameter(title: "アプリ一覧")
+    var appSet: AppSetEntity
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("\(\.$appSet) を揃える")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        try await AutomationCenter.waitForShared().perform(.recallAppSet(appSet.id.uuidString))
         return .result()
     }
 }
@@ -145,6 +199,15 @@ nonisolated struct PinstageShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "グループを呼び出す",
             systemImageName: "square.stack.3d.up"
+        )
+        AppShortcut(
+            intent: RecallAppSetIntent(),
+            phrases: [
+                "\(.applicationName) でアプリ一覧を呼び出す",
+                "\(.applicationName) でアプリ一覧 \(\.$appSet) を呼び出す",
+            ],
+            shortTitle: "アプリ一覧を呼び出す",
+            systemImageName: "square.grid.2x2"
         )
         AppShortcut(
             intent: SetStripIntent(),

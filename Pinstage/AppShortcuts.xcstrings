@@ -11,6 +11,26 @@
         }
       }
     },
+    "${applicationName} でアプリ一覧 ${appSet} を呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the app set ${appSet} in ${applicationName}"
+          }
+        }
+      }
+    },
+    "${applicationName} でアプリ一覧を呼び出す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open an app set in ${applicationName}"
+          }
+        }
+      }
+    },
     "${applicationName} でグループを呼び出す" : {
       "localizations" : {
         "en" : {
