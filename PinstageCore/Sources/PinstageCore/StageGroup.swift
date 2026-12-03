@@ -46,19 +46,35 @@ public struct StageGroup: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-/// 保存する中身（グループと登録した型）
+/// 保存する中身（グループと登録した型・アプリの一覧）
 public struct StageLibrary: Codable, Equatable, Sendable {
     /// 保存の形式の版（形式を変えたときに、古いファイルを読み替えるため）
     public var version: Int
     public var groups: [StageGroup]
     public var customLayouts: [CustomLayout]
+    /// 登録したアプリの一覧（前の版で保存したファイルにはないので、空として読む）
+    public var appSets: [AppSet]
 
     public static let currentVersion = 1
 
-    public init(groups: [StageGroup] = [], customLayouts: [CustomLayout] = []) {
+    public init(groups: [StageGroup] = [], customLayouts: [CustomLayout] = [], appSets: [AppSet] = []) {
         version = Self.currentVersion
         self.groups = groups
         self.customLayouts = customLayouts
+        self.appSets = appSets
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case version, groups, customLayouts, appSets
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        version = try container.decode(Int.self, forKey: .version)
+        groups = try container.decode([StageGroup].self, forKey: .groups)
+        customLayouts = try container.decode([CustomLayout].self, forKey: .customLayouts)
+        // アプリの一覧は、足したばかりの項目なので、ない（前の版のファイル）なら空にする（保存の形式の版は上げない）
+        appSets = try container.decodeIfPresent([AppSet].self, forKey: .appSets) ?? []
     }
 }
 

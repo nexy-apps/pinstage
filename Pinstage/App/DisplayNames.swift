@@ -56,6 +56,9 @@ extension GroupNaming.Prefix {
     /// 登録した型の仮の名前の頭（「マイ型 1」「My Layout 1」）
     static var layout: Self { prefix("マイ型") }
 
+    /// アプリの一覧の仮の名前の頭（「アプリ一覧 1」「App Set 1」）
+    static var appSet: Self { prefix("アプリ一覧") }
+
     /// いまの言語の頭で付け、番号は、どの言語の頭で付いた名前も数える（頭の言葉は、言語ごとに翻訳表から引く）
     private static func prefix(_ word: LocalizedStringResource) -> Self {
         Self(current: String(localized: word), counted: InterfaceLanguage.supported.map(word.localized(in:)))

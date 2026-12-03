@@ -1,0 +1,72 @@
+import AppKit
+import PinstageCore
+import SwiftUI
+
+/// ウインドウバーのデスクトップのボタン（まとめボタンも）の右クリックに出す、アプリの一覧のメニュー
+///
+/// - 登録: そのデスクトップのウインドウバーに並ぶアプリを、名前を付けて一覧にする
+/// - 呼び出す: 一覧のアプリを、そのデスクトップに揃える（いま見ていないデスクトップなら、先に移る）
+/// - 編集: そのデスクトップのアプリで上書き・名前の変更・削除
+struct AppSetMenu: View {
+    let stage: StageController
+    /// 相手のデスクトップ（nil なら、いま見ているデスクトップ）
+    let desktop: UInt64?
+    /// 相手のデスクトップの名前（「デスクトップ 2」。いま見ているデスクトップなら nil で、「このデスクトップ」と書く）
+    let desktopTitle: String?
+    /// 右クリックしたウインドウバーのディスプレイ
+    let screen: NSScreen
+
+    var body: some View {
+        let sets = stage.library.appSets
+        Button(registerTitle) { register() }
+        if !sets.isEmpty {
+            Section("アプリ一覧を呼び出す") {
+                ForEach(sets) { set in
+                    Button(set.name) { stage.recallAppSet(set, onDesktop: desktop, screen: screen) }
+                }
+            }
+            Menu("アプリ一覧を編集") {
+                ForEach(sets) { set in
+                    Menu(set.name) {
+                        Button(overwriteTitle) { overwrite(set) }
+                        Button("名前を変更…") {
+                            if let name = TextPrompt.ask(title: "アプリ一覧の名前", defaultValue: set.name) {
+                                stage.renameAppSet(set.id, to: name)
+                            }
+                        }
+                        Divider()
+                        Button("削除", role: .destructive) { stage.deleteAppSet(set.id) }
+                    }
+                }
+            }
+        }
+    }
+
+    private var registerTitle: LocalizedStringKey {
+        guard let desktopTitle else { return "このデスクトップのアプリを登録…" }
+        return "\(desktopTitle)のアプリを登録…"
+    }
+
+    private var overwriteTitle: LocalizedStringKey {
+        guard let desktopTitle else { return "このデスクトップのアプリで上書き" }
+        return "\(desktopTitle)のアプリで上書き"
+    }
+
+    /// 名前を聞いてから登録する（ウインドウバーにアプリがなければ、警告音だけ）
+    private func register() {
+        guard !stage.appSetApps(onDesktop: desktop, screen: screen).isEmpty else {
+            NSSound.beep()
+            return
+        }
+        guard let name = TextPrompt.ask(title: "アプリ一覧の名前", defaultValue: stage.library.nextAppSetName(prefix: .appSet)) else { return }
+        stage.saveAppSet(onDesktop: desktop, screen: screen, name: name)
+    }
+
+    private func overwrite(_ set: AppSet) {
+        guard !stage.appSetApps(onDesktop: desktop, screen: screen).isEmpty else {
+            NSSound.beep()
+            return
+        }
+        stage.overwriteAppSet(set.id, onDesktop: desktop, screen: screen)
+    }
+}

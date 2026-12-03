@@ -73,6 +73,10 @@ struct StripDesktopList: View {
                         DesktopListButton(space: space, compact: compact) {
                             actions.openWindowSwitcher(space.id, strip)
                         }
+                        .contextMenu {
+                            AppSetMenu(stage: stage, desktop: space.id,
+                                       desktopTitle: space.isCurrent ? nil : space.name.title, screen: strip.screen)
+                        }
                     }
                 }
                 .background(group.id == nil ? Color.clear : Color.primary.opacity(0.09), in: RoundedRectangle(cornerRadius: 6))
@@ -100,6 +104,10 @@ struct StripDesktopList: View {
         .buttonStyle(.plain)
         .help("ウインドウスイッチャーを開く（⌥Tab と同じ画面）")
         .accessibilityLabel(Text(WindowSwitcherSettings.title))
+        // まとめボタンでは、このウインドウバーのデスクトップのアプリを扱う（デスクトップごとのボタンを出さない設定でも使えるように）
+        .contextMenu {
+            AppSetMenu(stage: stage, desktop: strip.spaceID, desktopTitle: nil, screen: strip.screen)
+        }
     }
 }
 
