@@ -13,6 +13,8 @@ struct DesktopPickerSection: Identifiable {
     var badges: [AXUIElement: DesktopPickerBadge] = [:]
     /// 欄の最下部に、ウインドウとは分けて並べるグループ（そのデスクトップのウインドウバーに並ぶもの）
     var groups: [StageGroup] = []
+    /// 欄のいちばん下に、アイコンだけで並べるアプリの一覧（選ぶと、このデスクトップに揃える）
+    var appSets: [AppSet] = []
 
     var spaceID: UInt64? {
         if case .desktop(let id) = id { return id }
@@ -208,6 +210,11 @@ final class DesktopPickerModel {
         stage.windowSwitcherSettings.showsGroups
     }
 
+    /// 各デスクトップの欄のいちばん下に、アプリの一覧を並べるか（設定の「ウインドウスイッチャー」→「アプリ一覧を表示」）
+    var showsAppSets: Bool {
+        stage.windowSwitcherSettings.showsAppSets
+    }
+
     var isWaitingForModifierRelease: Bool { release.isWaiting }
 
     /// サムネイルを選んでいるのに、画面収録の許可がないため、アイコンだけで表示しているか
@@ -283,7 +290,8 @@ final class DesktopPickerModel {
             displayGroupCount: displayCount,
             showsNotice: isMissingThumbnailPermission,
             showsDropBar: stage.isTrusted,
-            groupCounts: sections.map(\.groups.count), groupColumns: groupColumns
+            groupCounts: sections.map(\.groups.count), groupColumns: groupColumns,
+            appSetSections: sections.map { !$0.appSets.isEmpty }
         )
         return CGSize(width: width, height: height)
     }
@@ -504,6 +512,8 @@ final class DesktopPickerModel {
             var section = flatSection(focusHistory.ordered(ids).compactMap { items[$0] }, spaces: spaces, membership: membership)
             // まとめて表示では、開いたディスプレイのいまのデスクトップのグループ（下の帯と同じ）を、最下部に並べる
             section.groups = shownGroups(dropGroups, filter: filter)
+            // アプリの一覧も、開いたディスプレイのいまのデスクトップに揃えるものとして並べる
+            section.appSets = shownAppSets(filter: filter)
             return unlabelledGroup([section])
         }
         let index = DesktopWindowList(windows: ids, membership: membership, desktops: Set(spaces.map(\.id)))
@@ -511,10 +521,11 @@ final class DesktopPickerModel {
             group.compactMapItems { space in
                 let windows = (index.byDesktop[space.id] ?? []).compactMap { items[$0] }
                 let groups = shownGroups(stage.groups(onDesktop: space.id), filter: filter)
+                let appSets = shownAppSets(filter: filter)
                 // 絞り込み中は、合うもののないデスクトップやディスプレイの枠を出さない。
-                guard query.isEmpty || !windows.isEmpty || !groups.isEmpty else { return nil }
+                guard query.isEmpty || !windows.isEmpty || !groups.isEmpty || !appSets.isEmpty else { return nil }
                 return DesktopPickerSection(id: .desktop(space.id), title: space.name.title, isCurrent: space.isCurrent,
-                                            windows: windows, groups: groups)
+                                            windows: windows, groups: groups, appSets: appSets)
             }
         }
         let unassigned = unassignedSection(index.unassigned.compactMap { items[$0] })
@@ -533,6 +544,12 @@ final class DesktopPickerModel {
     /// 欄に並べるグループ（設定の「グループを表示」がオフなら並べない。絞り込み中は、名前が合うものだけ）
     private func shownGroups(_ groups: [StageGroup], filter: WindowSwitcherFilter) -> [StageGroup] {
         showsGroups ? groups.filter { filter.matches(title: $0.name, appName: "") } : []
+    }
+
+    /// 欄に並べるアプリの一覧（設定の「アプリ一覧を表示」がオフなら並べない。絞り込み中は、名前が合うものだけ）。
+    /// どのデスクトップの欄にも同じ一覧を並べる（選んだ欄のデスクトップに揃える）
+    private func shownAppSets(filter: WindowSwitcherFilter) -> [AppSet] {
+        showsAppSets ? stage.library.appSets.filter { filter.matches(title: $0.name, appName: "") } : []
     }
 
     private func flatSection(
@@ -606,6 +623,13 @@ final class DesktopPickerModel {
     func activate(_ group: StageGroup, in section: DesktopPickerSection) {
         onClose()
         stage.recallFromDesktopList(group, on: section.spaceID, fallback: screen)
+    }
+
+    /// アプリの一覧を、その欄のデスクトップに揃える（いま見ていないデスクトップなら、先に移る。まとめて表示では、開いたディスプレイのいまのデスクトップ）
+    func activate(_ set: AppSet, in section: DesktopPickerSection) {
+        onClose()
+        let desktop = section.spaceID
+        stage.recallAppSet(set, onDesktop: desktop, screen: desktop.flatMap { stage.screen(showing: $0) } ?? screen)
     }
 
     /// 決める（↩・修飾キーを離したとき）。✓ を付けたウインドウがあれば、まとめてステージに並べる。

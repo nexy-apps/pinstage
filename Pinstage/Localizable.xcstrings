@@ -885,6 +885,16 @@
         }
       }
     },
+    "「%@」を、このデスクトップに揃える: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring “%1$@” together on this desktop: %2$@"
+          }
+        }
+      }
+    },
     "「%@」を呼び出す" : {
       "localizations" : {
         "en" : {
@@ -1695,12 +1705,32 @@
         }
       }
     },
+    "アプリ一覧を表示" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show App Sets"
+          }
+        }
+      }
+    },
     "アプリ一覧を開く…" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show App Sets…"
+          }
+        }
+      }
+    },
+    "アプリ一覧（押すと、このデスクトップにアプリを揃えます）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Sets (click one to bring its apps together on this desktop)"
           }
         }
       }
@@ -3127,6 +3157,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move Right"
+          }
+        }
+      }
+    },
+    "各デスクトップの欄のいちばん下に、登録したアプリの一覧を、中身のアプリのアイコンだけで小さく並べます。押すと、そのデスクトップに一覧のアプリを揃えます（いま見ていないデスクトップなら、先に移ります）。ポインタを乗せると、一覧の名前と中身が出ます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows your app sets as small rows of app icons at the bottom of each desktop. Click one to bring its apps together on that desktop (going to that desktop first if needed). Hover over one to see its name and apps."
           }
         }
       }

@@ -4,7 +4,7 @@ import Testing
 
 @Suite("ウインドウスイッチャー")
 struct WindowSwitcherTests {
-    @Test("初期値はデスクトップ別・アイコンだけ・小・グループを並べる。グループ分け・見た目・大きさ・グループを並べるかを別々に保存する")
+    @Test("初期値はデスクトップ別・アイコンだけ・小・グループとアプリの一覧を並べる。グループ分け・見た目・大きさ・グループとアプリの一覧を並べるかを別々に保存する")
     func settings() throws {
         let suite = "PinstageTests-\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
@@ -14,10 +14,12 @@ struct WindowSwitcherTests {
         #expect(settings.appearance == .icons)
         #expect(settings.displaySize == .small)
         #expect(settings.showsGroups)
+        #expect(settings.showsAppSets)
         settings.grouping = .flat
         settings.appearance = .list
         settings.displaySize = .large
         settings.showsGroups = false
+        settings.showsAppSets = false
         settings.save(to: defaults)
         #expect(WindowSwitcherSettings(defaults: defaults) == settings)
         defaults.set("invalid", forKey: "windowSwitcher.appearance")
@@ -27,6 +29,7 @@ struct WindowSwitcherTests {
         defaults.set("invalid", forKey: "windowSwitcher.displaySize")
         #expect(WindowSwitcherSettings(defaults: defaults).displaySize == .small)
         #expect(!WindowSwitcherSettings(defaults: defaults).showsGroups)
+        #expect(!WindowSwitcherSettings(defaults: defaults).showsAppSets)
         #expect(StripSettings(defaults: defaults) == .default)
     }
 
@@ -157,6 +160,18 @@ struct WindowSwitcherTests {
             for: .list, sectionCounts: [2, 2], titledSections: true, columns: 1, maximumHeight: 800, displayGroupCount: 2
         )
         #expect(grouped - plain == 2 * (2 * Layout.displayGroupInset + Layout.displayTitleHeight + Layout.displayTitleSpacing))
+    }
+
+    @Test("アプリの一覧を並べるデスクトップだけ、1 行分（上の間を含む）高くなる")
+    func appSetRowLayout() {
+        typealias Layout = WindowSwitcherLayout
+        let plain = Layout.overviewHeight(for: .list, sectionCounts: [2, 2], titledSections: true, columns: 1, maximumHeight: 800)
+        let withSets = Layout.overviewHeight(
+            for: .list, sectionCounts: [2, 2], titledSections: true, columns: 1, maximumHeight: 800, appSetSections: [true, false]
+        )
+        #expect(withSets - plain == Layout.appSetBlockSpacing + Layout.appSetRowHeight(for: .medium))
+        #expect(Layout.appSetsHeight(size: .small, shows: false) == 0)
+        #expect(Layout.appSetRowHeight(for: .small) < Layout.appSetRowHeight(for: .large))
     }
 
     @Test("大きさは一覧の行・格子のアイコン・サムネイルに反映され、中は従来の寸法")
