@@ -433,22 +433,22 @@
         }
       }
     },
-    "Dock で「すべてのデスクトップ」に割り当ててあり、ウインドウがほかのディスプレイにあるアプリ（割り当てを変えないよう、そのままにしました）: %@" : {
+    "Dock に出ないアプリか、ウインドウが移ってきませんでした。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps assigned to All Desktops in the Dock whose windows are on another display (left as they are so their assignment doesn’t change): %@"
+            "value" : "The app isn’t in the Dock, or its windows didn’t move."
           }
         }
       }
     },
-    "Dock でほかのデスクトップに割り当ててあるアプリ（割り当てを変えないよう、そのままにしました）: %@" : {
+    "Dock の割り当てを変えないよう、そのままにしました。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apps assigned to another desktop in the Dock (left as they are so their assignment doesn’t change): %@"
+            "value" : "Left as is so its Dock assignment doesn’t change."
           }
         }
       }
@@ -915,6 +915,16 @@
         }
       }
     },
+    "「すべてのデスクトップ」に割り当て済み" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assigned to All Desktops"
+          }
+        }
+      }
+    },
     "「ショートカット」アプリ" : {
       "localizations" : {
         "en" : {
@@ -1101,6 +1111,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This Desktop Only (%@)"
+          }
+        }
+      }
+    },
+    "このデスクトップに割り当てたままです。Dock の項目の右クリック →「オプション」で戻せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s still assigned to this desktop. Right-click its Dock icon and choose Options to change it back."
           }
         }
       }
@@ -1405,12 +1425,22 @@
         }
       }
     },
-    "ほかのデスクトップから連れてこられなかったアプリ: %@" : {
+    "ほかのデスクトップから連れてこられませんでした" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't bring from another desktop: %@"
+            "value" : "Couldn’t Bring from Another Desktop"
+          }
+        }
+      }
+    },
+    "ほかのデスクトップに割り当て済み" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assigned to Another Desktop"
           }
         }
       }
@@ -1691,6 +1721,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No windows"
+          }
+        }
+      }
+    },
+    "ウインドウがほかのディスプレイにあります。Dock の割り当てを変えないよう、そのままにしました。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its windows are on another display. Left as is so its Dock assignment doesn’t change."
           }
         }
       }
@@ -2741,16 +2781,6 @@
         }
       }
     },
-    "一部のアプリを、このデスクトップに出せませんでした" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Some apps couldn't be brought to this desktop"
-          }
-        }
-      }
-    },
     "上" : {
       "localizations" : {
         "en" : {
@@ -3041,6 +3071,16 @@
         }
       }
     },
+    "削除したか、場所を移したアプリです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app was deleted or moved."
+          }
+        }
+      }
+    },
     "前のウインドウを出す" : {
       "localizations" : {
         "en" : {
@@ -3061,12 +3101,12 @@
         }
       }
     },
-    "割り当て先を「なし」に戻せなかったアプリ（Dock の「オプション」で戻せます）: %@" : {
+    "割り当てを「なし」に戻せませんでした" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Still assigned to this desktop (change it back in the Dock's Options menu): %@"
+            "value" : "Couldn’t Set Assignment Back to None"
           }
         }
       }
@@ -3377,6 +3417,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Style"
+          }
+        }
+      }
+    },
+    "揃えられなかったアプリがあります" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some Apps Couldn’t Be Brought Together"
           }
         }
       }
@@ -3961,22 +4011,22 @@
         }
       }
     },
-    "見つからなかったアプリ: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not found: %@"
-          }
-        }
-      }
-    },
     "見つかりません" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No results"
+          }
+        }
+      }
+    },
+    "見つかりませんでした" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Found"
           }
         }
       }

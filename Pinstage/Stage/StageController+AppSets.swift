@@ -160,49 +160,6 @@ private enum AppSetRecallProgress {
     static var isRecalling = false
 }
 
-/// アプリの一覧を呼び出したとき、揃えられなかったアプリを知らせるダイアログ
-private struct AppSetReport {
-    /// 見つからなかった（消したアプリ）
-    var missing: [AppSet.App] = []
-    /// 連れてこられなかった（Dock に出ないアプリ・Dock のメニューの形が違う・移ってこなかった）
-    var failed: [AppSet.App] = []
-    /// Dock で「すべてのデスクトップ」に割り当ててあり、ウインドウがほかのディスプレイにある
-    /// （「すべてのデスクトップ」のウインドウは、そのディスプレイのデスクトップにだけ出る。連れてくると、元の割り当てに戻せないため触らない）
-    var allDesktops: [AppSet.App] = []
-    /// Dock で決まったデスクトップに割り当ててあるので、触らなかった（連れてくると、元の割り当てに戻せないため）
-    var assigned: [AppSet.App] = []
-    /// 連れてきたが、割り当て先を「なし」に戻せなかった
-    var stillAssigned: [AppSet.App] = []
-
-    @MainActor
-    func showIfNeeded() {
-        var lines: [String] = []
-        if !failed.isEmpty {
-            lines.append(String(localized: "ほかのデスクトップから連れてこられなかったアプリ: \(AppSet.joinedNames(failed))"))
-        }
-        if !allDesktops.isEmpty {
-            lines.append(String(localized: "Dock で「すべてのデスクトップ」に割り当ててあり、ウインドウがほかのディスプレイにあるアプリ（割り当てを変えないよう、そのままにしました）: \(AppSet.joinedNames(allDesktops))"))
-        }
-        if !assigned.isEmpty {
-            lines.append(String(localized: "Dock でほかのデスクトップに割り当ててあるアプリ（割り当てを変えないよう、そのままにしました）: \(AppSet.joinedNames(assigned))"))
-        }
-        if !stillAssigned.isEmpty {
-            lines.append(String(localized: "割り当て先を「なし」に戻せなかったアプリ（Dock の「オプション」で戻せます）: \(AppSet.joinedNames(stillAssigned))"))
-        }
-        if !missing.isEmpty {
-            lines.append(String(localized: "見つからなかったアプリ: \(AppSet.joinedNames(missing))"))
-        }
-        guard !lines.isEmpty else { return }
-        // メニューバーだけに常駐しているので、前面に出してから見せる
-        NSApp.activate()
-        let alert = NSAlert()
-        alert.messageText = String(localized: "一部のアプリを、このデスクトップに出せませんでした")
-        alert.informativeText = lines.joined(separator: "\n")
-        alert.addButton(withTitle: String(localized: "OK"))
-        alert.runModal()
-    }
-}
-
 extension AppSet {
     /// 入っているアプリの名前（登録したときの名前）を、画面の言語の並べ方でつないだもの（「Safari、メール」）
     var appNames: String { Self.joinedNames(apps) }
