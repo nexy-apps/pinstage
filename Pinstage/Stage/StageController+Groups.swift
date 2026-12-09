@@ -107,7 +107,7 @@ extension StageController {
         guard var group = library.group(id: id) else { return }
         if group.layout != choice {
             group.layout = choice
-            updateGroup(group)
+            editLibrary { $0.updateGroup(group) }
         }
         if lastRecalledGroupID == id, let shown = lastRecalledStage,
            let screen = Self.screen(forKey: shown.screenKey),
@@ -127,7 +127,7 @@ extension StageController {
         editLibrary { $0.removeGroup(id) }
     }
 
-    // MARK: - 中身をドラッグで直す（ストリップから）
+    // MARK: - 中身をドラッグで直す（ウインドウバーから）
 
     /// ウインドウをグループに足す（ウインドウの行をグループの行の上で離した）
     func addWindow(_ item: WindowItem, toGroup id: UUID) {
@@ -293,7 +293,7 @@ extension StageController {
         return self.desktopID(of: space) == desktopID
     }
 
-    // MARK: - ストリップに並べる
+    // MARK: - ウインドウバーに並べる
 
     /// そのディスプレイ・デスクトップのウインドウバーに並べるグループ（ウインドウバーが 1 つのときは、ディスプレイでは分けない）
     /// - Parameter space: ウインドウバーのあるデスクトップの番号（分からなければ nil で、デスクトップでは分けない）

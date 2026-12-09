@@ -18,7 +18,7 @@ enum DesktopSwitch {
         override var canBecomeMain: Bool { true }
     }
 
-    /// 行き先に置いた足がかりのウインドウ（移ったあと、選んだウインドウを前に出してから finish で片付ける）
+    /// 最新の切り替えの足がかり。切り替えが重なったとき、前の仕事から新しい足がかりを閉じないために見分ける
     private static var anchor: NSWindow?
 
     /// ウインドウを行き先のデスクトップへ移してから、前面にするまでの間（確かめたときの値）
@@ -26,24 +26,47 @@ enum DesktopSwitch {
     /// 着くのを待つ長さの上限（確かめたときは 0.2〜0.4 秒で着いた）
     private static let arrivalLimit: Duration = .seconds(1.5)
 
-    /// そのデスクトップへ移る。着いたら true（着かなければ false。どちらのときも、あとで finish を呼ぶ）
-    /// - Parameters:
-    ///   - desktop: 行き先のデスクトップ
-    ///   - screen: そのデスクトップのディスプレイ（足がかりのウインドウを、このディスプレイの隅に置く）
-    static func show(_ desktop: UInt64, on screen: NSScreen) async -> Bool {
-        finish()
-        let window = makeAnchor(on: screen)
-        anchor = window
+    /// 足がかりを行き先に移し、着くまで待つ
+    private static func show(_ window: NSWindow, on desktop: UInt64) async -> Bool {
         // いまのデスクトップに出してから、行き先へ移す（ウインドウバーをデスクトップごとに置くときと同じ）
         window.orderFrontRegardless()
         SkyLight.move(windowNumber: window.windowNumber, to: desktop)
-        try? await Task.sleep(for: settleTime)
+        do { try await Task.sleep(for: settleTime) } catch { return false }
         guard anchor === window, SkyLight.spaces(ofWindow: CGWindowID(window.windowNumber)) == [desktop] else { return false }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
-        return await Waiting.until(limit: arrivalLimit, interval: .milliseconds(50)) {
-            SkyLight.currentSpaces().contains(desktop)
+        let reached = await Waiting.until(limit: arrivalLimit, interval: .milliseconds(50)) {
+            anchor !== window || SkyLight.currentSpaces().contains(desktop)
         }
+        return reached && anchor === window
+    }
+
+    /// 別のデスクトップへ移ってから処理を行い、終わったら足がかりのウインドウを必ず片付ける
+    /// - Parameters:
+    ///   - desktop: 行き先のデスクトップ
+    ///   - screen: そのデスクトップのディスプレイ
+    ///   - trace: 移動結果の記録名（開発用トレース）
+    ///   - fallbackNote: 移れなかったときの補足
+    ///   - finishBeforeWork: 処理を始める前に足がかりを片付けるか（Dock 操作などの邪魔にならないようにするとき）
+    static func run(
+        on desktop: UInt64,
+        screen: NSScreen,
+        trace: String,
+        fallbackNote: String,
+        finishBeforeWork: Bool = false,
+        _ work: (Bool) async -> Void
+    ) async {
+        guard !Task.isCancelled else { return }
+        if let anchor { finish(anchor) }
+        let window = makeAnchor(on: screen)
+        anchor = window
+        defer { finish(window) }
+        let arrived = await show(window, on: desktop)
+        // 移動の失敗時だけ、いまのデスクトップで続ける。中止や後からの切り替えでは処理を実行しない。
+        guard !Task.isCancelled, anchor === window else { return }
+        DesktopTrace.log(trace, arrived ? "移れた: \(desktop)" : "移れなかった（\(fallbackNote)）: \(desktop)")
+        if finishBeforeWork { finish(window) }
+        await work(arrived)
     }
 
     /// 足がかりのウインドウを作る（ディスプレイの左下の隅に置く、ほとんど見えない 8×8 のウインドウ。クリックは素通りさせる）
@@ -63,8 +86,9 @@ enum DesktopSwitch {
     }
 
     /// 足がかりのウインドウを片付ける
-    static func finish() {
-        anchor?.close()
+    private static func finish(_ window: NSWindow) {
+        guard anchor === window else { return }
         anchor = nil
+        window.close()
     }
 }

@@ -1,9 +1,9 @@
 import PinstageCore
 import SwiftUI
 
-// ストリップの見た目の共通の部品（大きさ・色・ポインタを乗せたときの見え方をそろえる）
+// ウインドウバーの見た目の共通の部品（大きさ・色・ポインタを乗せたときの見え方をそろえる）
 
-/// ストリップの見た目の決まり
+/// ウインドウバーの見た目の決まり
 enum StripStyle {
     /// 行・ボタンの角の丸み
     static let cornerRadius: CGFloat = 8
@@ -93,7 +93,7 @@ struct StripToolbar: View {
     let screen: NSScreen
     /// アイコンだけの細い帯で出しているか（アイコンの並びを狭めたとき）
     let compact: Bool
-    /// 横長の帯（上下のストリップ）に並べるか
+    /// 横長の帯（上下のウインドウバー）に並べるか
     var horizontal = false
 
     var body: some View {
@@ -103,6 +103,7 @@ struct StripToolbar: View {
                 Button { actions.openSearch() } label: { StripIconLabel(systemName: "magnifyingglass") }
                     .buttonStyle(.plain)
                     .help("ウインドウ・グループを検索")
+                    .accessibilityLabel(Text("検索"))
                 buttons
             }
             .frame(maxWidth: .infinity)
@@ -170,7 +171,7 @@ private struct SearchField: View {
     }
 }
 
-/// ストリップの見た目（形式・大きさ・位置）を選ぶボタン
+/// ウインドウバーの見た目（形式・大きさ・位置）を選ぶボタン
 struct StripLookButton: View {
     let stage: StageController
 
@@ -212,10 +213,11 @@ struct StripLookButton: View {
         .stripMenuButton()
         .fixedSize()
         .help("見た目: \(String(localized: look.title))・\(String(localized: stage.stripSettings.iconSize.title))")
+        .accessibilityLabel(Text("見た目"))
     }
 }
 
-/// ストリップの出し方を切り替えるボタン（押すたびに「常に出す」と「自動で隠す」が入れ替わる）
+/// ウインドウバーの出し方を切り替えるボタン（押すたびに「常に出す」と「自動で隠す」が入れ替わる）
 struct StripModeButton: View {
     let stage: StageController
 
@@ -229,6 +231,7 @@ struct StripModeButton: View {
         }
         .buttonStyle(.plain)
         .help(Text(help))
+        .accessibilityLabel(Text(mode == .alwaysShown ? LocalizedStringResource("常に出す") : LocalizedStringResource("自動で隠す")))
     }
 
     /// ボタンの説明（英語では辺の名前の位置が変わるので、辺ごとに文で書く）

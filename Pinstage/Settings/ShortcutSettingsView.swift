@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import PinstageCore
 import SwiftUI
 
@@ -154,7 +155,7 @@ final class ShortcutRecorderModel {
     /// 記録中に押されたキーを受け取る（受け取ったら true）
     private func handle(_ event: NSEvent, for action: ShortcutAction) -> Bool {
         if let window, event.window !== window { return false }
-        if event.keyCode == 53 { // esc
+        if Int(event.keyCode) == kVK_Escape {
             stop()
             return true
         }

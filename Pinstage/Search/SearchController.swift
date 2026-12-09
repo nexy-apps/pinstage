@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Observation
 import PinstageCore
 import SwiftUI
@@ -47,7 +48,7 @@ final class SearchModel {
                 subtitle: group.members.map { AppIcons.name(for: $0.bundleID) }.joined(separator: String(localized: "・"))
             )
         }
-        let windows = stage.windows.map { window in
+        let windows = stage.visibleWindows.map { window in
             SearchItem(id: SearchTarget.window(window.id), title: window.displayTitle, subtitle: window.appName)
         }
         return SearchMatcher.results(query: query, items: groups + windows)
@@ -85,14 +86,14 @@ final class SearchModel {
 
     /// 検索の欄で押したキー（受け取ったら true）。↑↓ で選び、↩ で出し、⌘↩ で足し、esc で閉じる
     func handleKey(_ event: NSEvent) -> Bool {
-        switch event.keyCode {
-        case 125: // ↓
+        switch Int(event.keyCode) {
+        case kVK_DownArrow:
             move(1)
-        case 126: // ↑
+        case kVK_UpArrow:
             move(-1)
-        case 36, 76: // ↩・テンキーの enter
+        case kVK_Return, kVK_ANSI_KeypadEnter:
             activate(add: event.modifierFlags.contains(.command))
-        case 53: // esc
+        case kVK_Escape:
             onClose()
         default:
             return false
@@ -101,7 +102,7 @@ final class SearchModel {
     }
 }
 
-/// 検索の欄を出す・閉じる（ショートカット・ストリップの🔍・メニューバーから）
+/// 検索の欄を出す・閉じる（ショートカット・ウインドウバーの🔍・メニューバーから）
 final class SearchController: NSObject, NSWindowDelegate {
     private let stage: StageController
     private var panel: KeyboardPanel?
@@ -147,12 +148,7 @@ final class SearchController: NSObject, NSWindowDelegate {
     func close() {
         guard let panel else { return }
         self.panel = nil
-        panel.delegate = nil
-        panel.orderOut(nil)
-        // ↩・クリックの処理の途中で呼ばれるので、中身を手放すのは、その処理を終えてから
-        DispatchQueue.main.async {
-            panel.contentView = nil
-        }
+        panel.detach()
     }
 
     /// ほかをクリックしたら閉じる

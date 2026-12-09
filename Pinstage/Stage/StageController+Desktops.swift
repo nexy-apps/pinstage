@@ -85,12 +85,14 @@ extension StageController {
         if let desktop, !current.contains(desktop), spaces?.isDisjoint(with: current) == false,
            let screen = screen(showing: desktop) {
             Task { @MainActor in
-                let arrived = await DesktopSwitch.show(desktop, on: screen)
-                // 実機で、切り替えが効いたかを追えるように残す（開発用のビルドだけ）
-                DesktopTrace.log("スイッチャーからデスクトップへ", arrived ? "移れた: \(desktop)" : "移れなかった（いまのデスクトップで出す）: \(desktop)")
-                // 選んだウインドウを前に出してから、足がかりのウインドウを片付ける
-                if AXWindow.isValid(id) { self.showFromDesktopList(item) }
-                DesktopSwitch.finish()
+                await DesktopSwitch.run(
+                    on: desktop, screen: screen,
+                    trace: "スイッチャーからデスクトップへ",
+                    fallbackNote: "いまのデスクトップで出す"
+                ) { _ in
+                    // 選んだウインドウを前に出してから、足がかりのウインドウを片付ける
+                    if AXWindow.isValid(id) { self.showFromDesktopList(item) }
+                }
             }
             return
         }
@@ -105,10 +107,13 @@ extension StageController {
     func recallFromDesktopList(_ group: StageGroup, on desktop: UInt64?, fallback: NSScreen) {
         Task { @MainActor in
             if let desktop, !SkyLight.currentSpaces().contains(desktop), let screen = screen(showing: desktop) {
-                let arrived = await DesktopSwitch.show(desktop, on: screen)
-                DesktopTrace.log("スイッチャーからデスクトップへ（グループ）", arrived ? "移れた: \(desktop)" : "移れなかった（そのまま呼び出す）: \(desktop)")
-                await recall(group, fallback: screen)
-                DesktopSwitch.finish()
+                await DesktopSwitch.run(
+                    on: desktop, screen: screen,
+                    trace: "スイッチャーからデスクトップへ（グループ）",
+                    fallbackNote: "そのまま呼び出す"
+                ) { _ in
+                    await recall(group, fallback: screen)
+                }
             } else {
                 await recall(group, fallback: fallback)
             }

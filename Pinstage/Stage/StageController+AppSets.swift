@@ -65,15 +65,19 @@ extension StageController {
     /// - Returns: 呼び出す仕事（終わるまで待つときに使う。呼び出している途中で何もしなかったときは nil）
     @discardableResult
     func recallAppSet(_ set: AppSet, onDesktop desktop: UInt64?, screen: NSScreen) -> Task<Void, Never>? {
-        guard !AppSetRecallProgress.isRecalling else { return nil }
-        AppSetRecallProgress.isRecalling = true
+        guard !isRecallingAppSet else { return nil }
+        isRecallingAppSet = true
         return Task { @MainActor in
-            defer { AppSetRecallProgress.isRecalling = false }
+            defer { self.isRecallingAppSet = false }
             if let desktop, !SkyLight.currentSpaces().contains(desktop), let target = self.screen(showing: desktop) {
-                let arrived = await DesktopSwitch.show(desktop, on: target)
-                DesktopTrace.log("アプリの一覧の呼び出しでデスクトップへ", arrived ? "移れた: \(desktop)" : "移れなかった（いまのデスクトップに呼び出す）: \(desktop)")
-                DesktopSwitch.finish()
-                await bringApps(of: set, toDesktop: arrived ? desktop : nil, screen: target)
+                await DesktopSwitch.run(
+                    on: desktop, screen: target,
+                    trace: "アプリの一覧の呼び出しでデスクトップへ",
+                    fallbackNote: "いまのデスクトップに呼び出す",
+                    finishBeforeWork: true
+                ) { arrived in
+                    await bringApps(of: set, toDesktop: arrived ? desktop : nil, screen: target)
+                }
             } else {
                 await bringApps(of: set, toDesktop: desktop, screen: screen)
             }
@@ -86,7 +90,7 @@ extension StageController {
         refresh()
         let running = NSWorkspace.shared.runningBundleIDs
         let here = Set(windowBarItems(onDesktop: desktop, screen: screen).compactMap(\.bundleID))
-        let anywhere = Set(windows.lazy.filter { !self.hiddenWindowIDs.contains($0.id) }.compactMap(\.bundleID))
+        let anywhere = Set(visibleWindows.compactMap(\.bundleID))
         var report = AppSetReport()
         var elsewhere: [AppSet.App] = []
         for app in set.apps {
@@ -152,10 +156,4 @@ extension StageController {
     private func currentDesktop(of screen: NSScreen) -> UInt64? {
         SkyLight.displays().flatMap { SkyLight.display(forKey: Self.displayKey(screen), in: $0) }?.current
     }
-}
-
-/// アプリの一覧を呼び出している途中か（続けて押したとき、二重に連れてこないように）
-@MainActor
-private enum AppSetRecallProgress {
-    static var isRecalling = false
 }

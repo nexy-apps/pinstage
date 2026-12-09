@@ -25,7 +25,7 @@ struct AppSetPanelView: View {
     var body: some View {
         let sets = model.sets
         let selected = model.selectedIndex
-        let running = NSWorkspace.shared.runningBundleIDs
+        let running = model.editor.stage.runningBundleIDs
         VStack(spacing: 0) {
             header
             Divider()
@@ -68,8 +68,7 @@ struct AppSetPanelView: View {
         }
         .frame(width: Self.width)
         .frame(maxHeight: .infinity)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator))
+        .floatingPanelSurface()
     }
 
     private var header: some View {
@@ -173,6 +172,8 @@ private struct AppSetCard: View {
                 .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2)
         )
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 

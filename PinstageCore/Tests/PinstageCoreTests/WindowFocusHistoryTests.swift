@@ -22,4 +22,16 @@ struct WindowFocusHistoryTests {
         #expect(history.mostRecent == "b")
         #expect(history.ordered(["c", "a", "b"]) == ["b", "c", "a"])
     }
+
+    @Test("隠れたウインドウを候補から外すと、その前に使ったウインドウが次に来る")
+    func skipsWindowOutsideCandidates() {
+        var history = WindowFocusHistory<String>()
+        history.record("previous")
+        history.record("hidden")
+        history.record("active")
+
+        #expect(history.ordered(["active", "unused", "previous"]) == ["active", "previous", "unused"])
+        // 候補を絞っても、閉じたわけではないウインドウの履歴は消さない。
+        #expect(history.ordered(["active", "hidden", "previous"]) == ["active", "hidden", "previous"])
+    }
 }

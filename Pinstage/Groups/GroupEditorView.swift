@@ -21,9 +21,9 @@ struct GroupEditorView: View {
         self.onCancel = onCancel
     }
 
-    /// 足せるウインドウ（いま開いていて、まだ中身に入っていないもの）
+    /// 足せるウインドウ（いま開いていて、まだ中身に入っていないもの。隠されたウインドウは除く）
     private var addableWindows: [WindowItem] {
-        stage.windows.filter { window in
+        stage.visibleWindows.filter { window in
             guard let signature = window.signature else { return false }
             return !group.members.contains(signature)
         }
@@ -43,7 +43,7 @@ struct GroupEditorView: View {
                     GroupMap(
                         slots: GroupPreview.slots(for: group, customLayouts: stage.library.customLayouts),
                         members: group.members,
-                        running: NSWorkspace.shared.runningBundleIDs
+                        running: stage.runningBundleIDs
                     )
                     .frame(width: 200, height: 125)
                     layoutControls

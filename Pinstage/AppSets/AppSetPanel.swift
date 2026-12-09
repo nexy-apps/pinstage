@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import Observation
 import PinstageCore
 import SwiftUI
@@ -79,16 +80,16 @@ final class AppSetPanelModel {
 
     /// 押したキー（受け取ったら true）。←→↑↓ で選び、↩ で呼び出し、⌘⌫ で消し、esc で閉じる
     func handleKey(_ event: NSEvent) -> Bool {
-        switch event.keyCode {
-        case 123: move(-1) // ←
-        case 124: move(1) // →
-        case 125: move(Self.columns) // ↓
-        case 126: move(-Self.columns) // ↑
-        case 36, 76: // ↩・テンキーの enter
+        switch Int(event.keyCode) {
+        case kVK_LeftArrow: move(-1)
+        case kVK_RightArrow: move(1)
+        case kVK_DownArrow: move(Self.columns)
+        case kVK_UpArrow: move(-Self.columns)
+        case kVK_Return, kVK_ANSI_KeypadEnter:
             if let set = selectedSet { recall(set) }
-        case 51 where event.modifierFlags.contains(.command): // ⌘⌫
+        case kVK_Delete where event.modifierFlags.contains(.command):
             if let set = selectedSet { delete(set) }
-        case 53: // esc
+        case kVK_Escape:
             onClose()
         default:
             return false
@@ -139,12 +140,7 @@ final class AppSetPanelController: NSObject, NSWindowDelegate {
         guard let panel else { return }
         self.panel = nil
         model = nil
-        panel.delegate = nil
-        panel.orderOut(nil)
-        // ↩・クリックの処理の途中で呼ばれるので、中身を手放すのは、その処理を終えてから
-        DispatchQueue.main.async {
-            panel.contentView = nil
-        }
+        panel.detach()
     }
 
     /// 一覧の数に合わせた大きさにし、ディスプレイの真ん中に置く
