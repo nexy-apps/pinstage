@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// 前面アプリを変えず、検索や一覧を開いている間だけキー入力を受けられるパネル。
 final class KeyboardPanel: NSPanel {
@@ -32,5 +33,24 @@ final class KeyboardPanel: NSPanel {
         if event.type == .keyDown, !isComposing, keyHandler?(event) == true { return }
         if event.type == .flagsChanged { flagsHandler?(event.modifierFlags) }
         super.sendEvent(event)
+    }
+
+    /// パネルを閉じてハンドラと中身を手放す（クリックやキー処理の途中でも安全に呼べるよう次の実行で解放）
+    func detach() {
+        delegate = nil
+        orderOut(nil)
+        DispatchQueue.main.async {
+            self.contentView = nil
+            self.keyHandler = nil
+            self.flagsHandler = nil
+        }
+    }
+}
+
+extension View {
+    /// 検索・スイッチャー・アプリ一覧などのフローティングパネル共通の外装
+    func floatingPanelSurface() -> some View {
+        background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator).allowsHitTesting(false))
     }
 }

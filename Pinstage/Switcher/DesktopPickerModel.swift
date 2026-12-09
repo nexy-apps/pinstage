@@ -2,7 +2,6 @@ import AppKit
 import Carbon.HIToolbox
 import Observation
 import PinstageCore
-import SwiftUI
 
 struct DesktopPickerSection: Identifiable {
     enum ID: Hashable { case desktop(UInt64), current, unassigned, flat }
@@ -15,6 +14,9 @@ struct DesktopPickerSection: Identifiable {
     var groups: [StageGroup] = []
     /// 欄のいちばん下に、アイコンだけで並べるアプリの一覧（選ぶと、このデスクトップに揃える）
     var appSets: [AppSet] = []
+
+    /// ウインドウ・グループ・アプリ一覧のすべてが空か（絞り込み結果が 0 件かの判定に使う）
+    var isEmpty: Bool { windows.isEmpty && groups.isEmpty && appSets.isEmpty }
 
     var spaceID: UInt64? {
         if case .desktop(let id) = id { return id }
@@ -177,15 +179,19 @@ final class DesktopPickerModel {
             select(focused)
             if selected != nil { return }
         }
-        select(focusHistory.ordered(stage.windows.map(\.id)).first)
+        select(recentVisibleWindowIDs.first)
     }
 
     /// 直前に使っていたウインドウ（いま前にあるウインドウの、1 つ前）を選ぶ。なければそのまま
     private func selectPrevious() {
-        let open = stage.windows.map(\.id)
-        let recent = focusHistory.ordered(open)
+        let recent = recentVisibleWindowIDs
         guard recent.count > 1 else { return }
         select(recent[1])
+    }
+
+    /// × で閉じて隠したウインドウは履歴には残すが、スイッチャーで選ぶ候補にはしない。
+    private var recentVisibleWindowIDs: [AXUIElement] {
+        focusHistory.ordered(stage.visibleWindows.map(\.id))
     }
 
     /// 設定で選んでいる見た目（サムネイルは、画面収録の許可がない間、アイコンだけで表示する）
@@ -342,7 +348,7 @@ final class DesktopPickerModel {
 
     // MARK: - 選んだウインドウの印
 
-    /// ステージに出しているウインドウか（どのディスプレイのステージでも）
+    /// 接続中のディスプレイのステージに出しているウインドウか
     func isOnStage(_ window: WindowItem) -> Bool {
         NSScreen.screens.contains { stage.stage(on: $0).selection.contains(window.id) }
     }
@@ -490,8 +496,8 @@ final class DesktopPickerModel {
     var displayGroups: [DesktopPickerDisplayGroup] {
         guard stage.isTrusted else { return [] }
         let filter = WindowSwitcherFilter(query: query)
-        let windows = stage.windows.filter {
-            !stage.hiddenWindowIDs.contains($0.id) && filter.matches(title: $0.title, appName: $0.appName)
+        let windows = stage.visibleWindows.filter {
+            filter.matches(title: $0.title, appName: $0.appName)
         }
         // すべてのディスプレイのデスクトップ（開いたディスプレイのいまのデスクトップが先頭）
         let spaceGroups = stage.desktopListGroups(on: screen, for: .switcher)
@@ -502,7 +508,11 @@ final class DesktopPickerModel {
                 windows.filter { stage.currentSpaceIDs.contains($0.id) },
                 windows.filter { !stage.currentSpaceIDs.contains($0.id) }
             )
-            let current = DesktopPickerSection(id: .current, title: String(localized: "現在のデスクトップ"), isCurrent: true, windows: here)
+            let current = DesktopPickerSection(
+                id: .current, title: String(localized: "現在のデスクトップ"), isCurrent: true, windows: here,
+                groups: shownGroups(dropGroups, filter: filter), appSets: shownAppSets(filter: filter)
+            )
+            if !query.isEmpty, current.isEmpty { return unlabelledGroup(unassignedSection(other)) }
             return unlabelledGroup([current] + unassignedSection(other))
         }
         let ids = windows.map(\.id)
@@ -541,7 +551,6 @@ final class DesktopPickerModel {
         sections.isEmpty ? [] : [DesktopPickerDisplayGroup(id: nil, items: sections)]
     }
 
-    /// まとめて表示するときは、複数のデスクトップにあるウインドウも一度だけ出す。
     /// 欄に並べるグループ（設定の「グループを表示」がオフなら並べない。絞り込み中は、名前が合うものだけ）
     private func shownGroups(_ groups: [StageGroup], filter: WindowSwitcherFilter) -> [StageGroup] {
         showsGroups ? groups.filter { filter.matches(title: $0.name, appName: "") } : []
@@ -553,6 +562,7 @@ final class DesktopPickerModel {
         showsAppSets ? stage.library.appSets.filter { filter.matches(title: $0.name, appName: "") } : []
     }
 
+    /// まとめて表示するときは、複数のデスクトップにあるウインドウも一度だけ出す。
     private func flatSection(
         _ ordered: [WindowItem], spaces: [DesktopListSpace], membership: [AXUIElement: Set<UInt64>]
     ) -> DesktopPickerSection {
@@ -589,13 +599,20 @@ final class DesktopPickerModel {
                 if let item = block.index(of: selected) { return .init(section: index, item: item) }
             }
         }
-        // 選んだ行がなくなったときは、いまのデスクトップの最初のウインドウ（なければ、最初にウインドウのある欄）
-        let fallback = currentFirst(blocks.filter { !$0.isGroups }.map(\.section)).first { !$0.windows.isEmpty }
-        return fallback.flatMap { section in blocks.firstIndex { !$0.isGroups && $0.section.id == section.id } }
-            .map { .init(section: $0, item: 0) }
+        // 選んだ行がなくなったときは、いまのデスクトップの最初のウインドウ（ウインドウがなければグループ）
+        let ordered = currentFirst(blocks.filter { !$0.isGroups }.map(\.section))
+        if let section = ordered.first(where: { !$0.windows.isEmpty }),
+           let index = blocks.firstIndex(where: { !$0.isGroups && $0.section.id == section.id }) {
+            return .init(section: index, item: 0)
+        }
+        if let section = ordered.first(where: { !$0.groups.isEmpty }),
+           let index = blocks.firstIndex(where: { $0.isGroups && $0.section.id == section.id }) {
+            return .init(section: index, item: 0)
+        }
+        return nil
     }
 
-    /// 選んでいるもの（選んだ行がなくなったときは、いまのデスクトップの最初のウインドウ）
+    /// 選んでいるもの（選んだ行がなくなったときは、いまのデスクトップのウインドウを優先し、ウインドウがなければグループ）
     func selectedTarget(in sections: [DesktopPickerSection]) -> DesktopPickerTarget? {
         let blocks = blocks(sections)
         guard let position = position(in: blocks) else { return nil }
@@ -818,141 +835,4 @@ final class DesktopPickerDragSession {
     func accepts(_ target: WindowSwitcherDropTarget) -> Bool {
         WindowSwitcherDrop.accepts(target, carried: signatures)
     }
-}
-
-/// ウインドウバーのボタンとショートカットで、同じ一覧を別の場所に出す。
-final class DesktopPickerController: NSObject, NSWindowDelegate {
-    private let stage: StageController
-    private let thumbnails: ThumbnailStore
-    private var panel: KeyboardPanel?
-    private var activeModel: DesktopPickerModel?
-    private weak var sourceStrip: StripController?
-    private var localClick: Any?
-    private var globalClick: Any?
-
-    init(stage: StageController, thumbnails: ThumbnailStore) {
-        self.stage = stage
-        self.thumbnails = thumbnails
-    }
-
-    /// ショートカット（⌥Tab）で開く。ポインタのあるディスプレイの真ん中に出す。
-    /// アクティブなウインドウを選んで開く。すでにショートカットで開いていれば、確定方法にかかわらず次へ進む。
-    func openFromShortcut(modifiers: NSEvent.ModifierFlags) {
-        if sourceStrip == nil, let model = activeModel {
-            model.step(forward: true)
-            return
-        }
-        guard let screen = StageController.screenUnderPointer else { return }
-        // コールバックが届く前にキーを離しても確定できるよう、現在の状態でなく登録した修飾キーを渡す。
-        show(on: screen, shortcutModifiers: modifiers)
-    }
-
-    /// ウインドウバーのデスクトップのボタンから開く。⌥Tab と同じ画面を、そのウインドウバーのディスプレイの真ん中に出す
-    /// - Parameter desktop: 最初に選ぶデスクトップ（nil ならまとめボタン。アクティブなウインドウを選ぶ）
-    func show(desktop: UInt64?, from strip: StripController) {
-        guard stage.stripSettings.showsDesktopList, strip.isShown, strip.isOnActiveSpace else { return }
-        show(on: strip.screen, focusing: desktop, from: strip)
-    }
-
-    /// 切り替え画面を、そのディスプレイの真ん中に出す（大きさは中身に合わせ、表示を変えたら合わせ直す）
-    /// - Parameter strip: 開いたウインドウバー（開いている間、自動で隠さない）
-    /// - Parameter shortcutModifiers: ショートカットで開いたときの修飾キー。ボタンから開く場合は nil。
-    private func show(
-        on screen: NSScreen, focusing desktop: UInt64? = nil, from strip: StripController? = nil,
-        shortcutModifiers: NSEvent.ModifierFlags? = nil
-    ) {
-        let appearance = thumbnails.windowSwitcherAppearance(stage.windowSwitcherSettings.appearance)
-        let model = DesktopPickerModel(stage: stage, screen: screen, thumbnails: thumbnails, appearance: appearance,
-                                       focusing: desktop, shortcutModifiers: shortcutModifiers)
-        let frame = model.panelFrame()
-        guard frame.width > 0, frame.height > 0 else { return }
-        close()
-        let panel = KeyboardPanel()
-        let hosting = StripHostingView(rootView: DesktopPickerView(model: model))
-        hosting.sizingOptions = []
-        panel.contentView = hosting
-        panel.keyHandler = { model.handleKey($0) }
-        panel.flagsHandler = { model.handleFlagsChanged($0) }
-        panel.setFrame(frame, display: true)
-        panel.delegate = self
-        model.onClose = { [weak self] in self?.close() }
-        // 画面の中で表示を変えたら、パネルを中身に合う大きさにする（画面の真ん中のまま）
-        model.onLayoutChange = { [weak self, weak model] in
-            guard let self, let model, let panel = self.panel, self.activeModel === model else { return }
-            panel.setFrame(model.panelFrame(), display: true, animate: true)
-        }
-        sourceStrip = strip
-        strip?.windowSwitcherIsOpen = true
-        activeModel = model
-        self.panel = panel
-        panel.makeKeyAndOrderFront(nil)
-        watchOutsideClicks()
-        // 出すまでの間に修飾キーを離していたら（すばやく ⌥Tab を押して離したとき）、すぐ決める（1 つ前のウインドウに戻る）
-        if model.isWaitingForModifierRelease {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak model] in
-                model?.handleQuickRelease(NSEvent.modifierFlags)
-            }
-        }
-    }
-
-    /// 一覧をキーにしないウインドウ（ストリップなど）を押した場合も、一覧の外なら閉じる。
-    private func watchOutsideClicks() {
-        let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
-        localClick = NSEvent.addLocalMonitorForEvents(matching: clicks) { [weak self] event in
-            guard let self else { return event }
-            if event.window === panel {
-                activeModel?.noteMouseDown()
-            } else {
-                close()
-            }
-            return event
-        }
-        globalClick = NSEvent.addGlobalMonitorForEvents(matching: clicks) { [weak self] _ in
-            MainActor.assumeIsolated { self?.close() }
-        }
-    }
-
-    func close(openedFrom strip: StripController? = nil) {
-        if let strip, sourceStrip !== strip { return }
-        guard let panel else { return }
-        self.panel = nil
-        activeModel?.finish()
-        activeModel = nil
-        sourceStrip?.windowSwitcherIsOpen = false
-        sourceStrip = nil
-        if let localClick { NSEvent.removeMonitor(localClick) }
-        if let globalClick { NSEvent.removeMonitor(globalClick) }
-        localClick = nil
-        globalClick = nil
-        panel.delegate = nil
-        panel.orderOut(nil)
-        // クリックの処理の途中でも閉じられるよう、中身を手放すのは次の処理に任せる。
-        DispatchQueue.main.async {
-            panel.contentView = nil
-            panel.keyHandler = nil
-            panel.flagsHandler = nil
-        }
-    }
-
-    func windowDidResignKey(_ notification: Notification) {
-        if notification.object as? NSWindow === panel { close() }
-    }
-
-    #if DEBUG
-    /// 見本に描く一覧と、その大きさ（本物と同じく中身に合わせる）。model にキーを送ると、選択・印が本物と同じく変わる（README の画像で使う）
-    /// - Parameters:
-    ///   - desktop: 最初に選ぶデスクトップ（ウインドウバーのボタンから開いたとき）
-    ///   - visible: 開くディスプレイの使える範囲（本物と同じく、この中に収まるように並べる）
-    static func preview(
-        stage: StageController, screen: NSScreen, focusing desktop: UInt64? = nil,
-        appearance: WindowSwitcherSettings.Appearance = .icons, fitting visible: CGRect = CGRect(x: 0, y: 0, width: 1600, height: 1000)
-    ) -> (model: DesktopPickerModel, view: some View, size: CGSize) {
-        let model = DesktopPickerModel(stage: stage, screen: screen, thumbnails: ThumbnailStore(),
-                                       appearance: appearance, focusing: desktop)
-        let size = model.fitOverview(in: visible)
-        // 見本に実際の画面は撮らない。撮れないときのアイコンと名前を描く。
-        model.finish()
-        return (model, DesktopPickerView(model: model), size)
-    }
-    #endif
 }

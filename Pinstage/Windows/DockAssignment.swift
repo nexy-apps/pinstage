@@ -41,12 +41,18 @@ enum DockAssignment {
     static func bring(_ app: NSRunningApplication, to desktop: UInt64) async -> Result {
         guard let bundleID = app.bundleIdentifier, let bundleURL = app.bundleURL,
               let displays = SkyLight.displays(),
-              let displayIndex = displays.firstIndex(where: { $0.spaces.contains { $0.id == desktop } }),
+              let displayIndex = displays.firstIndex(where: { $0.current == desktop }),
               let item = dockItem(for: bundleURL)
         else { return .failed }
         if let binding = binding(of: bundleID) { return .alreadyAssigned(binding) }
+        // Dock の項目は、開いたときに指定したデスクトップではなく、押した時点で表示中のデスクトップを指す。
+        // メニューを待つ間に表示先やディスプレイの並びが変わったら、違う場所へ動かさずに中止する。
         guard let opened = await openAssignment(item, displayCount: displays.count),
               let target = opened.found.desktop(forDisplayAt: displayIndex),
+              !Task.isCancelled,
+              let currentDisplays = SkyLight.displays(),
+              currentDisplays.map(\.identifier) == displays.map(\.identifier),
+              currentDisplays[displayIndex].current == desktop,
               press(opened.items[target])
         else {
             closeMenu(of: item)
@@ -55,8 +61,11 @@ enum DockAssignment {
         let arrived = await Waiting.until(limit: arrivalLimit, interval: .milliseconds(100)) {
             hasWindow(of: app, on: desktop)
         }
-        // 移ってこなくても、割り当ては「なし」に戻す
-        let unassigned = await unassign(item, bundleID: bundleID, displayCount: displays.count)
+        // 割り当てを書き換えたあとは、待機を中止しても「なし」に戻す。
+        // 呼び出し元のキャンセルを引き継がない仕事にして、後始末が済むまでここで待つ。
+        let unassigned = await Task { @MainActor in
+            await unassign(item, bundleID: bundleID, displayCount: displays.count)
+        }.value
         if !unassigned { return .stillAssigned }
         return arrived ? .moved : .failed
     }
@@ -68,9 +77,9 @@ enum DockAssignment {
     @MainActor
     private static func unassign(_ item: AXUIElement, bundleID: String, displayCount: Int) async -> Bool {
         for _ in 0..<retryCount {
-            try? await Task.sleep(for: settleTime)
+            do { try await Task.sleep(for: settleTime) } catch { return false }
             if let opened = await openAssignment(item, displayCount: displayCount), press(opened.items[opened.found.none]) {
-                try? await Task.sleep(for: settleTime)
+                do { try await Task.sleep(for: settleTime) } catch { return false }
                 if binding(of: bundleID) == nil { return true }
             } else {
                 closeMenu(of: item)
@@ -138,13 +147,9 @@ enum DockAssignment {
 
     /// そのアプリのふつうのウインドウが、そのデスクトップにあるか
     private static func hasWindow(of app: NSRunningApplication, on desktop: UInt64) -> Bool {
-        let list = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
-        return list.contains { info in
-            guard (info[kCGWindowOwnerPID as String] as? pid_t) == app.processIdentifier,
-                  (info[kCGWindowLayer as String] as? Int) == 0,
-                  let number = info[kCGWindowNumber as String] as? Int
-            else { return false }
-            return SkyLight.spaces(ofWindow: CGWindowID(number)).contains(desktop)
+        let pid = app.processIdentifier
+        return WindowListEntry.all().contains { entry in
+            entry.pid == pid && entry.layer == 0 && SkyLight.spaces(ofWindow: CGWindowID(entry.number)).contains(desktop)
         }
     }
 

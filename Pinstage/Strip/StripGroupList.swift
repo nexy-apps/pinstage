@@ -19,9 +19,9 @@ struct GroupSection: View {
         stage.groups(on: strip.screen, desktop: strip.spaceID)
     }
 
-    /// グループの欄の高さの上限（ストリップの高さに対する割合）。超えたらスクロールする
+    /// グループの欄の高さの上限（ウインドウバーの高さに対する割合）。超えたらスクロールする
     private static let maximumShare: CGFloat = 0.4
-    /// 横長の帯で、グループの欄の幅の上限（ストリップの幅に対する割合）
+    /// 横長の帯で、グループの欄の幅の上限（ウインドウバーの幅に対する割合）
     private static let maximumBarShare: CGFloat = 0.3
 
     var body: some View {
@@ -125,9 +125,9 @@ private struct GroupRow: View {
     let group: StageGroup
     /// 全体の並びでの番号（ショートカットの番号に使う）
     let index: Int
-    /// このストリップに並べている中での番号（ドラッグ・上へ下への並べ替えに使う）
+    /// このウインドウバーに並べている中での番号（ドラッグ・上へ下への並べ替えに使う）
     let position: Int
-    /// このストリップに並べているグループの数
+    /// このウインドウバーに並べているグループの数
     let visibleCount: Int
     let reorder: ReorderState
     let stage: StageController
@@ -155,7 +155,7 @@ private struct GroupRow: View {
 
     var body: some View {
         // 起動していないアプリは、呼び出したときに起動し直すので、見本では薄く描く
-        let running = NSWorkspace.shared.runningBundleIDs
+        let running = stage.runningBundleIDs
         Group {
             if strip.isCompact {
                 GroupIconTile(
@@ -170,9 +170,9 @@ private struct GroupRow: View {
         }
         // ウインドウを重ねているときは、ここに入ることが分かるように光らせる
         .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous)
                 .strokeBorder(Color.accentColor, lineWidth: 2)
-                .background(StripStyle.dropTargetFill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(StripStyle.dropTargetFill, in: RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous))
                 .opacity(isDropTarget ? 1 : 0)
                 .allowsHitTesting(false)
         )
@@ -190,6 +190,8 @@ private struct GroupRow: View {
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GroupDropTargets.space)) } action: { strip.groupTargets.frames[group.id] = $0 }
         .onDisappear { strip.groupTargets.frames[group.id] = nil }
         .help(helpText(running: running))
+        .accessibilityLabel(Text(verbatim: group.name))
+        .accessibilityAddTraits(.isButton)
         .contextMenu {
             Button("編集…") { actions.editGroup(group) }
             Button("名前を変更…") {
@@ -216,7 +218,7 @@ private struct GroupRow: View {
         }
     }
 
-    /// 左右のストリップでの行。名前の下に見本を出す（アイコンの並びでは、見本の代わりに中身のアイコンを名前の前に並べる）
+    /// 左右のウインドウバーでの行。名前の下に見本を出す（アイコンの並びでは、見本の代わりに中身のアイコンを名前の前に並べる）
     private func columnRow(running: Set<String>) -> some View {
         let showsMap = mapHeight > 0
         return VStack(alignment: .leading, spacing: 5) {
@@ -245,7 +247,7 @@ private struct GroupRow: View {
         .modifier(HoverRowBackground())
     }
 
-    /// 横長の帯（上下のストリップ）での行。名前と中身のアイコンを 1 行で出し、サムネイルの形式では、見本も出す
+    /// 横長の帯（上下のウインドウバー）での行。名前と中身のアイコンを 1 行で出し、サムネイルの形式では、見本も出す
     private func barRow(running: Set<String>) -> some View {
         let showsMap = size == .thumbnail
         return VStack(alignment: .leading, spacing: 5) {
@@ -430,9 +432,9 @@ private struct GroupIconTile: View {
     var body: some View {
         VStack(spacing: 2) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous)
                     .fill(Color.accentColor.opacity(0.15))
-                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Color.accentColor.opacity(0.6)))
+                    .overlay(RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous).strokeBorder(Color.accentColor.opacity(0.6)))
                 LazyVGrid(columns: [GridItem(.fixed(iconSize), spacing: 2), GridItem(.fixed(iconSize), spacing: 2)], spacing: 2) {
                     ForEach(Array(group.members.prefix(4).enumerated()), id: \.offset) { index, member in
                         MemberIcon(bundleID: member.bundleID, size: iconSize, isRunning: running.contains(member.bundleID))

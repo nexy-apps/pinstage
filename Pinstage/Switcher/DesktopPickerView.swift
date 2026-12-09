@@ -29,8 +29,8 @@ struct DesktopPickerView: View {
             if !model.stage.isTrusted {
                 Text("ウインドウを表示するには、アクセシビリティの許可が必要です。")
                     .foregroundStyle(.secondary)
-            } else if sections.isEmpty || sections.allSatisfy({ $0.windows.isEmpty }) && !model.query.isEmpty {
-                Text(model.query.isEmpty ? String(localized: "このデスクトップの一覧を表示できません。") : String(localized: "「\(model.query)」に合うウインドウはありません。"))
+            } else if sections.isEmpty || (sections.allSatisfy(\.isEmpty) && !model.query.isEmpty) {
+                Text(model.query.isEmpty ? String(localized: "このデスクトップの一覧を表示できません。") : String(localized: "「\(model.query)」に合うものはありません。"))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -75,8 +75,7 @@ struct DesktopPickerView: View {
         }
         .padding(Layout.inset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(.separator).allowsHitTesting(false))
+        .floatingPanelSurface()
         // ドラッグしている間、ポインタについて動く見本（位置は、下の座標の名前で測る）
         .overlay(alignment: .topLeading) { DesktopPickerDragPreview(model: model) }
         .coordinateSpace(.named(DesktopPickerDrop.space))
@@ -145,7 +144,7 @@ struct DesktopPickerView: View {
                 sectionTitle(section, number: number)
             }
             if section.windows.isEmpty {
-                Text("ウインドウはありません")
+                Text("ウインドウがありません")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(height: Layout.emptySectionHeight)
@@ -186,7 +185,7 @@ struct DesktopPickerView: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     ForEach(section.appSets) { set in
-                        DesktopPickerAppSetChip(set: set, size: model.displaySize) {
+                        DesktopPickerAppSetChip(set: set, size: model.displaySize, running: model.stage.runningBundleIDs) {
                             model.activate(set, in: section)
                         }
                     }
@@ -199,7 +198,7 @@ struct DesktopPickerView: View {
 
     /// 欄の最下部のグループ（ウインドウとは分けて、「グループ」の小見出しの下に格子で並べる。選ぶ・押すと、そのグループを呼び出す）
     private func groupsBlock(in section: DesktopPickerSection, selection: DesktopPickerRowID?) -> some View {
-        let running = NSWorkspace.shared.runningBundleIDs
+        let running = model.stage.runningBundleIDs
         let spacing = Layout.tileSpacing
         return VStack(alignment: .leading, spacing: Layout.groupTitleSpacing) {
             Label { Text("グループ") } icon: { Image(systemName: "square.stack.3d.up") }
@@ -531,7 +530,7 @@ private struct DesktopPickerControls: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
-                    Picker("確定方法", selection: Binding(get: { model.confirmation }, set: { model.setConfirmation($0) })) {
+                    Picker("確定のしかた", selection: Binding(get: { model.confirmation }, set: { model.setConfirmation($0) })) {
                         ForEach(WindowSwitcherSettings.Confirmation.allCases, id: \.self) { confirmation in
                             Text(confirmation == .onModifierRelease ? String(localized: "キーを離す") : String(localized: "Enter"))
                                 .accessibilityLabel(Text(confirmation.title))
@@ -725,7 +724,7 @@ private struct DesktopPickerEntry: View {
 /// スイッチャーのドラッグ＆ドロップで使う値
 enum DesktopPickerDrop {
     /// ドラッグの位置と、落とす先の枠を測る座標の名前（スイッチャー全体）
-    static let space = "DesktopPickerDrop"
+    nonisolated static let space = "DesktopPickerDrop"
 }
 
 /// 項目からのドラッグを、スイッチャーの中身に伝える（位置は DesktopPickerDrop.space の座標）
@@ -892,6 +891,7 @@ private struct DesktopPickerDragStack: View {
 private struct DesktopPickerAppSetChip: View {
     let set: AppSet
     let size: WindowSwitcherSettings.DisplaySize
+    let running: Set<String>
     let action: () -> Void
     @State private var hovering = false
     /// 札に並べるアイコンの数（多いときは「+n」を添える）
@@ -900,7 +900,7 @@ private struct DesktopPickerAppSetChip: View {
     var body: some View {
         AppSetIcons(
             apps: set.apps,
-            running: NSWorkspace.shared.runningBundleIDs,
+            running: running,
             size: WindowSwitcherLayout.appSetIconSize(for: size),
             limit: Self.limit,
             showsNames: false,

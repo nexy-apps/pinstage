@@ -73,7 +73,7 @@ enum AXWindow {
         attribute(AXUIElementCreateApplication(pid), kAXFocusedWindowAttribute)
     }
 
-    /// いちばん前のアプリの、いま使っているウインドウがフルスクリーンか（フルスクリーンのデスクトップには、ストリップを出さない）
+    /// いちばん前のアプリの、いま使っているウインドウがフルスクリーンか（フルスクリーンのデスクトップには、ウインドウバーを出さない）
     static func frontmostWindowIsFullScreen() -> Bool {
         guard let app = NSWorkspace.shared.frontmostApplication,
               let window = focusedWindow(of: app.processIdentifier) else { return false }
@@ -104,6 +104,11 @@ enum AXWindow {
         AXUIElementSetAttributeValue(app, kAXFrontmostAttribute as CFString, true as CFBoolean)
         AXUIElementPerformAction(window, kAXRaiseAction as CFString)
         AXUIElementSetAttributeValue(window, kAXMainAttribute as CFString, true as CFBoolean)
+    }
+
+    /// ウインドウをしまう（Dock へ最小化する）
+    static func minimize(_ window: AXUIElement) {
+        AXUIElementSetAttributeValue(window, kAXMinimizedAttribute as CFString, true as CFBoolean)
     }
 
     /// ウインドウを閉じる（ウインドウの閉じるボタンを押す。保存していなければ、アプリが聞く）。押せたら true

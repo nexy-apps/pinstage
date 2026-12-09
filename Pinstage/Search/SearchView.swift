@@ -57,8 +57,7 @@ struct SearchView: View {
                 .padding(.vertical, 6)
         }
         .frame(width: SearchController.size.width, height: SearchController.size.height)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator))
+        .floatingPanelSurface()
         .defaultFocus($isFocused, true)
         .onAppear {
             // パネルがキーウインドウになるのを待ってから、文字の欄にフォーカスを入れる
@@ -135,7 +134,7 @@ private struct SearchRow: View {
             if model.stage.stage(on: model.screen).selection.contains(id) {
                 Image(systemName: "checkmark.circle.fill")
                     .foregroundStyle(Color.accentColor)
-                    .help("ステージに出しています")
+                    .help("ステージに出ています")
             }
         }
     }

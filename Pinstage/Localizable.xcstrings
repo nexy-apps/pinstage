@@ -875,12 +875,12 @@
         }
       }
     },
-    "「%@」に合うウインドウはありません。" : {
+    "「%@」に合うものはありません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No windows match “%@”."
+            "value" : "Nothing matches “%@”."
           }
         }
       }
@@ -1720,7 +1720,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show App Sets…"
+            "value" : "Open App Sets…"
           }
         }
       }
@@ -1771,16 +1771,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How windows are shown. “Icon grid” shows only icons, as many as fit across (hover to see the name; narrow the bar to get a single column). “List” shows an icon and name on each row, like vertical browser tabs. “Thumbnails” shows the contents of each window (this needs Screen Recording permission; the images stay on your Mac and are never saved or sent). You can also change this with the button at the top of the Window Bar."
-          }
-        }
-      }
-    },
-    "ウインドウはありません" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No windows"
           }
         }
       }
@@ -1890,7 +1880,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No apps in the window bar"
+            "value" : "No apps in the Window Bar"
           }
         }
       }
@@ -2165,6 +2155,16 @@
         }
       }
     },
+    "グループを作る" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Group"
+          }
+        }
+      }
+    },
     "グループを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します" : {
       "localizations" : {
         "en" : {
@@ -2417,16 +2417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Windows you put on the Stage appear here as a group when you choose “Save Stage as Group” from ＋ above"
-          }
-        }
-      }
-    },
-    "ステージに出しています" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On the Stage"
           }
         }
       }
@@ -2856,7 +2846,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click “Save…” below to save the apps in this desktop’s window bar as an app set."
+            "value" : "Click “Save…” below to save the apps in this desktop’s Window Bar as an app set."
           }
         }
       }
@@ -3822,16 +3812,6 @@
       }
     },
     "確定のしかた" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirm with"
-          }
-        }
-      }
-    },
-    "確定方法" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

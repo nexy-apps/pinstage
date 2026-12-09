@@ -19,6 +19,7 @@ struct StripLayoutButton: View {
         .stripMenuButton()
         .fixedSize()
         .help("並べ方: \(stage.layoutTitle(current.layout))")
+        .accessibilityLabel(Text("並べ方"))
     }
 
     /// 並べ方のメニューの中身（用意した型・登録した型・型を作る）
@@ -93,5 +94,6 @@ struct GroupAddButton: View {
         .stripMenuButton()
         .fixedSize()
         .help("グループを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します")
+        .accessibilityLabel(Text("グループを作る"))
     }
 }

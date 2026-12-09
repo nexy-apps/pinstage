@@ -12,8 +12,12 @@ enum Waiting {
         let clock = ContinuousClock()
         let deadline = clock.now.advanced(by: limit)
         while !condition() {
-            guard clock.now < deadline else { return false }
-            try? await Task.sleep(for: interval)
+            guard !Task.isCancelled, clock.now < deadline else { return false }
+            do {
+                try await Task.sleep(for: interval)
+            } catch {
+                return false
+            }
         }
         return true
     }

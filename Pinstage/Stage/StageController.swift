@@ -5,13 +5,15 @@ import PinstageCore
 
 /// ステージ（最前面に出すウインドウの組み合わせ）・グループ・型をまとめて扱う本体
 ///
-/// - ディスプレイごとにステージを持つ（ストリップを押したディスプレイのステージを変える）
-/// - ストリップのクリック・⌘＋クリック・ドラッグで、ステージの組み合わせを変える
-/// - ストリップで変えたときは、そのディスプレイの型で並べて最前面に出す
-/// - ストリップの外でウインドウを前に出したときは、配置を変えずに選択だけを合わせる
+/// - ディスプレイごとにステージを持つ（ウインドウバーを押したディスプレイのステージを変える）
+/// - ウインドウバーのクリック・⌘＋クリック・ドラッグで、ステージの組み合わせを変える
+/// - ウインドウバーで変えたときは、そのディスプレイの型で並べて最前面に出す
+/// - ウインドウバーの外でウインドウを前に出したときは、配置を変えずに選択だけを合わせる
 /// - グループと登録した型は、ファイルに保存して再起動のあとも残す
 ///
-/// グループの保存・編集は StageController+Groups.swift、登録した型は StageController+Layouts.swift にある。
+/// グループの保存・編集は StageController+Groups.swift、デスクトップ関連は StageController+Desktops.swift、
+/// アプリの一覧は StageController+AppSets.swift、登録した型は StageController+Layouts.swift にある。
+/// 選んだウインドウの枠を変える仕事は StagePlacement が受け持つ。
 @Observable
 final class StageController {
     /// いま開いているウインドウ（ウインドウバーの並び順。新しく開いたものが末尾。ほかのデスクトップのものも含む）
@@ -20,13 +22,13 @@ final class StageController {
     private(set) var windowFocusHistory = WindowFocusHistory<AXUIElement>()
     /// いま見ているデスクトップ（操作スペース）にあるウインドウ
     private(set) var currentSpaceIDs: Set<AXUIElement> = []
-    /// どのデスクトップのストリップにも並べるウインドウ（最小化したもの・隠したアプリのもの。画面に出ていないので、どのデスクトップのものか分からない）
+    /// どのデスクトップのウインドウバーにも並べるウインドウ（最小化したもの・隠したアプリのもの。画面に出ていないので、どのデスクトップのものか分からない）
     private(set) var floatingIDs: Set<AXUIElement> = []
     /// いちばん新しく読んだ、画面に出ているウインドウの一覧（読んでいなければ nil）。
-    /// ストリップが、自分のデスクトップのウインドウの一覧を覚えるのに使う
+    /// ウインドウバーが、自分のデスクトップのウインドウの一覧を覚えるのに使う
     @ObservationIgnored private(set) var desktopSnapshot: DesktopSnapshot<AXUIElement>?
     /// ウインドウごとの、あるデスクトップ（非公開の API で読む。読めないときは nil）。
-    /// デスクトップごとのストリップが、自分のデスクトップのウインドウを決めるのに使う
+    /// デスクトップごとのウインドウバーが、自分のデスクトップのウインドウを決めるのに使う
     private(set) var windowSpaces: [AXUIElement: Set<UInt64>]?
     /// デスクトップ別のウインドウ一覧に使う、ディスプレイごとのデスクトップ
     private(set) var desktopDisplays: [SkyLight.Display]?
@@ -44,7 +46,7 @@ final class StageController {
     @ObservationIgnored private var badgesReadAt: TimeInterval = 0
     /// ほかのデスクトップのウインドウを探す（非公開の API）
     @ObservationIgnored private let discovery = OtherSpaceDiscovery()
-    /// ウインドウごとの、あるディスプレイ（ディスプレイの鍵。ディスプレイごとのストリップに、そのディスプレイのウインドウを並べるため）
+    /// ウインドウごとの、あるディスプレイ（ディスプレイの鍵。ディスプレイごとのウインドウバーに、そのディスプレイのウインドウを並べるため）
     private(set) var windowDisplays: [AXUIElement: String] = [:]
     /// ディスプレイごとのステージ
     private(set) var board = StageBoard<AXUIElement>()
@@ -52,18 +54,22 @@ final class StageController {
     private(set) var library = StageLibrary()
     /// アクセシビリティの許可があるか
     private(set) var isTrusted = AccessibilityPermission.isTrusted
-    /// macOS のステージマネージャがオンか（オンだと並べたとおりにならないので、ストリップと設定で知らせる）
+    /// macOS のステージマネージャがオンか（オンだと並べたとおりにならないので、ウインドウバーと設定で知らせる）
     private(set) var isSystemStageManagerOn = SystemStageManager.isEnabled
     /// ステージマネージャの案内を、この起動の間は出さない（利用者が × で閉じた）
     var dismissedStageManagerNotice = false
+    /// 起動中のアプリのバンドル ID（SwiftUI の描画中に毎回 NSWorkspace へ問い合わせないようにここで更新する）
+    private(set) var runningBundleIDs: Set<String> = NSWorkspace.shared.runningBundleIDs
     /// グループを呼び出している途中か（アプリの起動を待っている間）
     private(set) var recallingGroupID: UUID?
+    /// アプリの一覧を呼び出している途中か（続けて押したとき、二重に連れてこないように）
+    @ObservationIgnored var isRecallingAppSet = false
     /// 最後に呼び出したグループ（「次のグループ」「前のグループ」の起点）
     private(set) var lastRecalledGroupID: UUID?
     /// 最後に呼び出したグループを出したディスプレイと、そのとき出したウインドウ
     /// （グループの並べ方を変えたとき、まだそのまま出していれば、その場で並び直すため）
     private(set) var lastRecalledStage: (screenKey: String, windows: Set<AXUIElement>)?
-    /// ストリップの設定
+    /// ウインドウバーの設定
     var stripSettings: StripSettings {
         didSet {
             guard stripSettings != oldValue else { return }
@@ -86,7 +92,7 @@ final class StageController {
         didSet { GroupDissolutionSetting.save(confirmsGroupDissolution, to: defaults) }
     }
     /// グループごとの、メンバーのいるデスクトップから分かったこと（出すデスクトップが決まっているグループだけ）。
-    /// 読み直したとき・グループを書き換えたときに求め直し、ストリップの行は引くだけにする（行を描くたびに当てはめ直さないように）。
+    /// 読み直したとき・グループを書き換えたときに求め直し、ウインドウバーの行は引くだけにする（行を描くたびに当てはめ直さないように）。
     /// 書き換えるのは updateGroupDesktopStatuses（StageController+Groups.swift）だけ
     var groupDesktopStatuses: [UUID: GroupDesktopStatus] = [:]
     /// グループを出すデスクトップを、メンバーのいる所に合わせるとき、行き先が落ち着くまで待つ仕組み
@@ -94,30 +100,27 @@ final class StageController {
 
     /// グループ・型を保存した（「ショートカット」アプリに、グループの一覧が変わったことを知らせるため）
     @ObservationIgnored var onLibraryChanged: (() -> Void)?
-    /// ストリップの設定が変わった（変わる前の設定）
+    /// ウインドウバーの設定が変わった（変わる前の設定）
     @ObservationIgnored var onStripSettingsChanged: ((StripSettings) -> Void)?
 
     /// 設定を読み書きする場所（開発用の見本では、本物の設定を書き換えないように、別の場所を渡す）
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let store = StageLibraryStore(fileURL: StageLibraryStore.defaultFileURL())
     @ObservationIgnored private var refreshTimer: Timer?
-    /// ディスプレイごとの、並べたあとに枠を確かめ直す仕事（並べ直したら、前の仕事はやめる）
-    @ObservationIgnored private var placementChecks: [String: Task<Void, Never>] = [:]
-    /// ウインドウバーのダブルクリックで広げたウインドウの、元に戻すための覚え書き（MaximizeToggle）
-    @ObservationIgnored private var maximizeMemories: [AXUIElement: MaximizeToggle.Memory] = [:]
-    /// 直前のクリックで並べ直す前の枠（ダブルクリックの 1 回目で大きさが変わるので、その前の枠を「元の大きさ」にするために取っておく）
-    @ObservationIgnored private var frameBeforeClick: (id: AXUIElement, frame: CGRect, at: TimeInterval)?
+    @ObservationIgnored private let placement = StagePlacement()
     /// 画面に出ているウインドウの一覧が変わったかを、こまめに確かめるタイマー
     @ObservationIgnored private var windowListTimer: Timer?
     /// 前に確かめたときに画面に出ていた、ほかのアプリのふつうのウインドウの番号（まだ確かめていなければ nil）
     @ObservationIgnored private var onScreenNumbers: Set<Int>?
-    /// ウインドウを読み直したときにすること（ストリップが一覧を覚え直す・ストリップに重なったウインドウを戻す）
+    /// ウインドウを読み直したときにすること（ウインドウバーが一覧を覚え直す・ウインドウバーに重なったウインドウを戻す）
     @ObservationIgnored private var refreshHandlers: [() -> Void] = []
     @ObservationIgnored private var raiseTask: Task<Void, Never>?
+    /// 閉じた・終了した直後に一覧を少し待って読み直す仕事（連打したときは前のものをやめる）
+    @ObservationIgnored private var refreshSoonTask: Task<Void, Never>?
     /// 並べる操作で前に出したアプリ（遅れて届くフォーカスの知らせの見分けに使う）
     @ObservationIgnored private var raisedAppPIDs: Set<pid_t> = []
     @ObservationIgnored private var focusSyncTask: Task<Void, Never>?
-    /// 前に確かめたフォーカス。同じウインドウのままなら、ストリップで明示的に外した選択を書き戻さない
+    /// 前に確かめたフォーカス。同じウインドウのままなら、ウインドウバーで明示的に外した選択を書き戻さない
     @ObservationIgnored private var lastFocus: (pid: pid_t, window: AXUIElement?)?
     /// 起動して初めてウインドウを読んだときに、覚えた並び順に並べ直したか
     @ObservationIgnored private var restoredWindowOrder = false
@@ -148,7 +151,7 @@ final class StageController {
         windowListTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshIfWindowListChanged() }
         }
-        // デスクトップを切り替えたときの読み直しは、StripManager が行う（先に、そのデスクトップのストリップを用意するため）
+        // デスクトップを切り替えたときの読み直しは、StripManager が行う（先に、そのデスクトップのウインドウバーを用意するため）
     }
 
     /// 起動したとき: ウインドウバーのあるディスプレイごとに、いちばん前に見えているウインドウをステージに選ぶ。
@@ -163,6 +166,9 @@ final class StageController {
     func stop() {
         refreshTimer?.invalidate()
         windowListTimer?.invalidate()
+        refreshSoonTask?.cancel()
+        refreshSoonTask = nil
+        placement.cancelChecks()
         raiseTask?.cancel()
         cancelFocusSync()
         saveWindowOrder()
@@ -189,6 +195,8 @@ final class StageController {
     /// 開いているウインドウを読み直す
     func refresh() {
         isTrusted = AccessibilityPermission.isTrusted
+        let running = NSWorkspace.shared.runningBundleIDs
+        if running != runningBundleIDs { runningBundleIDs = running }
         let stageManagerOn = SystemStageManager.isEnabled
         if stageManagerOn != isSystemStageManagerOn { isSystemStageManagerOn = stageManagerOn }
         guard isTrusted else {
@@ -201,7 +209,7 @@ final class StageController {
         }
         let next = readWindows()
         let existing = Set(next.map(\.id))
-        // 変わったときだけ入れ直す（変わらないのに入れ直すと、ストリップ全体が 1.5 秒ごとに描き直される）
+        // 変わったときだけ入れ直す（変わらないのに入れ直すと、ウインドウバー全体が 1.5 秒ごとに描き直される）
         if next != windows {
             windows = next
             windowFocusHistory.prune(keeping: existing)
@@ -218,7 +226,7 @@ final class StageController {
         discoverOtherSpaceWindows()
     }
 
-    /// いま開いているウインドウを、ストリップに並べる順番で読む
+    /// いま開いているウインドウを、ウインドウバーに並べる順番で読む
     private func readWindows() -> [WindowItem] {
         var current = WindowCatalog.enumerate()
         // 番号を読めなかったウインドウは、前に読めた番号を使う（応答の遅いアプリで、ときどき読めないことがある）
@@ -232,7 +240,7 @@ final class StageController {
         let listedNumbers = Set(current.compactMap(\.windowID))
         let unlisted = windows.filter { item in
             // 一覧に出てきたウインドウは、一覧のほうを使う（ほかのデスクトップで見つけた部品と、同じウインドウのことがある）
-            !listed.contains(item.id) && !item.windowID.map(listedNumbers.contains).orFalse
+            !listed.contains(item.id) && !(item.windowID.map(listedNumbers.contains) ?? false)
         }
         if !unlisted.isEmpty {
             // 画面のウインドウの一覧は、残すものがあるときだけ、1 回だけ読む
@@ -348,28 +356,33 @@ final class StageController {
         }
     }
 
-    /// 閉じた・終了したのを、すぐストリップに映す（アプリが閉じ終えるまで少し待つ）
+    /// 閉じた・終了したのを、すぐウインドウバーに映す（アプリが閉じ終えるまで少し待つ）
     private func refreshSoon() {
-        Task {
+        refreshSoonTask?.cancel()
+        refreshSoonTask = Task { [weak self] in
             for _ in 0..<3 {
-                try? await Task.sleep(for: .milliseconds(400))
+                do { try await Task.sleep(for: .milliseconds(400)) } catch { return }
+                guard let self else { return }
                 refresh()
             }
         }
     }
 
-    // MARK: - ストリップに並べるウインドウ
+    // MARK: - ウインドウバーに並べるウインドウ
 
-    /// そのディスプレイのストリップに並べる候補
+    /// 隠されたウインドウ（× で閉じて隠しただけのもの）を除いた、いま開いているウインドウ
+    var visibleWindows: [WindowItem] {
+        hiddenWindowIDs.isEmpty ? windows : windows.filter { !hiddenWindowIDs.contains($0.id) }
+    }
+
+    /// そのディスプレイのウインドウバーに並べる候補
     /// - そのウインドウバーのデスクトップのウインドウ。最小化したもの・隠したアプリのものは、どのデスクトップのウインドウバーにも並べる
     /// - そのディスプレイにあるウインドウ（ウインドウバーが 1 つのときはすべて）
     func spaceWindows(on screen: NSScreen, spaceIDs: Set<AXUIElement>) -> [WindowItem] {
-        // 隠されたウインドウ（× で閉じて隠しただけのもの）は並べない
-        let shown = hiddenWindowIDs.isEmpty ? windows : windows.filter { !hiddenWindowIDs.contains($0.id) }
-        var result = shown.filter { spaceIDs.contains($0.id) || floatingIDs.contains($0.id) }
+        var result = visibleWindows.filter { spaceIDs.contains($0.id) || floatingIDs.contains($0.id) }
         if separatesDisplays {
             let key = Self.displayKey(screen)
-            // どのディスプレイのものか分からないウインドウ（枠が読めないもの）は、どのストリップにも並べる
+            // どのディスプレイのものか分からないウインドウ（枠が読めないもの）は、どのウインドウバーにも並べる
             result = result.filter { windowDisplays[$0.id].map { $0 == key } ?? true }
         }
         return result
@@ -377,7 +390,7 @@ final class StageController {
 
     // MARK: - ディスプレイ
 
-    /// ストリップを出すディスプレイ（設定のまま。そのディスプレイでは、ステージからストリップの分を除く）
+    /// ウインドウバーを出すディスプレイ（設定のまま。そのディスプレイでは、ステージからウインドウバーの分を除く）
     var stripScreens: [NSScreen] {
         switch stripSettings.displays {
         case .all: NSScreen.screens
@@ -409,7 +422,7 @@ final class StageController {
         NSScreen.screens.first { NSMouseInRect(point, $0.frame, false) }
     }
 
-    // MARK: - ステージの操作（ストリップから）
+    // MARK: - ステージの操作（ウインドウバーから）
 
     func stage(on screen: NSScreen) -> StageBoard<AXUIElement>.Stage {
         board.stage(on: Self.displayKey(screen))
@@ -437,31 +450,18 @@ final class StageController {
     /// クリック: そのウインドウだけを出す
     func showOnly(_ item: WindowItem, on screen: NSScreen) {
         // ダブルクリックの 1 回目かもしれないので、並べ直す前の枠を取っておく（toggleMaximized）
-        frameBeforeClick = AXWindow.frame(of: item.id).map { (item.id, $0, ProcessInfo.processInfo.systemUptime) }
+        placement.rememberFrameBeforeClick(item)
         updateStage(on: screen, apply: true) { $0.selection.showOnly(item.id) }
     }
 
     /// ダブルクリック: そのウインドウだけを、ステージいっぱいに広げて出す（並べ方の型にかかわらず）。
-    /// 広げた状態は、もう一度ダブルクリックするか、ほかのウインドウと一緒に並べるまで保つ（あいだにほかのウインドウを 1 枚だけ出しても、戻ってきたらまた広がる。frames・applyStage）。
+    /// 広げた状態は、もう一度ダブルクリックするか、ほかのウインドウと一緒に並べるまで保つ（あいだにほかのウインドウを 1 枚だけ出しても、戻ってきたらまた広がる）。
     /// もう一度ダブルクリックしたら、広げる前の大きさに戻す（決まりは PinstageCore の MaximizeToggle）
     func toggleMaximized(_ item: WindowItem, on screen: NSScreen) {
         // 1 回目のクリックで並べたあとの確かめ直しが残っていると、広げた枠を 1 回目の枠に戻してしまうので、やめる
-        cancelPlacementCheck(on: screen)
+        placement.cancelCheck(for: Self.displayKey(screen))
         updateStage(on: screen, apply: false) { $0.selection.showOnly(item.id) }
-        // ダブルクリックの前の枠（1 回目のクリックで並べ直す前。取っておいたものがなければ、いまの枠）
-        let now = ProcessInfo.processInfo.systemUptime
-        let before = frameBeforeClick.flatMap { $0.id == item.id && now - $0.at <= NSEvent.doubleClickInterval ? $0.frame : nil }
-            ?? AXWindow.frame(of: item.id)
-        frameBeforeClick = nil
-        // 閉じたウインドウの覚え書きは捨てる
-        maximizeMemories = maximizeMemories.filter { id, _ in windows.contains { $0.id == id } }
-        let stageFrame = stageArea(on: screen)
-        // 枠が読めないときは、これまでどおり広げるだけ（覚え書きは残さない）
-        let (target, memory) = before.map { MaximizeToggle.toggle(current: $0, memory: maximizeMemories[item.id], stage: stageFrame) }
-            ?? (stageFrame, nil)
-        maximizeMemories[item.id] = memory
-        AXWindow.prepareToShow(item.id, pid: item.pid)
-        AXWindow.setFrame(item.id, pid: item.pid, to: target)
+        placement.toggleMaximized(item, in: stageArea(on: screen), keeping: windows)
         raise([item])
     }
 
@@ -510,7 +510,7 @@ final class StageController {
         updateStage(on: screen, apply: true) { $0.layout = choice }
     }
 
-    // MARK: - ストリップの外で前に出したウインドウ
+    // MARK: - ウインドウバーの外で前に出したウインドウ
 
     /// アプリの切り替えや Mission Control の直後は、前面アプリとフォーカスが落ち着くまで少し待つ
     func scheduleFocusSync() {
@@ -551,7 +551,7 @@ final class StageController {
         var next = board
         guard next.followFocus(of: item.id, on: Self.displayKey(screen)) else { return }
         // 組み合わせの外のウインドウに移ったときは、並べたあとの確かめ直しをやめる（組み合わせの中なら、並べた枠のままなので続ける）
-        if !wasOnStage { cancelPlacementCheck(on: screen) }
+        if !wasOnStage { placement.cancelCheck(for: Self.displayKey(screen)) }
         board = next
     }
 
@@ -599,63 +599,22 @@ final class StageController {
         let stage = self.stage(on: screen)
         let items = stageItems(on: screen)
         guard !items.isEmpty else { return }
-        let area = stageArea(on: screen)
-        // ダブルクリックで広げたウインドウも、ほかのウインドウと一緒に並べたら、広げた状態を終える
-        // （並べたあとにそのウインドウだけを出しても、もう広げない。ほかのウインドウを 1 枚だけ出して戻ってきたときは、広げたまま）
-        if items.count > 1 {
-            for item in items { maximizeMemories[item.id] = nil }
-        }
-        let restored = Set(items.filter { AXWindow.prepareToShow($0.id, pid: $0.pid) }.map(\.id))
-        let placements = Array(zip(items, frames(for: items, in: area, stage: stage)))
-        for (item, frame) in placements {
-            AXWindow.setFrame(item.id, pid: item.pid, to: frame)
-        }
-        checkPlacements(placements, restored: restored, on: screen)
-        // ストリップの行の並びは変えない（⌘＋クリックで続けて選ぶとき、選びたい行がずれないように）
+        placement.arrange(
+            items, in: stageArea(on: screen), layout: stage.layout,
+            customLayouts: library.customLayouts, singleWindowSize: singleWindowSize, displayKey: Self.displayKey(screen)
+        )
+        // ウインドウバーの行の並びは変えない（⌘＋クリックで続けて選ぶとき、選びたい行がずれないように）
         if raise { self.raise(items) }
     }
 
-    /// 並べたあと、少し待って実際の枠を読み直し、ずれていたら合わせ直す
-    ///
-    /// - しまってあったウインドウは、戻るアニメーションの間に枠を変えても効かないことがある
-    /// - アプリによっては、頼んだ大きさを遅れて当てたり、途中で元に戻したりすることがある
-    /// 合わせ直してもずれたままのもの（アプリがそれより小さくできない・大きさを刻みでしか変えないなど）は、原因を確かめるために記録に残す
-    /// 並べたあとの確かめ直しをやめる（並べたあとに、別の枠にしたとき。ダブルクリックで広げたときなど）
-    private func cancelPlacementCheck(on screen: NSScreen) {
-        placementChecks.removeValue(forKey: Self.displayKey(screen))?.cancel()
-    }
-
-    private func checkPlacements(_ placements: [(WindowItem, CGRect)], restored: Set<AXUIElement>, on screen: NSScreen) {
-        let key = Self.displayKey(screen)
-        placementChecks[key]?.cancel()
-        placementChecks[key] = Task {
-            try? await Task.sleep(for: .milliseconds(restored.isEmpty ? 300 : 450))
-            // 利用者がウインドウをつかんで動かしている間は、合わせ直さない（動かした先を戻してしまうため）
-            guard !Task.isCancelled, NSEvent.pressedMouseButtons == 0 else { return }
-            var retried: [(WindowItem, CGRect)] = []
-            for (item, frame) in placements {
-                guard restored.contains(item.id) || !(AXWindow.frame(of: item.id).map { StageLayout.isPlaced($0, at: frame) } ?? true) else { continue }
-                AXWindow.setFrame(item.id, pid: item.pid, to: frame)
-                retried.append((item, frame))
-            }
-            guard !retried.isEmpty else { return }
-            try? await Task.sleep(for: .milliseconds(300))
-            guard !Task.isCancelled else { return }
-            for (item, frame) in retried {
-                guard let actual = AXWindow.frame(of: item.id), !StageLayout.isPlaced(actual, at: frame) else { continue }
-                DesktopTrace.log("並べたときのずれ", "\(item.bundleID ?? item.appName): 枠 \(frame.integral) → 実際 \(actual.integral)")
-            }
-        }
-    }
-
-    /// すべてのディスプレイのステージを並べ直す（ストリップの幅や出し方が変わり、ステージの範囲が変わったとき）
+    /// すべてのディスプレイのステージを並べ直す（ウインドウバーの幅や出し方が変わり、ステージの範囲が変わったとき）
     func reapplyAllStages() {
         for screen in NSScreen.screens where !stage(on: screen).selection.isEmpty {
             applyStage(on: screen)
         }
     }
 
-    /// ステージの範囲（アクセシビリティの座標）。ストリップを出しているディスプレイでは、ストリップの分を除く
+    /// ステージの範囲（アクセシビリティの座標）。ウインドウバーを出しているディスプレイでは、ウインドウバーの分を除く
     /// - Parameter settings: この設定のときの範囲（省けば、いまの設定）
     func stageArea(on screen: NSScreen, settings: StripSettings? = nil) -> CGRect {
         let settings = settings ?? stripSettings
@@ -669,8 +628,8 @@ final class StageController {
         return ScreenCoordinates.toAccessibility(frame, primaryScreenHeight: primaryHeight)
     }
 
-    /// ステージの範囲が広がったとき（ストリップを狭めた・ほかの辺へ移した）、
-    /// 前のステージの端（ストリップの横）にくっつけていたウインドウを、新しい端まで広げる（反対側の端はそのまま）。
+    /// ステージの範囲が広がったとき（ウインドウバーを狭めた・ほかの辺へ移した）、
+    /// 前のステージの端（ウインドウバーの横）にくっつけていたウインドウを、新しい端まで広げる（反対側の端はそのまま）。
     /// ステージに出しているウインドウは、並べ直すので除く
     func followWidenedStage(from old: StripSettings) {
         guard old.mode == .alwaysShown, stripSettings.mode == .alwaysShown else { return }
@@ -689,25 +648,6 @@ final class StageController {
                 AXWindow.setFrame(item.id, pid: item.pid, to: widened)
             }
         }
-    }
-
-    /// ウインドウごとの枠（アクセシビリティの座標）
-    private func frames(for items: [WindowItem], in area: CGRect, stage: StageBoard<AXUIElement>.Stage) -> [CGRect] {
-        // ダブルクリックで広げたウインドウを 1 枚だけで出すときは、並べ方や設定によらずステージいっぱいにする
-        // （ほかのウインドウを 1 枚だけ出したあとに戻ってきたときも。ほかと一緒に並べたら覚え書きを消すので、広げない。applyStage）
-        if items.count == 1, maximizeMemories[items[0].id] != nil {
-            return [area]
-        }
-        // 1 枚だけのときは、設定の大きさで前に出す（そのまま・縦いっぱい・ステージいっぱい）
-        if items.count == 1, !stage.layout.resizesSingleWindow {
-            guard let current = AXWindow.frame(of: items[0].id) else { return [] }
-            return [StageLayout.singleFrame(current: current, in: area, size: singleWindowSize)]
-        }
-        return stage.layout.frames(
-            count: items.count,
-            in: area,
-            customLayouts: library.customLayouts
-        )
     }
 
     /// 後ろから順に前に出す（最後のものが最前面）。アプリを切り替えるたびに少し待つ
@@ -766,7 +706,7 @@ final class StageController {
 
     /// ウインドウをしまう（Dock へ最小化する）
     func minimize(_ item: WindowItem) {
-        AXUIElementSetAttributeValue(item.id, kAXMinimizedAttribute as CFString, true as CFBoolean)
+        AXWindow.minimize(item.id)
         refreshSoon()
     }
 
@@ -784,10 +724,10 @@ final class StageController {
         refreshSoon()
     }
 
-    // MARK: - ストリップのウインドウの並び順
+    // MARK: - ウインドウバーのウインドウの並び順
 
-    /// ストリップのウインドウを並べ替える（ドラッグ。dropIndex はその番号の行の前。並びはアプリを終了するまで残る）
-    /// - Parameter visible: ストリップに並べている行（index・dropIndex は、この中での番号）。
+    /// ウインドウバーのウインドウを並べ替える（ドラッグ。dropIndex はその番号の行の前。並びはアプリを終了するまで残る）
+    /// - Parameter visible: ウインドウバーに並べている行（index・dropIndex は、この中での番号）。
     ///   いまのデスクトップのウインドウだけを並べているときも、ほかのデスクトップのウインドウの並びは崩さない
     func moveWindow(from index: Int, dropIndex: Int, visible: [AXUIElement]) {
         reorderWindows { order, app in
@@ -798,7 +738,7 @@ final class StageController {
         }
     }
 
-    /// ストリップのウインドウの並び順を変えて覚える（並べ替え・別のディスプレイのウインドウバーへの移動）
+    /// ウインドウバーのウインドウの並び順を変えて覚える（並べ替え・別のディスプレイのウインドウバーへの移動）
     /// - Parameter change: いまの並びと、ウインドウのアプリを引く関数から、新しい並びを決める
     private func reorderWindows(_ change: (_ order: [AXUIElement], _ app: (AXUIElement) -> String?) -> [AXUIElement]) {
         let byID = Dictionary(windows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -809,17 +749,17 @@ final class StageController {
         saveWindowOrder()
     }
 
-    /// ストリップのウインドウの並び順を覚える（再起動のあとも残すため。並べ替えたとき・終了するとき）
+    /// ウインドウバーのウインドウの並び順を覚える（再起動のあとも残すため。並べ替えたとき・終了するとき）
     private func saveWindowOrder() {
         guard restoredWindowOrder else { return }
         WindowOrderStore.save(windows.compactMap(\.signature), to: defaults)
     }
 
-    /// ポインタのあるディスプレイで、いま前に出しているウインドウの次（前）のウインドウだけを出す（ストリップの並び順で。ショートカット）
+    /// ポインタのあるディスプレイで、いま前に出しているウインドウの次（前）のウインドウだけを出す（ウインドウバーの並び順で。ショートカット）
     func showAdjacentWindow(forward: Bool) {
         guard let screen = Self.screenUnderPointer else { return }
         let front = stage(on: screen).selection.members.last
-        // ストリップに並べている順番（いまのデスクトップの、このディスプレイのウインドウ）で切り替える
+        // ウインドウバーに並べている順番（いまのデスクトップの、このディスプレイのウインドウ）で切り替える
         let candidates = spaceWindows(on: screen, spaceIDs: currentSpaceIDs)
         let current = front.flatMap { id in candidates.firstIndex { $0.id == id } }
         guard let index = Cycling.index(after: current, count: candidates.count, forward: forward) else { return }
@@ -843,7 +783,7 @@ final class StageController {
             needsLaunch.forEach { launchApp(bundleID: $0) }
             // 起動したアプリのウインドウが出るまで、最大 6 秒待つ
             for _ in 0..<30 {
-                try? await Task.sleep(for: .milliseconds(200))
+                do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
                 refresh()
                 matches = match(group)
                 if matches.allSatisfy({ $0.windowIndex != nil }) { break }
@@ -915,7 +855,7 @@ final class StageController {
         change(&library)
     }
 
-    /// 見本のデータを入れる（ストリップの見た目を画像に描き出して確かめるため。保存はしない）
+    /// 見本のデータを入れる（ウインドウバーの見た目を画像に描き出して確かめるため。保存はしない）
     func loadPreview(
         windows: [WindowItem],
         groups: [StageGroup],
@@ -1003,9 +943,4 @@ final class StageController {
         }
         onLibraryChanged?()
     }
-}
-
-private extension Optional where Wrapped == Bool {
-    /// nil なら false
-    var orFalse: Bool { self ?? false }
 }
