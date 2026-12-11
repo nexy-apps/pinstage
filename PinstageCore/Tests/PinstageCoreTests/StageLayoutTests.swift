@@ -338,4 +338,18 @@ struct WindowEligibilityTests {
         #expect(!WindowEligibility.hasWindowSize(CGSize(width: 64, height: 64)))
         #expect(WindowEligibility.hasWindowSize(CGSize(width: 100, height: 100)))
     }
+
+    @Test("透明なウインドウ（アプリが裏で使うもの）は、画面に出ていても見えないものとする")
+    func transparent() {
+        #expect(!WindowEligibility.isVisible(alpha: 0))
+        #expect(WindowEligibility.isVisible(alpha: 0.1))
+        #expect(WindowEligibility.isVisible(alpha: 1))
+    }
+
+    @Test("同じ番号のウインドウは、最初の 1 つだけを残す。番号が分からないものは残す")
+    func uniqueByNumber() {
+        let items: [(name: String, number: UInt32?)] = [("a", 10), ("b", nil), ("a の古い部品", 10), ("c", 20), ("d", nil)]
+        let unique = WindowEligibility.uniqueByNumber(items, number: \.number).map(\.name)
+        #expect(unique == ["a", "b", "c", "d"])
+    }
 }

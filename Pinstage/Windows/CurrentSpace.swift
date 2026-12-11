@@ -72,8 +72,8 @@ enum CurrentSpace {
     /// ウインドウごとに、画面に出ているウインドウの一覧の何番目か（前から。出ていなければ nil）。
     /// ウインドウの番号が分かるものは番号で、分からないものはアプリ・名前・位置で照らし合わせる
     private static func matches(_ items: [WindowItem], frames: [AXUIElement: CGRect], in list: [WindowListEntry]) -> [Int?] {
-        // ふつうの高さのウインドウだけ（ほかのウインドウの上に浮くパネルは除く）
-        let candidates = list.filter { $0.layer == 0 }
+        // ふつうの高さの、目に見えるウインドウだけ（ほかのウインドウの上に浮くパネルと、アプリが裏で使う透明なウインドウは除く）
+        let candidates = list.filter { $0.layer == 0 && $0.isVisible }
         let positions = Dictionary(candidates.enumerated().map { ($1.number, $0) }, uniquingKeysWith: { first, _ in first })
         let fallback = items.indices.filter { items[$0].windowID == nil }
         var result: [Int?] = items.map { item in item.windowID.flatMap { positions[Int($0)] } }
