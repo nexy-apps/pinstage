@@ -1,11 +1,12 @@
-## この版の変更（0.6.1）
+## この版の変更（0.6.2）
 
 <!-- 出すたびに、この版の変更に書き直す（make publish が、リリースの説明の先頭と、アプリの中の更新の画面に入れる） -->
 <!-- 書き方は Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 7 の節）：小見出しは「新しいこと → 変えたこと → 直したこと」のうちあるものだけ。各行は「**一言。** くわしい説明」。最後に **English:** で変更だけを短く（この行から後ろは、英語の人のアプリの更新の画面にも出る）。更新のしかた・「設定は残る」は書かない（release-notes.md にある） -->
 
 ### 変えたこと
 
-- **ステージの並べ方のメニューを、ステージのものだと分かる名前にしました。** ウインドウバーの上の帯のメニューの見出しを「ステージの並べ方」に、「いまの並びを型として登録」を「ステージの並びを型として登録」に変えました（「…から型を作る…」も同じ）
-- **設定とメニューの言葉を、意味が伝わりやすくしました。** 設定のタブ「型」は「並べ方の型」、デスクトップボタンの「並べ方」は「ボタンの種類」、「形式」は「表示形式」、「ステージとの間」は「ステージとのすき間」、「1 枚だけ出すときの大きさ」は「ウインドウを 1 つだけ出すときの大きさ」になります。メニューバーの「新しい型…」は「並べ方の型を作る…」になります
+- **「常に出す」のときは、ウインドウバーを隠せないようにしました。** メニューバーの「ウインドウバーを隠す」は「自動で隠す」「常に隠す」のときだけ出ます。「常に出す」で ⌃⌥S を押すと、警告音が鳴ります
+- **設定の「ウインドウスイッチャー」と「ショートカット」のタブを短くしました。** 開いているときに使えるキーの一覧と、グループ（⌃⌥1〜9）の 9 行は、押すと開くようにしました
+- **画面の言葉を、読みやすくしました。** スイッチャーのキーの説明を短くし、意味の取りにくい説明（「まとめボタン」の説明など）を書き直しました
 
-**English:** Clarified labels: the Window Bar’s layout menu is now titled “Stage Layout” with “Save Stage Arrangement as Layout” and “New Layout from Stage Arrangement…”, and the desktop button setting is now called “Buttons”.
+**English:** The Window Bar can no longer be hidden while set to “Always show”; the Hide Window Bar menu item appears only for “Auto-hide” and “Always hide”. The Window Switcher and Shortcuts settings tabs are shorter: the key list and the group shortcuts now expand when clicked. Some labels and descriptions were reworded for clarity.
