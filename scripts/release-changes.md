@@ -1,14 +1,11 @@
-## この版の変更（0.6.0）
+## この版の変更（0.6.1）
 
 <!-- 出すたびに、この版の変更に書き直す（make publish が、リリースの説明の先頭と、アプリの中の更新の画面に入れる） -->
 <!-- 書き方は Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 7 の節）：小見出しは「新しいこと → 変えたこと → 直したこと」のうちあるものだけ。各行は「**一言。** くわしい説明」。最後に **English:** で変更だけを短く（この行から後ろは、英語の人のアプリの更新の画面にも出る）。更新のしかた・「設定は残る」は書かない（release-notes.md にある） -->
 
-### 新しいこと
+### 変えたこと
 
-- **ウインドウバーの出し方に「常に隠す」を足しました。** 画面の端にポインタを寄せても出さず、⌃⌥S かメニューで出したときだけ出します（ポインタを一度ウインドウバーに入れて離すと隠れます）。ステージは画面いっぱいになります。メニューバーのアイコンか、設定の「ウインドウバー」→「出し方」で選べます
+- **ステージの並べ方のメニューを、ステージのものだと分かる名前にしました。** ウインドウバーの上の帯のメニューの見出しを「ステージの並べ方」に、「いまの並びを型として登録」を「ステージの並びを型として登録」に変えました（「…から型を作る…」も同じ）
+- **設定とメニューの言葉を、意味が伝わりやすくしました。** 設定のタブ「型」は「並べ方の型」、デスクトップボタンの「並べ方」は「ボタンの種類」、「形式」は「表示形式」、「ステージとの間」は「ステージとのすき間」、「1 枚だけ出すときの大きさ」は「ウインドウを 1 つだけ出すときの大きさ」になります。メニューバーの「新しい型…」は「並べ方の型を作る…」になります
 
-### 直したこと
-
-- **新しいウインドウを開いていないのに、同じアプリのアイコンがウインドウバーに 2 つ並ぶことがある問題に手を入れました。** アプリが裏で使う透明なウインドウは並べず、同じウインドウを 2 回数えないようにしました
-
-**English:** Added an “Always hide” option for the Window Bar: it never appears at the screen edge and shows only when you press Control-Option-S or use the menu. Addressed an app’s icon sometimes appearing twice in the Window Bar even though no new window was opened.
+**English:** Clarified labels: the Window Bar’s layout menu is now titled “Stage Layout” with “Save Stage Arrangement as Layout” and “New Layout from Stage Arrangement…”, and the desktop button setting is now called “Buttons”.
