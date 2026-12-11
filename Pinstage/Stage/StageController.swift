@@ -253,6 +253,8 @@ final class StageController {
                 return running ? keptUnlisted(item, entries: entries) : nil
             }
         }
+        // 同じウインドウを指す部品が 2 つあれば、1 つにする（一覧に出てきたほうを残す。残しておいた古い部品は、一覧のあとに並ぶ）
+        current = WindowEligibility.uniqueByNumber(current, number: \.windowID)
         if !restoredWindowOrder, !current.isEmpty {
             // 起動して初めて読んだときは、前に終了したときの並び順に並べ直す
             restoredWindowOrder = true
