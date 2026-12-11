@@ -14,7 +14,7 @@ extension StageController {
         return stageItems(on: screen).compactMap { AXWindow.frame(of: $0.id) }.map { UnitRect(frame: $0, in: area) }
     }
 
-    /// いまの並びを、そのまま型として登録する（そのディスプレイのステージの並べ方も、その型にする）
+    /// ステージの並びを、そのまま型として登録する（「ステージの並びを型として登録」）（そのディスプレイのステージの並べ方も、その型にする）
     func registerCurrentArrangement(on screen: NSScreen) {
         let slots = currentArrangement(on: screen)
         guard !slots.isEmpty else { return }

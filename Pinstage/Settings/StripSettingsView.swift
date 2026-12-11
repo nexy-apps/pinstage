@@ -49,19 +49,19 @@ struct StripSettingsView: View {
                     HStack(spacing: 6) {
                         Text("\(Int(stage.stripSettings.stageGap)) pt")
                             .monospacedDigit()
-                        Stepper("ステージとの間", value: $stage.stripSettings.stageGap, in: StripGeometry.stageGapRange, step: 2)
+                        Stepper("ステージとのすき間", value: $stage.stripSettings.stageGap, in: StripGeometry.stageGapRange, step: 2)
                             .labelsHidden()
                     }
                 } label: {
-                    SettingTitle("ステージとの間", info: "「常に出す」のときの、ウインドウバーと、並べたウインドウ（ステージ）との間です。0 にすると、ウインドウバーのすぐ横から並べます。ウインドウバーは、画面の端にはすき間なく付けます。")
+                    SettingTitle("ステージとのすき間", info: "「常に出す」のときの、ウインドウバーと、並べたウインドウ（ステージ）とのすき間です。0 にすると、ウインドウバーのすぐ横から並べます。ウインドウバーは、画面の端にはすき間なく付けます。")
                 }
                 .disabled(stage.stripSettings.mode != .alwaysShown)
             }
 
             Section("見た目") {
                 OptionPicker(
-                    "形式",
-                    info: "ウインドウの並べ方です。「アイコンの並び」はアイコンだけを、幅に入るだけ並べます（名前はポインタを乗せると出ます。幅を狭めると 1 列になります）。「一覧」は、ブラウザの縦のタブのように、アイコンと名前を 1 行で並べます。「サムネイル」はウインドウの中身を映します（画面収録の許可が要ります。映した画像は Mac の中だけで使い、保存も送信もしません）。ウインドウバーの見出しのボタンでも切り替えられます。",
+                    "表示形式",
+                    info: "ウインドウバーでの、ウインドウの見せ方です。「アイコンの並び」はアイコンだけを、幅に入るだけ並べます（名前はポインタを乗せると出ます。幅を狭めると 1 列になります）。「一覧」は、ブラウザの縦のタブのように、アイコンと名前を 1 行で並べます。「サムネイル」はウインドウの中身を映します（画面収録の許可が要ります。映した画像は Mac の中だけで使い、保存も送信もしません）。ウインドウバーの見出しのボタンでも切り替えられます。",
                     selection: $stage.stripSettings.itemSize,
                     segmented: true
                 )
@@ -93,7 +93,7 @@ struct StripSettingsView: View {
                     )
                 }
                 OptionPicker(
-                    "並べ方",
+                    "ボタンの種類",
                     info: "「自動」は、細い帯ではまとめボタン、それ以外では番号を並べます。「まとめボタンのみ」は、すべてのデスクトップを開くボタンだけ。「まとめ＋個別ボタン」は、まとめボタンと、各デスクトップを直接開くボタンを一緒に並べます。",
                     selection: $stage.stripSettings.desktopButtons
                 )

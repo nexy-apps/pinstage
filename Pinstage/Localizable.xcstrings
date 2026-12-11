@@ -393,16 +393,6 @@
         }
       }
     },
-    "1 枚だけ出すときの大きさ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Size when showing a single window"
-          }
-        }
-      }
-    },
     "1〜9" : {
       "localizations" : {
         "en" : {
@@ -1005,7 +995,7 @@
         }
       }
     },
-    "「常に出す」のときの、ウインドウバーと、並べたウインドウ（ステージ）との間です。0 にすると、ウインドウバーのすぐ横から並べます。ウインドウバーは、画面の端にはすき間なく付けます。" : {
+    "「常に出す」のときの、ウインドウバーと、並べたウインドウ（ステージ）とのすき間です。0 にすると、ウインドウバーのすぐ横から並べます。ウインドウバーは、画面の端にはすき間なく付けます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1051,26 +1041,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drop windows from the current desktop onto the Stage in the bar at the bottom (checks them) or onto a group in the current desktop’s section (adds them). Dragging a checked window moves all checked windows. Once you click inside the switcher, releasing the modifier key no longer confirms (close with ↩ or esc)"
-          }
-        }
-      }
-    },
-    "いまの並びから型を作る…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New Layout from Current Arrangement…"
-          }
-        }
-      }
-    },
-    "いまの並びを型として登録" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save Current Arrangement as Layout"
           }
         }
       }
@@ -1465,12 +1435,12 @@
         }
       }
     },
-    "まだ型がありません。「新しい型…」で作るか、ウインドウバーの並べ方のメニューで「いまの並びを型として登録」を選んでください。" : {
+    "まだ型がありません。「新しい型…」で作るか、ウインドウバーの上の帯の、ステージの並べ方のメニューで「ステージの並びを型として登録」を選んでください。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No layouts yet. Create one with “New Layout…”, or choose “Save Current Arrangement as Layout” in the layout menu of the Window Bar."
+            "value" : "No layouts yet. Create one with “New Layout…”, or choose “Save Stage Arrangement as Layout” in the Stage Layout menu at the top of the Window Bar."
           }
         }
       }
@@ -1765,12 +1735,12 @@
         }
       }
     },
-    "ウインドウの並べ方です。「アイコンの並び」はアイコンだけを、幅に入るだけ並べます（名前はポインタを乗せると出ます。幅を狭めると 1 列になります）。「一覧」は、ブラウザの縦のタブのように、アイコンと名前を 1 行で並べます。「サムネイル」はウインドウの中身を映します（画面収録の許可が要ります。映した画像は Mac の中だけで使い、保存も送信もしません）。ウインドウバーの見出しのボタンでも切り替えられます。" : {
+    "ウインドウを 1 つだけ出すときの大きさ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How windows are shown. “Icon grid” shows only icons, as many as fit across (hover to see the name; narrow the bar to get a single column). “List” shows an icon and name on each row, like vertical browser tabs. “Thumbnails” shows the contents of each window (this needs Screen Recording permission; the images stay on your Mac and are never saved or sent). You can also change this with the button at the top of the Window Bar."
+            "value" : "Size when showing a single window"
           }
         }
       }
@@ -1861,6 +1831,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Window Bar"
+          }
+        }
+      }
+    },
+    "ウインドウバーでの、ウインドウの見せ方です。「アイコンの並び」はアイコンだけを、幅に入るだけ並べます（名前はポインタを乗せると出ます。幅を狭めると 1 列になります）。「一覧」は、ブラウザの縦のタブのように、アイコンと名前を 1 行で並べます。「サムネイル」はウインドウの中身を映します（画面収録の許可が要ります。映した画像は Mac の中だけで使い、保存も送信もしません）。ウインドウバーの見出しのボタンでも切り替えられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How windows are shown in the Window Bar. “Icon grid” shows only icons, as many as fit across (hover to see the name; narrow the bar to get a single column). “List” shows an icon and name on each row, like vertical browser tabs. “Thumbnails” shows the contents of each window (this needs Screen Recording permission; the images stay on your Mac and are never saved or sent). You can also change this with the button at the top of the Window Bar."
           }
         }
       }
@@ -2401,7 +2381,7 @@
         }
       }
     },
-    "ステージとの間" : {
+    "ステージとのすき間" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2451,6 +2431,46 @@
         }
       }
     },
+    "ステージの並びから型を作る…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Layout from Stage Arrangement…"
+          }
+        }
+      }
+    },
+    "ステージの並びを型として登録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Stage Arrangement as Layout"
+          }
+        }
+      }
+    },
+    "ステージの並べ方" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage Layout"
+          }
+        }
+      }
+    },
+    "ステージの並べ方: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage layout: %@"
+          }
+        }
+      }
+    },
     "ステージを ${name} という名前で保存" : {
       "localizations" : {
         "en" : {
@@ -2491,12 +2511,12 @@
         }
       }
     },
-    "ステージ・グループへ" : {
+    "ステージ・グループへ運ぶ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To Stage or group"
+            "value" : "Move to Stage or group"
           }
         }
       }
@@ -2551,12 +2571,12 @@
         }
       }
     },
-    "デスクトップボタンの並べ方" : {
+    "デスクトップボタンの種類" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desktop Button Layout"
+            "value" : "Desktop Buttons"
           }
         }
       }
@@ -2647,6 +2667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Full Screen"
+          }
+        }
+      }
+    },
+    "ボタンの種類" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buttons"
           }
         }
       }
@@ -2921,12 +2951,22 @@
         }
       }
     },
-    "並べ方: %@" : {
+    "並べ方の型" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Layout: %@"
+            "value" : "Layouts"
+          }
+        }
+      }
+    },
+    "並べ方の型を作る…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Layout…"
           }
         }
       }
@@ -3251,16 +3291,6 @@
         }
       }
     },
-    "型" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Layouts"
-          }
-        }
-      }
-    },
     "型の名前" : {
       "localizations" : {
         "en" : {
@@ -3461,16 +3491,6 @@
         }
       }
     },
-    "形式" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Style"
-          }
-        }
-      }
-    },
     "揃えられなかったアプリがあります" : {
       "localizations" : {
         "en" : {
@@ -3491,7 +3511,7 @@
         }
       }
     },
-    "文字" : {
+    "文字を入力" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3967,6 +3987,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show"
+          }
+        }
+      }
+    },
+    "表示形式" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style"
           }
         }
       }

@@ -67,15 +67,15 @@ struct FeedbackReporter {
             // ウインドウバー
             fromStrip("出すディスプレイ") { $0.displays.reportName },
             fromStrip("ウインドウバーの後ろにウインドウを入り込ませない") { onOff($0.keepsWindowsOffStrip) },
-            fromStrip("ステージとの間") { "\(Int($0.stageGap)) pt" },
+            fromStrip("ステージとのすき間") { "\(Int($0.stageGap)) pt" },
             fromStrip("大きさ") { $0.iconSize.reportName },
             fromStrip("同じアプリのウインドウをまとめる") { onOff($0.groupsSameApp) },
             // 画面では「デスクトップボタン」の節の「表示する」「並べ方」
             fromStrip("デスクトップボタンを表示する") { onOff($0.showsDesktopList) },
-            fromStrip("デスクトップボタンの並べ方") { $0.desktopButtons.reportName },
+            fromStrip("デスクトップボタンの種類") { $0.desktopButtons.reportName },
             // 一般（言語・ステージ・グループ）
             .init(name: "一般：言語", value: InterfaceLanguage.setting.value.reportName, initial: AppLanguage.automatic.reportName),
-            .init(name: "一般：1 枚だけ出すときの大きさ", value: stage.singleWindowSize.reportName, initial: SingleWindowSize.default.reportName),
+            .init(name: "一般：ウインドウを 1 つだけ出すときの大きさ", value: stage.singleWindowSize.reportName, initial: SingleWindowSize.default.reportName),
             .init(name: "一般：グループを解消する前に確かめる", value: onOff(stage.confirmsGroupDissolution),
                   initial: onOff(GroupDissolutionSetting.initialValue)),
             // ウインドウスイッチャー

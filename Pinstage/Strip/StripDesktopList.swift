@@ -180,8 +180,8 @@ extension View {
         @Bindable var stage = stage
         return contextMenu {
             Toggle("デスクトップボタンを表示", isOn: $stage.stripSettings.showsDesktopList)
-            Menu("デスクトップボタンの並べ方") {
-                Picker("デスクトップボタンの並べ方", selection: $stage.stripSettings.desktopButtons) {
+            Menu("デスクトップボタンの種類") {
+                Picker("デスクトップボタンの種類", selection: $stage.stripSettings.desktopButtons) {
                     ForEach(StripDesktopButtons.allCases, id: \.self) { option in
                         Text(option.title).tag(option)
                     }

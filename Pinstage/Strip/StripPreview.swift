@@ -57,7 +57,7 @@ enum StripPreview {
         case desktopOverviewIcons
         case desktopOverviewThumbnails
         case desktopDisplayGroups
-        /// 設定の「型」のタブ
+        /// 設定の「並べ方の型」のタブ
         case layouts
         /// 設定の「一般」「ウインドウバー」「ショートカット」「自動化」のタブ
         case general
