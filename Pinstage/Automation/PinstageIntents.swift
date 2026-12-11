@@ -132,9 +132,9 @@ nonisolated enum StripVisibilityOption: String, AppEnum {
 
 struct SetStripIntent: AppIntent {
     static let title: LocalizedStringResource = "ウインドウバーを出す・隠す"
-    static let description = IntentDescription("Pinstage のウインドウバー（画面の端の、ウインドウとグループの一覧）を出す・隠す・切り替えます。")
+    static let description = IntentDescription("Pinstage のウインドウバー（画面の端の、ウインドウとグループの一覧）を出す・隠す・切り替えます。出し方が「常に出す」のときは、いつも出しているので変わりません。")
 
-    @Parameter(title: "どうするか", default: .toggle)
+    @Parameter(title: "操作", default: .toggle)
     var action: StripVisibilityOption
 
     static var parameterSummary: some ParameterSummary {

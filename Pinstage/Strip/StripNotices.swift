@@ -80,7 +80,7 @@ extension StripNotice {
             compact: compact,
             symbol: "rectangle.stack.badge.minus",
             title: "ステージマネージャがオンです",
-            message: "macOS のステージマネージャがウインドウの位置と大きさを抑えるので、Pinstage で並べたとおりになりません。コントロールセンターか、システム設定の「デスクトップと Dock」でオフにしてください。",
+            message: "macOS のステージマネージャがウインドウの位置と大きさを決めてしまうので、Pinstage で並べたとおりになりません。コントロールセンターか、システム設定の「デスクトップと Dock」でオフにしてください。",
             compactHelp: "macOS のステージマネージャがオンです。オンのままだと、Pinstage で並べたとおりになりません。押すとシステム設定を開きます",
             openSettings: SystemStageManager.openSettings,
             onDismiss: onDismiss

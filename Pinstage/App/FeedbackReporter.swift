@@ -75,7 +75,7 @@ struct FeedbackReporter {
             fromStrip("デスクトップボタンの種類") { $0.desktopButtons.reportName },
             // 一般（言語・ステージ・グループ）
             .init(name: "一般：言語", value: InterfaceLanguage.setting.value.reportName, initial: AppLanguage.automatic.reportName),
-            .init(name: "一般：ウインドウを 1 つだけ出すときの大きさ", value: stage.singleWindowSize.reportName, initial: SingleWindowSize.default.reportName),
+            .init(name: "一般：ウインドウ 1 つのときの大きさ", value: stage.singleWindowSize.reportName, initial: SingleWindowSize.default.reportName),
             .init(name: "一般：グループを解消する前に確かめる", value: onOff(stage.confirmsGroupDissolution),
                   initial: onOff(GroupDissolutionSetting.initialValue)),
             // ウインドウスイッチャー

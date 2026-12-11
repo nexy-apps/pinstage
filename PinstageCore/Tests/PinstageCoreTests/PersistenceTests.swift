@@ -111,6 +111,13 @@ struct StripTests {
         #expect(!StripMode.alwaysHidden.revealsAtEdge)
     }
 
+    @Test("ショートカット・メニューで出す・隠すのは、自動で隠す・常に隠すときだけ（常に出すときは隠せない）")
+    func allowsManualToggle() {
+        #expect(!StripMode.alwaysShown.allowsManualToggle)
+        #expect(StripMode.autoHide.allowsManualToggle)
+        #expect(StripMode.alwaysHidden.allowsManualToggle)
+    }
+
     @Test("左端にポインタが来たら出し、離れたら隠す")
     func revealAndHide() {
         #expect(StripGeometry.shouldReveal(pointer: CGPoint(x: 1, y: 500), screenFrame: visible, edge: .left))

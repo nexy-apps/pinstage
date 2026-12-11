@@ -399,7 +399,7 @@ private struct GroupRow: View {
         return switch status.members[index] {
         case .desktop(let id): stage.desktopName(forDesktopID: id) ?? String(localized: "別のデスクトップ")
         case .allDesktops: String(localized: "すべてのデスクトップ")
-        case .unknown: String(localized: "開いていない・いる所が分からない")
+        case .unknown: String(localized: "開いていないか、場所が分からない")
         }
     }
 

@@ -23,7 +23,7 @@ struct AppSetReport {
         [
             AppSetReportSection(
                 title: "ほかのデスクトップから連れてこられませんでした",
-                detail: "Dock に出ないアプリか、ウインドウが移ってきませんでした。",
+                detail: "Dock に出ないアプリか、ウインドウが移ってこなかったアプリです。",
                 apps: failed
             ),
             AppSetReportSection(
@@ -38,7 +38,7 @@ struct AppSetReport {
             ),
             AppSetReportSection(
                 title: "割り当てを「なし」に戻せませんでした",
-                detail: "このデスクトップに割り当てたままです。Dock の項目の右クリック →「オプション」で戻せます。",
+                detail: "このデスクトップへの割り当てが残っています。Dock のアイコンの右クリック →「オプション」で「なし」に戻せます。",
                 apps: stillAssigned
             ),
             AppSetReportSection(
