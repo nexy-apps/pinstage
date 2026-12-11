@@ -473,10 +473,11 @@ private struct DesktopPickerHints: View {
             Spacer(minLength: 0)
             ForEach(trailing, id: \.self) { hint($0.keys, $0.short) }
             // すべてのキーの一覧は、幅が足りなくても省かずに右端に出す（押せる形にして、ほかの案内と見分ける）
+            let keyList = WindowSwitcherKeyGuide.Entry.keyList
             Button {
                 model.showsKeyList.toggle()
             } label: {
-                hint(WindowSwitcherKeyGuide.Entry.keyList.keys, WindowSwitcherKeyGuide.Entry.keyList.short)
+                hint(keyList.keys, keyList.short)
                     .foregroundStyle(model.showsKeyList ? Color.accentColor : .secondary)
                     .padding(.horizontal, 4)
                     .padding(.vertical, 1)
@@ -490,13 +491,24 @@ private struct DesktopPickerHints: View {
 
     private func hint(_ key: LocalizedStringResource, _ action: LocalizedStringResource) -> some View {
         HStack(spacing: 3) {
-            Text(key)
-                .font(.caption2.weight(.semibold).monospaced())
-                .padding(.horizontal, 4)
-                .background(RoundedRectangle(cornerRadius: 3).fill(Color.primary.opacity(0.08)))
+            DesktopPickerKeyCap(key: key, font: .caption2)
             Text(action)
         }
         .fixedSize()
+    }
+}
+
+/// キーの表示（薄い地の角丸で囲む。下の案内と、すべてのキーの一覧で同じ見た目にする）
+private struct DesktopPickerKeyCap: View {
+    let key: LocalizedStringResource
+    let font: Font
+
+    var body: some View {
+        Text(key)
+            .font(font.weight(.semibold).monospaced())
+            .padding(.horizontal, 4)
+            .padding(.vertical, 1)
+            .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.08)))
     }
 }
 
@@ -517,11 +529,7 @@ private struct DesktopPickerKeyList: View {
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
                 ForEach(WindowSwitcherKeyGuide.Entry.allCases, id: \.self) { entry in
                     GridRow {
-                        Text(entry.keys)
-                            .font(.caption.weight(.semibold).monospaced())
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.08)))
+                        DesktopPickerKeyCap(key: entry.keys, font: .caption)
                         Text(entry.detail)
                             .font(.callout)
                             .fixedSize(horizontal: false, vertical: true)
