@@ -1,12 +1,16 @@
-## この版の変更（0.6.2）
+## この版の変更（0.6.3）
 
 <!-- 出すたびに、この版の変更に書き直す（make publish が、リリースの説明の先頭と、アプリの中の更新の画面に入れる） -->
 <!-- 書き方は Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 7 の節）：小見出しは「新しいこと → 変えたこと → 直したこと」のうちあるものだけ。各行は「**一言。** くわしい説明」。最後に **English:** で変更だけを短く（この行から後ろは、英語の人のアプリの更新の画面にも出る）。更新のしかた・「設定は残る」は書かない（release-notes.md にある） -->
 
+### 新しいこと
+
+- **ウインドウスイッチャーで、使えるキーをすべて見られるようにしました。** ⌘/ か、下の案内の右端の「すべてのキー」を押すと、一覧が出ます。もう一度押すか esc で閉じます
+
 ### 変えたこと
 
-- **「常に出す」のときは、ウインドウバーを隠せないようにしました。** メニューバーの「ウインドウバーを隠す」は「自動で隠す」「常に隠す」のときだけ出ます。「常に出す」で ⌃⌥S を押すと、警告音が鳴ります
-- **設定の「ウインドウスイッチャー」と「ショートカット」のタブを短くしました。** 開いているときに使えるキーの一覧と、グループ（⌃⌥1〜9）の 9 行は、押すと開くようにしました
-- **画面の言葉を、読みやすくしました。** スイッチャーのキーの説明を短くし、意味の取りにくい説明（「まとめボタン」の説明など）を書き直しました
+- **設定の画面の高さが、開け閉めで変わらないようにしました。** タブの高さは中身に合わせ、上限を超えた分は中でスクロールします。「ショートカット」のタブは、グループ（⌃⌥1〜9）の 9 行もいつも並べます
+- **「すべて初期設定に戻す」を「ショートカットをすべて初期設定に戻す」にしました。** スクロールしなくても押せるよう、「ショートカット」のタブの下の端にいつも出します
+- **使えるキーの一覧を、設定からウインドウスイッチャーの画面に移しました。** 設定の「ウインドウスイッチャー」のタブには、変えられる項目だけが並びます
 
-**English:** The Window Bar can no longer be hidden while set to “Always show”; the Hide Window Bar menu item appears only for “Auto-hide” and “Always hide”. The Window Switcher and Shortcuts settings tabs are shorter: the key list and the group shortcuts now expand when clicked. Some labels and descriptions were reworded for clarity.
+**English:** In the Window Switcher, press ⌘/ or click “All Keys” to see every available key. Settings tabs no longer jump in height: tall tabs scroll instead, and the Shortcuts tab always lists all group shortcuts. The reset button is now “Reset All Shortcuts to Defaults” and always stays visible. The key list moved from Settings into the Window Switcher.
