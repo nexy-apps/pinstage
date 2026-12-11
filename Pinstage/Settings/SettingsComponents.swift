@@ -4,8 +4,8 @@ import SwiftUI
 /// 設定のタブの共通の見た目
 struct SettingsPane<Content: View>: View {
     /// タブの中で、この一覧の外（下の帯など）に使う高さ。その分だけ、一覧の高さの上限を下げる
-    var reservedHeight: CGFloat = 0
-    @ViewBuilder var content: Content
+    let reservedHeight: CGFloat
+    let content: Content
 
     init(reservedHeight: CGFloat = 0, @ViewBuilder content: () -> Content) {
         self.reservedHeight = reservedHeight
