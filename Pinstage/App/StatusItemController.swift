@@ -93,7 +93,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         }
 
         menu.addItem(.separator())
-        menu.addItem(item("新しい型…", action: #selector(newLayout)))
+        menu.addItem(item("並べ方の型を作る…", action: #selector(newLayout)))
         if !stage.isTrusted {
             menu.addItem(item("アクセシビリティの許可を設定…", action: #selector(openAccessibility)))
         }

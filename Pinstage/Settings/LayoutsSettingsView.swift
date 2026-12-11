@@ -1,7 +1,7 @@
 import PinstageCore
 import SwiftUI
 
-/// 「型」のタブ: 登録した型の一覧（作る・直す・名前を変える・消す）
+/// 「並べ方の型」のタブ: 登録した型の一覧（作る・直す・名前を変える・消す）
 struct LayoutsSettingsView: View {
     let stage: StageController
     let editor: LayoutEditorWindowController
@@ -10,7 +10,7 @@ struct LayoutsSettingsView: View {
         SettingsPane {
             Section {
                 if stage.library.customLayouts.isEmpty {
-                    SettingsNote("まだ型がありません。「新しい型…」で作るか、ウインドウバーの並べ方のメニューで「いまの並びを型として登録」を選んでください。")
+                    SettingsNote("まだ型がありません。「新しい型…」で作るか、ウインドウバーの上の帯の、ステージの並べ方のメニューで「ステージの並びを型として登録」を選んでください。")
                 }
                 ForEach(stage.library.customLayouts) { layout in
                     HStack(spacing: 12) {

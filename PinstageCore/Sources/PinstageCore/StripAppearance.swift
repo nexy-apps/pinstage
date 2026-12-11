@@ -51,7 +51,7 @@ public enum StripDisplays: String, CaseIterable, Codable, Sendable, Identifiable
     public var id: String { rawValue }
 }
 
-/// ウインドウバーのデスクトップボタンの並べ方。ショートカットで開く一覧の設定とは別。
+/// ウインドウバーのデスクトップボタンの種類。ショートカットで開く一覧の設定とは別。
 public enum StripDesktopButtons: String, CaseIterable, Sendable {
     case automatic
     case menuOnly

@@ -179,7 +179,7 @@ struct StripLookButton: View {
 
     var body: some View {
         Menu {
-            Picker("形式", selection: Binding(get: { look }, set: { stage.stripSettings.itemSize = $0 })) {
+            Picker("表示形式", selection: Binding(get: { look }, set: { stage.stripSettings.itemSize = $0 })) {
                 ForEach(StripItemSize.allCases) { size in
                     Label { Text(size.title) } icon: { Image(systemName: size.symbolName) }.tag(size)
                 }

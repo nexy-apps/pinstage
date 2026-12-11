@@ -18,20 +18,20 @@ struct StripLayoutButton: View {
         }
         .stripMenuButton()
         .fixedSize()
-        .help("並べ方: \(stage.layoutTitle(current.layout))")
-        .accessibilityLabel(Text("並べ方"))
+        .help("ステージの並べ方: \(stage.layoutTitle(current.layout))")
+        .accessibilityLabel(Text("ステージの並べ方"))
     }
 
     /// 並べ方のメニューの中身（用意した型・登録した型・型を作る）
     @ViewBuilder
     private var menuItems: some View {
-        LayoutChoiceItems(current: current.layout, customLayouts: stage.library.customLayouts) { choice in
+        LayoutChoiceItems(current: current.layout, customLayouts: stage.library.customLayouts, builtInTitle: "ステージの並べ方") { choice in
             stage.setLayout(choice, on: screen)
         }
         Divider()
-        Button("いまの並びを型として登録") { stage.registerCurrentArrangement(on: screen) }
+        Button("ステージの並びを型として登録") { stage.registerCurrentArrangement(on: screen) }
             .disabled(current.selection.isEmpty)
-        Button("いまの並びから型を作る…") { actions.createLayout(stage.currentArrangement(on: screen)) }
+        Button("ステージの並びから型を作る…") { actions.createLayout(stage.currentArrangement(on: screen)) }
             .disabled(current.selection.isEmpty)
         Button("新しい型…") { actions.createLayout([]) }
         Button("型を管理…") { actions.openSettings(.layouts) }
@@ -44,11 +44,13 @@ struct LayoutChoiceItems: View {
     /// いま選んでいる並べ方（印を付ける）
     let current: LayoutChoice
     let customLayouts: [CustomLayout]
+    /// 用意した型の見出し（上の帯のメニューでは、ステージの並べ方だと分かる見出しにする）
+    var builtInTitle: LocalizedStringResource = "用意した型"
     /// 型を選んだ
     let select: (LayoutChoice) -> Void
 
     var body: some View {
-        Section("用意した型") {
+        Section(builtInTitle) {
             ForEach(LayoutKind.allCases) { kind in
                 toggle(.builtIn(kind))
             }
