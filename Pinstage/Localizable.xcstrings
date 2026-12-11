@@ -423,7 +423,7 @@
         }
       }
     },
-    "Dock に出ないアプリか、ウインドウが移ってきませんでした。" : {
+    "Dock に出ないアプリか、ウインドウが移ってこなかったアプリです。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -513,12 +513,12 @@
         }
       }
     },
-    "Pinstage のウインドウバー（画面の端の、ウインドウとグループの一覧）を出す・隠す・切り替えます。" : {
+    "Pinstage のウインドウバー（画面の端の、ウインドウとグループの一覧）を出す・隠す・切り替えます。出し方が「常に出す」のときは、いつも出しているので変わりません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows, hides, or toggles the Pinstage Window Bar (the list of windows and groups at the edge of the screen)."
+            "value" : "Shows, hides, or toggles the Pinstage Window Bar (the list of windows and groups at the edge of the screen). When the Window Bar is set to “Always show”, it stays shown."
           }
         }
       }
@@ -633,7 +633,7 @@
         }
       }
     },
-    "macOS のステージマネージャがウインドウの位置と大きさを抑えるので、Pinstage で並べたとおりになりません。コントロールセンターか、システム設定の「デスクトップと Dock」でオフにしてください。" : {
+    "macOS のステージマネージャがウインドウの位置と大きさを決めてしまうので、Pinstage で並べたとおりになりません。コントロールセンターか、システム設定の「デスクトップと Dock」でオフにしてください。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -803,12 +803,12 @@
         }
       }
     },
-    "✓ を付けておき、↩ でまとめてステージに並べる（もう一度で外す。何もない所をクリックすると、すべて外す）" : {
+    "✓ を付けて、↩ でまとめてステージに並べる（もう一度で外す）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Check windows, then press ↩ to arrange them all on the Stage (again to uncheck; click an empty area to uncheck all)"
+            "value" : "Check, then press ↩ to arrange them on the Stage (again to uncheck)"
           }
         }
       }
@@ -925,6 +925,16 @@
         }
       }
     },
+    "「まとめボタン」は、すべてのデスクトップのウインドウを一覧で開くボタンです。「自動」は、細い帯ではまとめボタンを、それ以外ではデスクトップごとの番号のボタンを並べます。「まとめボタンのみ」はまとめボタンだけを、「まとめ＋個別ボタン」はまとめボタンとデスクトップごとのボタンを、一緒に並べます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The overview button opens a list of windows on all desktops. “Automatic” shows the overview button in a narrow bar and numbered desktop buttons otherwise. “Overview button only” shows just the overview button; “Overview + desktop buttons” shows both."
+          }
+        }
+      }
+    },
     "「ショートカット」アプリ" : {
       "localizations" : {
         "en" : {
@@ -1005,22 +1015,12 @@
         }
       }
     },
-    "「常に出す」はいつも画面の端に出し、ステージはウインドウバーを除いた残りになります。「自動で隠す」はポインタを、ウインドウバーのある端に寄せたときだけ出し、ステージは画面いっぱいになります。「常に隠す」は端に寄せても出さず、ショートカット・メニューで出したときだけ出します（ステージは画面いっぱい）。" : {
+    "「常に出す」はいつも画面の端に出し、ステージはウインドウバーを除いた残りになります。「自動で隠す」は、ウインドウバーのある端にポインタを寄せたときだけ出し、ステージは画面いっぱいになります。「常に隠す」は端に寄せても出さず、ショートカット・メニューで出したときだけ出します（ステージは画面いっぱい）。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Always show” keeps the Window Bar at the edge of the screen, and the Stage is the rest of the screen. “Auto-hide” shows it only when you move the pointer to that edge, and the Stage uses the whole screen. “Always hide” never shows it at the edge; it appears only when you show it with the shortcut or the menu (the Stage uses the whole screen)."
-          }
-        }
-      }
-    },
-    "「自動」は、細い帯ではまとめボタン、それ以外では番号を並べます。「まとめボタンのみ」は、すべてのデスクトップを開くボタンだけ。「まとめ＋個別ボタン」は、まとめボタンと、各デスクトップを直接開くボタンを一緒に並べます。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Automatic” shows the overview button in a narrow bar and desktop numbers otherwise. “Overview button only” shows just the button that opens all desktops. “Overview + desktop buttons” shows the overview button together with a button for each desktop."
           }
         }
       }
@@ -1031,16 +1031,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replace with Current Stage"
-          }
-        }
-      }
-    },
-    "いまのデスクトップのウインドウを、下の帯のステージ（✓ を付ける）か、いまのデスクトップの欄のグループ（足す）へ落とす。印の付いたものをつかむと、まとめて運ぶ。スイッチャーの中をマウスで押したら、修飾キーを離しても決まらない（↩・esc で閉じる）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drop windows from the current desktop onto the Stage in the bar at the bottom (checks them) or onto a group in the current desktop’s section (adds them). Dragging a checked window moves all checked windows. Once you click inside the switcher, releasing the modifier key no longer confirms (close with ↩ or esc)"
           }
         }
       }
@@ -1095,16 +1085,6 @@
         }
       }
     },
-    "このデスクトップに割り当てたままです。Dock の項目の右クリック →「オプション」で戻せます。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It’s still assigned to this desktop. Right-click its Dock icon and choose Options to change it back."
-          }
-        }
-      }
-    },
     "このデスクトップのアプリ一覧" : {
       "localizations" : {
         "en" : {
@@ -1151,6 +1131,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Can’t show the windows on this desktop."
+          }
+        }
+      }
+    },
+    "このデスクトップへの割り当てが残っています。Dock のアイコンの右クリック →「オプション」で「なし」に戻せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It’s still assigned to this desktop. Right-click its Dock icon and choose Options to change it back."
           }
         }
       }
@@ -1325,16 +1315,6 @@
         }
       }
     },
-    "どうするか" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Action"
-          }
-        }
-      }
-    },
     "どのアプリを使っていても、このキーで開きます（「ショートカット」のタブと同じ設定）。ウインドウバーのデスクトップのボタンからも開けます（ボタンの表示は「ウインドウバー」のタブで切り替えます）。" : {
       "localizations" : {
         "en" : {
@@ -1345,7 +1325,7 @@
         }
       }
     },
-    "どの形式にもかかる大きさです。「一覧」では行の高さ・アイコン・文字（「小」はブラウザの縦のタブと同じくらい）、「サムネイル」では映す大きさのいちばん小さい値、「アイコンの並び」ではアイコンの大きさが変わります。アイコンの並びは、内側の縁をドラッグして、アイコンが 1 列になる幅（細い帯）まで狭められます。アイコンの並びの幅は、一覧・サムネイルの幅とは別に覚えます。ウインドウバーの見出しの、見た目のボタンでも切り替えられます。" : {
+    "どの表示形式にも使う大きさです。「一覧」では行の高さ・アイコン・文字（「小」はブラウザの縦のタブと同じくらい）、「サムネイル」ではサムネイルのいちばん小さい高さ、「アイコンの並び」ではアイコンの大きさが変わります。アイコンの並びは、内側の縁をドラッグして、アイコンが 1 列になる幅（細い帯）まで狭められます。アイコンの並びの幅は、一覧・サムネイルの幅とは別に覚えます。ウインドウバーの見出しの、見た目のボタンでも切り替えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1715,6 +1695,16 @@
         }
       }
     },
+    "ウインドウ 1 つのときの大きさ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Size when showing a single window"
+          }
+        }
+      }
+    },
     "ウインドウがありません" : {
       "localizations" : {
         "en" : {
@@ -1735,22 +1725,22 @@
         }
       }
     },
-    "ウインドウを 1 つだけ出すときの大きさ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Size when showing a single window"
-          }
-        }
-      }
-    },
     "ウインドウをしまう" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimize the window"
+          }
+        }
+      }
+    },
+    "ウインドウをステージかグループへ運ぶ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move windows to the Stage or a group"
           }
         }
       }
@@ -1935,7 +1925,7 @@
         }
       }
     },
-    "ウインドウバーを出す辺です。「左」「右」は縦長の帯で、内側の縁をドラッグして幅を変えられます。「上」「下」は横長の帯で、ウインドウを横に並べます（高さは形式と大きさで決まります）。常に表示している Dock・メニューバーと同じ辺では、その内側に並びます。ウインドウバーの見出しの、見た目のボタンでも切り替えられます。" : {
+    "ウインドウバーを出す辺です。「左」「右」は縦長の帯で、内側の縁をドラッグして幅を変えられます。「上」「下」は横長の帯で、ウインドウを横に並べます（高さは表示形式と大きさで決まります）。常に表示している Dock・メニューバーと同じ辺では、その内側に並びます。ウインドウバーの見出しの、見た目のボタンでも切り替えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2005,7 +1995,7 @@
         }
       }
     },
-    "オンだと、macOS がウインドウの位置と大きさを抑えるので、Pinstage で並べたとおりになりません。" : {
+    "オンだと、macOS がウインドウの位置と大きさを決めてしまうので、Pinstage で並べたとおりになりません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2095,7 +2085,7 @@
         }
       }
     },
-    "グループからウインドウを外して、ウインドウが 1 つ以下になると、グループを解消します（ウインドウは閉じません）。オンなら、その前に確かめます。確かめのダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。" : {
+    "グループからウインドウを外して、ウインドウが 1 つ以下になると、グループを解消します（ウインドウは閉じません）。オンなら、その前に確認します。確認のダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2511,12 +2501,12 @@
         }
       }
     },
-    "ステージ・グループへ運ぶ" : {
+    "ステージ・グループへ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move to Stage or group"
+            "value" : "To Stage or group"
           }
         }
       }
@@ -3506,7 +3496,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Actions"
+            "value" : "Action"
           }
         }
       }
@@ -3731,12 +3721,12 @@
         }
       }
     },
-    "画面の下にも、同じ案内が出ます。" : {
+    "画面の下にも、同じ案内が出ます。✓ は、もう一度押すか、何もない所をクリックすると外れます。運べるのは、いまのデスクトップのウインドウだけです。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The same hints appear at the bottom of the switcher."
+            "value" : "The same hints appear at the bottom of the switcher. Press again or click an empty area to uncheck. You can move only windows on the current desktop."
           }
         }
       }
@@ -4251,12 +4241,12 @@
         }
       }
     },
-    "選んだウインドウに切り替える（修飾キーを離しても）" : {
+    "選んだウインドウに切り替える" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Switch to the selected window (or release the modifier key)"
+            "value" : "Switch to the selected window"
           }
         }
       }
@@ -4301,17 +4291,7 @@
         }
       }
     },
-    "閉じる（絞り込み・選んだものがあれば、先にそれを消す）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close (clears the filter and selection first, if any)"
-          }
-        }
-      }
-    },
-    "開いていない・いる所が分からない" : {
+    "開いていないか、場所が分からない" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {

@@ -318,13 +318,19 @@ final class StripManager {
 
     // MARK: - 出す・隠す
 
-    /// いまのデスクトップのストリップの、出す・隠すを切り替える（ショートカット・メニューから）
+    /// いまのデスクトップのストリップの、出す・隠すを切り替える（ショートカット・メニューから）。
+    /// 「常に出す」のときは切り替えず、警告音で知らせる
     func toggle() {
+        guard stage.stripSettings.mode.allowsManualToggle else {
+            NSSound.beep()
+            return
+        }
         setShown(!anyShown)
     }
 
-    /// いまのデスクトップのストリップを出す・隠す（自動化から）
+    /// いまのデスクトップのストリップを出す・隠す（自動化から）。「常に出す」のときは何もしない（いつも出しているため）
     func setShown(_ shown: Bool) {
+        guard stage.stripSettings.mode.allowsManualToggle else { return }
         activeStrips.forEach { $0.setShown(shown) }
     }
 

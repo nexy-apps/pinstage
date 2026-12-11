@@ -13,6 +13,10 @@ public enum StripMode: String, CaseIterable, Codable, Sendable, Identifiable {
 
     /// ポインタをストリップのある端に寄せたときに出すか
     public var revealsAtEdge: Bool { self == .autoHide }
+
+    /// ショートカット・メニュー・自動化で、出す・隠すを切り替えられるか
+    /// （「常に出す」はいつも出しておく設定なので、隠せない。隠すと、ステージから除いたウインドウバーの分が空いたままになる）
+    public var allowsManualToggle: Bool { self != .alwaysShown }
 }
 
 /// ストリップとステージの位置の計算

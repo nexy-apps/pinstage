@@ -9,6 +9,8 @@ struct ShortcutSettingsView: View {
     let recorder: ShortcutRecorderModel
     /// グループの名前を添えるため（何番目のグループが、いまどのグループか）
     let stage: StageController
+    /// グループ（⌃⌥1〜9 の 9 行）を開いているか。初めは閉じて、タブを短くする
+    @State private var showsGroups = false
 
     var body: some View {
         SettingsPane {
@@ -23,9 +25,11 @@ struct ShortcutSettingsView: View {
                 SettingTitle("切り替え", info: "グループは、最後に呼び出したグループの次・前を呼び出します。ウインドウは、ポインタのあるディスプレイで、いま前に出しているウインドウの次・前（ウインドウバーの並び順）だけを出します。端まで行ったら反対の端に戻ります。")
             }
             Section {
-                rows(for: ShortcutAction.groupActions)
-            } header: {
-                SettingTitle("グループ", info: "ウインドウバーのグループの、上から数えた番号です（かっこの中は、いまその番号にあるグループ）。グループはウインドウバーでドラッグするか、右クリックして並べ替えられます。")
+                DisclosureGroup(isExpanded: $showsGroups) {
+                    rows(for: ShortcutAction.groupActions)
+                } label: {
+                    SettingTitle("グループ", info: "ウインドウバーのグループの、上から数えた番号です（かっこの中は、いまその番号にあるグループ）。グループはウインドウバーでドラッグするか、右クリックして並べ替えられます。")
+                }
             } footer: {
                 HStack {
                     Spacer()

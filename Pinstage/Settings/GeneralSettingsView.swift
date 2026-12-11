@@ -63,7 +63,7 @@ struct GeneralSettingsView: View {
 
             Section("ステージ") {
                 OptionPicker(
-                    "ウインドウを 1 つだけ出すときの大きさ",
+                    "ウインドウ 1 つのときの大きさ",
                     info: "ウインドウバーでウインドウを 1 つだけクリックしたときの大きさです（登録した型・記録した配置のときは、型の大きさになります）。ダブルクリックすると、いつもステージいっぱいに広げます。広げたままもう一度ダブルクリックすると、元の大きさに戻ります。",
                     selection: Binding(get: { stage.singleWindowSize }, set: { stage.singleWindowSize = $0 })
                 )
@@ -76,7 +76,7 @@ struct GeneralSettingsView: View {
                 )) {
                     SettingTitle(
                         "グループを解消する前に確かめる",
-                        info: "グループからウインドウを外して、ウインドウが 1 つ以下になると、グループを解消します（ウインドウは閉じません）。オンなら、その前に確かめます。確かめのダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。"
+                        info: "グループからウインドウを外して、ウインドウが 1 つ以下になると、グループを解消します（ウインドウは閉じません）。オンなら、その前に確認します。確認のダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。"
                     )
                 }
             }
@@ -100,7 +100,7 @@ struct GeneralSettingsView: View {
                 )
                 SystemStatusRow(
                     title: "ステージマネージャ",
-                    note: "オンだと、macOS がウインドウの位置と大きさを抑えるので、Pinstage で並べたとおりになりません。",
+                    note: "オンだと、macOS がウインドウの位置と大きさを決めてしまうので、Pinstage で並べたとおりになりません。",
                     isOK: !stage.isSystemStageManagerOn,
                     okLabel: "オフです",
                     button: "オフにする（システム設定を開く）",

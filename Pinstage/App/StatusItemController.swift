@@ -62,9 +62,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             menu.addItem(.separator())
         }
 
-        let toggle = item(strips.anyShown ? "ウインドウバーを隠す" : "ウインドウバーを出す", action: #selector(toggleStrip))
-        showShortcut(for: .toggleStrip, on: toggle)
-        menu.addItem(toggle)
         let search = item("検索…", action: #selector(openSearch))
         showShortcut(for: .search, on: search)
         menu.addItem(search)
@@ -90,6 +87,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             modeItem.representedObject = mode.rawValue
             modeItem.state = stage.stripSettings.mode == mode ? .on : .off
             menu.addItem(modeItem)
+        }
+        // 出す・隠すは、ふだん隠しておく出し方（自動で隠す・常に隠す）のときだけ（常に出すときは隠せないので出さない）
+        if stage.stripSettings.mode.allowsManualToggle {
+            menu.addItem(.separator())
+            let toggle = item(strips.anyShown ? "ウインドウバーを隠す" : "ウインドウバーを出す", action: #selector(toggleStrip))
+            showShortcut(for: .toggleStrip, on: toggle)
+            menu.addItem(toggle)
         }
 
         menu.addItem(.separator())
