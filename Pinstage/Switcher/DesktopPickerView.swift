@@ -71,11 +71,19 @@ struct DesktopPickerView: View {
                 DesktopPickerDropBar(model: model)
                 footer(target)
             }
-            DesktopPickerHints()
+            DesktopPickerHints(model: model)
         }
         .padding(Layout.inset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .floatingPanelSurface()
+        // すべてのキーの一覧（⌘/）。下の案内の右端のボタンのすぐ上に重ねる
+        .overlay(alignment: .bottomTrailing) {
+            if model.showsKeyList {
+                DesktopPickerKeyList()
+                    .padding(.trailing, Layout.inset)
+                    .padding(.bottom, Layout.inset + Layout.hintsHeight + 6)
+            }
+        }
         // ドラッグしている間、ポインタについて動く見本（位置は、下の座標の名前で測る）
         .overlay(alignment: .topLeading) { DesktopPickerDragPreview(model: model) }
         .coordinateSpace(.named(DesktopPickerDrop.space))
@@ -440,8 +448,10 @@ private struct DesktopPickerGroupEntry: View {
 
 /// 切り替え画面の、下の操作の案内
 private struct DesktopPickerHints: View {
+    let model: DesktopPickerModel
+
     var body: some View {
-        // 設定のタブの一覧と同じものから作る（PinstageCore の WindowSwitcherKeyGuide）
+        // ⌘/ の一覧と同じものから作る（PinstageCore の WindowSwitcherKeyGuide）
         let hints = WindowSwitcherKeyGuide.hints
         // 幅が足りないときは、右側（⌘ の操作）→ 左側の後ろから省く（案内は縮まないので、入りきらないと中身全体がパネルより広くなる）
         ViewThatFits(in: .horizontal) {
@@ -462,6 +472,19 @@ private struct DesktopPickerHints: View {
             ForEach(leading, id: \.self) { hint($0.keys, $0.short) }
             Spacer(minLength: 0)
             ForEach(trailing, id: \.self) { hint($0.keys, $0.short) }
+            // すべてのキーの一覧は、幅が足りなくても省かずに右端に出す（押せる形にして、ほかの案内と見分ける）
+            Button {
+                model.showsKeyList.toggle()
+            } label: {
+                hint(WindowSwitcherKeyGuide.Entry.keyList.keys, WindowSwitcherKeyGuide.Entry.keyList.short)
+                    .foregroundStyle(model.showsKeyList ? Color.accentColor : .secondary)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 1)
+                    .background(RoundedRectangle(cornerRadius: 5).strokeBorder(Color.primary.opacity(0.18)))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("使えるキーをすべて見る（⌘/）")
         }
     }
 
@@ -474,6 +497,50 @@ private struct DesktopPickerHints: View {
             Text(action)
         }
         .fixedSize()
+    }
+}
+
+/// すべてのキーの一覧（⌘/ か、下の案内の右端のボタンで出す。もう一度押すか esc で閉じる）。
+/// 設定の画面は変えるところなので、見るだけの一覧は、キーを使うこの画面に置く
+private struct DesktopPickerKeyList: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("使えるキー")
+                    .font(.headline)
+                Spacer()
+                Text("⌘/ か esc で閉じる")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            // 下の案内と同じものから作る（PinstageCore の WindowSwitcherKeyGuide）
+            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
+                ForEach(WindowSwitcherKeyGuide.Entry.allCases, id: \.self) { entry in
+                    GridRow {
+                        Text(entry.keys)
+                            .font(.caption.weight(.semibold).monospaced())
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.08)))
+                        Text(entry.detail)
+                            .font(.callout)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            Text("✓ は、もう一度押すか、何もない所をクリックすると外れます。運べるのは、いまのデスクトップのウインドウだけです。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(width: 460)
+        .background(RoundedRectangle(cornerRadius: 12).fill(.regularMaterial))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.primary.opacity(0.12)))
+        .shadow(color: .black.opacity(0.25), radius: 14, y: 4)
+        // 一覧の上のクリックを、下のウインドウの行へ通さない
+        .contentShape(RoundedRectangle(cornerRadius: 12))
+        .onTapGesture {}
     }
 }
 

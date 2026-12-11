@@ -374,7 +374,7 @@ public enum WindowSwitcherNavigation {
     }
 }
 
-/// ウインドウスイッチャーを開いているときに使えるキーの説明。画面の下の案内と、設定のタブの一覧を、この 1 つから作る（片方だけ直してずれないように）。
+/// ウインドウスイッチャーを開いているときに使えるキーの説明。画面の下の案内と、⌘/ で出すすべてのキーの一覧を、この 1 つから作る（片方だけ直してずれないように）。
 /// キー・説明の言葉は、アプリの側で訳して出す
 public enum WindowSwitcherKeyGuide {
     public enum Entry: CaseIterable, Sendable {
@@ -402,25 +402,27 @@ public enum WindowSwitcherKeyGuide {
         case grouping
         /// ⌘1〜3 で見た目を変える
         case appearance
+        /// ⌘/ ですべてのキーの一覧を出す・閉じる
+        case keyList
 
         /// 画面の下の案内では、右寄せの組（⌘ との組み合わせ）
         public var isCommand: Bool {
             switch self {
-            case .closeWindow, .quitApp, .minimize, .grouping, .appearance: true
+            case .closeWindow, .quitApp, .minimize, .grouping, .appearance, .keyList: true
             default: false
             }
         }
 
-        /// 画面の下の案内にも出すか（幅が足りないので、設定のタブだけに出すものがある）
+        /// 画面の下の案内にも出すか（幅が足りないので、一覧だけに出すものがある。⌘/ は案内の右端に押せる形で別に出す）
         public var showsInHints: Bool {
             switch self {
-            case .drag, .desktop: false
+            case .drag, .desktop, .keyList: false
             default: true
             }
         }
     }
 
-    /// 画面の下の案内に出すもの（左の組・右の組。設定のタブには Entry.allCases をすべて並べる）
+    /// 画面の下の案内に出すもの（左の組・右の組。⌘/ の一覧には Entry.allCases をすべて並べる）
     public static var hints: (leading: [Entry], trailing: [Entry]) {
         let shown = Entry.allCases.filter(\.showsInHints)
         return (shown.filter { !$0.isCommand }, shown.filter(\.isCommand))

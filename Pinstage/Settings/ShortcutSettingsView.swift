@@ -9,40 +9,46 @@ struct ShortcutSettingsView: View {
     let recorder: ShortcutRecorderModel
     /// グループの名前を添えるため（何番目のグループが、いまどのグループか）
     let stage: StageController
-    /// グループ（⌃⌥1〜9 の 9 行）を開いているか。初めは閉じて、タブを短くする
-    @State private var showsGroups = false
 
     var body: some View {
-        SettingsPane {
-            Section {
-                rows(for: ShortcutAction.stageActions)
-            } header: {
-                SettingTitle("操作", info: "ボタンを押してからキーを押すと割り当てられます（⌘・⌥・⌃ のどれかと一緒に）。どのアプリを使っていても効きます。")
-            }
-            Section {
-                rows(for: ShortcutAction.cycleActions)
-            } header: {
-                SettingTitle("切り替え", info: "グループは、最後に呼び出したグループの次・前を呼び出します。ウインドウは、ポインタのあるディスプレイで、いま前に出しているウインドウの次・前（ウインドウバーの並び順）だけを出します。端まで行ったら反対の端に戻ります。")
-            }
-            Section {
-                DisclosureGroup(isExpanded: $showsGroups) {
+        VStack(spacing: 0) {
+            // 行が多いので、ほかのタブと同じ上限を超えた分は中でスクロールする（下の帯の分だけ上限を下げる）
+            SettingsPane(reservedHeight: Self.footerHeight) {
+                Section {
+                    rows(for: ShortcutAction.stageActions)
+                } header: {
+                    SettingTitle("操作", info: "ボタンを押してからキーを押すと割り当てられます（⌘・⌥・⌃ のどれかと一緒に）。どのアプリを使っていても効きます。")
+                }
+                Section {
+                    rows(for: ShortcutAction.cycleActions)
+                } header: {
+                    SettingTitle("切り替え", info: "グループは、最後に呼び出したグループの次・前を呼び出します。ウインドウは、ポインタのあるディスプレイで、いま前に出しているウインドウの次・前（ウインドウバーの並び順）だけを出します。端まで行ったら反対の端に戻ります。")
+                }
+                Section {
                     rows(for: ShortcutAction.groupActions)
-                } label: {
+                } header: {
                     SettingTitle("グループ", info: "ウインドウバーのグループの、上から数えた番号です（かっこの中は、いまその番号にあるグループ）。グループはウインドウバーでドラッグするか、右クリックして並べ替えられます。")
                 }
-            } footer: {
-                HStack {
-                    Spacer()
-                    // グループだけでなく、すべてのショートカットを戻す
-                    Button("すべて初期設定に戻す") {
-                        recorder.stop()
-                        shortcuts.resetToDefaults()
-                    }
-                    .controlSize(.small)
+            }
+            Divider()
+            // スクロールしなくても押せるよう、一覧の外（タブの下の端）にいつも出す
+            HStack {
+                Spacer()
+                // このタブのショートカットをすべて戻す（ウインドウスイッチャーのタブにある、開くショートカットも含む）
+                Button("ショートカットをすべて初期設定に戻す") {
+                    recorder.stop()
+                    shortcuts.resetToDefaults()
                 }
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 12)
+            .frame(width: 520)
+            .background(Color(nsColor: .windowBackgroundColor))
         }
     }
+
+    /// 下の帯（初期設定に戻すボタン）と区切りの線の高さ
+    static let footerHeight: CGFloat = 49
 
     private func rows(for actions: [ShortcutAction]) -> some View {
         ForEach(actions) { action in

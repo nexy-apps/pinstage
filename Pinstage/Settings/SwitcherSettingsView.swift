@@ -2,7 +2,8 @@ import AppKit
 import PinstageCore
 import SwiftUI
 
-/// 「ウインドウスイッチャー」のタブ: 開き方（ショートカット・確定のしかた）・表示・使えるキー
+/// 「ウインドウスイッチャー」のタブ: 開き方（ショートカット・確定のしかた）・表示。
+/// 開いているときに使えるキーは、変える項目ではないので、ここには置かず、スイッチャーの画面の ⌘/ で出す
 ///
 /// ウインドウバーとは別の画面（⌥Tab・ウインドウバーのデスクトップのボタンで開く）なので、タブを分ける
 struct SwitcherSettingsView: View {
@@ -10,8 +11,6 @@ struct SwitcherSettingsView: View {
     let thumbnails: ThumbnailStore
     let shortcuts: ShortcutCenter
     let recorder: ShortcutRecorderModel
-    /// 「開いているときに使えるキー」を開いているか（画面の下にも同じ案内が出るので、初めは閉じて、タブを短くする）
-    @State private var showsKeyGuide = false
 
     var body: some View {
         SettingsPane {
@@ -68,23 +67,6 @@ struct SwitcherSettingsView: View {
                         "アプリ一覧を表示",
                         info: "各デスクトップの欄のいちばん下に、登録したアプリの一覧を、中身のアプリのアイコンだけで小さく並べます。押すと、そのデスクトップに一覧のアプリを揃えます（いま見ていないデスクトップなら、先に移ります）。ポインタを乗せると、一覧の名前と中身が出ます。"
                     )
-                }
-            }
-
-            Section {
-                DisclosureGroup(isExpanded: $showsKeyGuide) {
-                    // 画面の下の案内と同じものから作る（PinstageCore の WindowSwitcherKeyGuide）
-                    ForEach(WindowSwitcherKeyGuide.Entry.allCases, id: \.self) { entry in
-                        LabeledContent {
-                            Text(entry.keys)
-                                .font(.callout.monospaced())
-                                .foregroundStyle(.secondary)
-                        } label: {
-                            Text(entry.detail)
-                        }
-                    }
-                } label: {
-                    SettingTitle("開いているときに使えるキー", info: "画面の下にも、同じ案内が出ます。✓ は、もう一度押すか、何もない所をクリックすると外れます。運べるのは、いまのデスクトップのウインドウだけです。")
                 }
             }
         }
