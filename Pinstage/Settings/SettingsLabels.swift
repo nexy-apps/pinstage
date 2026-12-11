@@ -112,6 +112,7 @@ extension StripMode {
         switch self {
         case .alwaysShown: "常に出す"
         case .autoHide: "自動で隠す"
+        case .alwaysHidden: "常に隠す"
         }
     }
 }

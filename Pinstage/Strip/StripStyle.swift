@@ -217,7 +217,7 @@ struct StripLookButton: View {
     }
 }
 
-/// ウインドウバーの出し方を切り替えるボタン（押すたびに「常に出す」と「自動で隠す」が入れ替わる）
+/// ウインドウバーの出し方を切り替えるボタン（押すたびに「常に出す」と「自動で隠す」が入れ替わる。「常に隠す」のときは「常に出す」にする）
 struct StripModeButton: View {
     let stage: StageController
 
@@ -227,16 +227,26 @@ struct StripModeButton: View {
         Button {
             stage.stripSettings.mode = mode == .alwaysShown ? .autoHide : .alwaysShown
         } label: {
-            StripIconLabel(systemName: mode == .alwaysShown ? "pin.fill" : "pin.slash", isActive: mode == .alwaysShown)
+            StripIconLabel(systemName: symbol, isActive: mode == .alwaysShown)
         }
         .buttonStyle(.plain)
         .help(Text(help))
-        .accessibilityLabel(Text(mode == .alwaysShown ? LocalizedStringResource("常に出す") : LocalizedStringResource("自動で隠す")))
+        .accessibilityLabel(Text(mode.title))
+    }
+
+    private var symbol: String {
+        switch mode {
+        case .alwaysShown: "pin.fill"
+        case .autoHide: "pin.slash"
+        case .alwaysHidden: "eye.slash"
+        }
     }
 
     /// ボタンの説明（英語では辺の名前の位置が変わるので、辺ごとに文で書く）
     private var help: LocalizedStringResource {
         switch (mode, stage.stripSettings.edge) {
+        // 常に隠すときは、どの辺でも同じ（辺の名前を使わない）
+        case (.alwaysHidden, _): "ショートカット・メニューで出したときだけ出しています。押すと、常に出します"
         case (.alwaysShown, .left): "常に出しています。押すと、画面の左の端に寄せたときだけ出します"
         case (.alwaysShown, .right): "常に出しています。押すと、画面の右の端に寄せたときだけ出します"
         case (.alwaysShown, .top): "常に出しています。押すと、画面の上の端に寄せたときだけ出します"

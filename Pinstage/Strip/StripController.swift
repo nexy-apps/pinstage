@@ -19,6 +19,7 @@ final class StripSpaceState {
 /// 出す辺（上下左右）は設定で選ぶ。左右は縦長の帯、上下は横長の帯。
 /// - 常に出す: いつも出しておく（ステージは、ストリップを除いた残りを使う）
 /// - 自動で隠す: ポインタをそのディスプレイの、ストリップのある端に寄せたら出し、離れたら隠す
+/// - 常に隠す: 端に寄せても出さない。ショートカット・メニュー・自動化で出したときだけ出し、ポインタが一度入って離れたら隠す
 final class StripController {
     /// ストリップを出すディスプレイ
     let screen: NSScreen
@@ -135,7 +136,7 @@ final class StripController {
         stage.spaceWindows(on: screen, spaceIDs: spaceState.windowIDs)
     }
 
-    /// 「自動で隠す」のときに、いつ隠すか（キーで出したときは、すぐには隠さない）
+    /// 「自動で隠す」「常に隠す」のときに、いつ隠すか（キーで出したときは、すぐには隠さない）
     private var autoHide = StripAutoHide()
     /// ドラッグでグループに出し入れするときの、グループの行の位置
     let groupTargets = GroupDropTargets()
@@ -198,7 +199,7 @@ final class StripController {
     }
 
     /// 設定に合わせて、出す・隠す。
-    /// 「自動で隠す」に変えたとき、ポインタがストリップの上にあれば（ストリップのボタンで変えたときなど）、すぐには隠さず、離れてから隠す
+    /// 「自動で隠す」「常に隠す」に変えたとき、ポインタがストリップの上にあれば（ストリップのボタンで変えたときなど）、すぐには隠さず、離れてから隠す
     func applySettings() {
         let alwaysShown = stage.stripSettings.mode == .alwaysShown
         if !alwaysShown, isShown, isPointerNear(NSEvent.mouseLocation) {
@@ -213,7 +214,7 @@ final class StripController {
         placePanel(shown: isShown, animated: true)
     }
 
-    /// キー・メニュー・自動化で出す・隠す。「自動で隠す」のとき、出したらポインタが一度入って離れるまで出したままにする
+    /// キー・メニュー・自動化で出す・隠す。「自動で隠す」「常に隠す」のとき、出したらポインタが一度入って離れるまで出したままにする
     func setShown(_ shown: Bool) {
         if shown {
             autoHide.holdOpen()
@@ -238,13 +239,15 @@ final class StripController {
         endResize()
     }
 
-    /// 自動で隠すとき、ポインタの位置で出す・隠す
+    /// 自動で隠す・常に隠すとき、ポインタの位置で出す・隠す（常に隠すときは、端に寄せても出さず、出したものを隠すだけ）
     private func trackPointer() {
-        guard stage.stripSettings.mode == .autoHide, !isDragging, !windowSwitcherIsOpen else { return }
+        let mode = stage.stripSettings.mode
+        guard mode != .alwaysShown, !isDragging, !windowSwitcherIsOpen else { return }
         let pointer = NSEvent.mouseLocation
         if !isShown {
             // ポインタの位置を先に比べる（表に出ているデスクトップかを調べるのは、端に寄せたときだけで済む）
-            guard StripGeometry.shouldReveal(pointer: pointer, screenFrame: currentScreen.frame, edge: edge), isOnActiveSpace else { return }
+            guard mode.revealsAtEdge,
+                  StripGeometry.shouldReveal(pointer: pointer, screenFrame: currentScreen.frame, edge: edge), isOnActiveSpace else { return }
             // 端に寄せて出したときは、ふつうの決まり（離れたら隠す）
             autoHide.reset()
             placePanel(shown: true, animated: true)
