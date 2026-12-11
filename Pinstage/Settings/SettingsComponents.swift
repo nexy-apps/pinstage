@@ -1,17 +1,35 @@
+import AppKit
 import SwiftUI
 
 /// 設定のタブの共通の見た目
 struct SettingsPane<Content: View>: View {
+    /// タブの中で、この一覧の外（下の帯など）に使う高さ。その分だけ、一覧の高さの上限を下げる
+    var reservedHeight: CGFloat = 0
     @ViewBuilder var content: Content
+
+    init(reservedHeight: CGFloat = 0, @ViewBuilder content: () -> Content) {
+        self.reservedHeight = reservedHeight
+        self.content = content()
+    }
 
     var body: some View {
         Form {
             content
         }
         .formStyle(.grouped)
-        // タブを切り替えても横幅が変わらないよう、どのタブも同じ幅にする（高さは中身に合わせる）
+        // タブを切り替えても横幅が変わらないよう、どのタブも同じ幅にする
         .frame(width: 520)
+        // 高さは中身に合わせ、上限を超えた分だけ中でスクロールする（開け閉めや項目の増減で、ウインドウが画面からはみ出さないように）
+        .frame(maxHeight: Self.maxHeight - reservedHeight)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// タブの高さの上限。いちばん高い「一般」のタブが収まる高さにそろえ、画面がそれより低いときは画面に収まる高さにする
+    static var maxHeight: CGFloat {
+        let tallestTab: CGFloat = 780
+        guard let screen = NSScreen.main else { return tallestTab }
+        // タイトルバー・タブの帯（約 80pt）と、上下の余白を除く
+        return min(tallestTab, max(screen.visibleFrame.height - 120, 320))
     }
 }
 

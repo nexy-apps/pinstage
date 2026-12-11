@@ -162,7 +162,7 @@ extension AppLanguage {
     }
 }
 
-// MARK: - ウインドウスイッチャーのキーの説明（画面の下の案内と、設定のタブの一覧）
+// MARK: - ウインドウスイッチャーのキーの説明（画面の下の案内と、⌘/ で出す一覧）
 
 extension WindowSwitcherKeyGuide.Entry {
     /// キー（「⌘W」など）
@@ -180,6 +180,7 @@ extension WindowSwitcherKeyGuide.Entry {
         case .minimize: "⌘M"
         case .grouping: "⌘G"
         case .appearance: "⌘1〜3"
+        case .keyList: "⌘/"
         }
     }
 
@@ -197,10 +198,11 @@ extension WindowSwitcherKeyGuide.Entry {
         case .minimize: "しまう"
         case .grouping: "グループ分け"
         case .appearance: "見た目"
+        case .keyList: "すべてのキー"
         }
     }
 
-    /// 設定のタブに出す、くわしい説明
+    /// ⌘/ で出す一覧の、くわしい説明
     var detail: LocalizedStringResource {
         switch self {
         case .select: "選ぶ（⇧Tab で戻る）"
@@ -215,6 +217,7 @@ extension WindowSwitcherKeyGuide.Entry {
         case .minimize: "ウインドウをしまう"
         case .grouping: "グループ分けを切り替える"
         case .appearance: "見た目を変える（一覧・アイコンだけ・サムネイル）"
+        case .keyList: "この一覧を出す・閉じる"
         }
     }
 }

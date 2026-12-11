@@ -107,6 +107,8 @@ final class DesktopPickerModel {
     var selected: DesktopPickerRowID?
     /// 打った文字（ウインドウ名・アプリ名で絞り込む）
     private(set) var query = ""
+    /// すべてのキーの一覧（⌘/・下の案内の右端のボタン）を出しているか
+    var showsKeyList = false
     /// ✓ を付けたウインドウ（space・⌘＋クリック・ステージへのドラッグで付ける。↩ で、まとめてステージに並べる。付けた順）
     private(set) var marked: [AXUIElement] = []
     /// いまのドラッグ（運んでいないときは nil。始めたとき・終えたときだけ変わる）
@@ -701,8 +703,10 @@ final class DesktopPickerModel {
         let control = event.modifierFlags.contains(.control)
         switch Int(event.keyCode) {
         case kVK_Escape:
-            // ドラッグ・絞り込み・選んだものを先に消し、何もなければ閉じる
-            if isDragging {
+            // キーの一覧・ドラッグ・絞り込み・選んだものを先に消し、何もなければ閉じる
+            if showsKeyList {
+                showsKeyList = false
+            } else if isDragging {
                 cancelDrag()
             } else if !query.isEmpty {
                 setQuery("")
@@ -723,6 +727,9 @@ final class DesktopPickerModel {
             return true
         case kVK_Delete:
             if !query.isEmpty { setQuery(String(query.dropLast())) }
+            return true
+        case kVK_ANSI_Slash where command:
+            showsKeyList.toggle()
             return true
         case kVK_ANSI_G where command:
             setGrouping(grouping.toggled)

@@ -743,6 +743,26 @@
         }
       }
     },
+    "⌘/" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘/"
+          }
+        }
+      }
+    },
+    "⌘/ か esc で閉じる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "⌘/ or esc to close"
+          }
+        }
+      }
+    },
     "⌘1〜3" : {
       "localizations" : {
         "en" : {
@@ -799,6 +819,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Press it together with ⌘, ⌥, or ⌃"
+          }
+        }
+      }
+    },
+    "✓ は、もう一度押すか、何もない所をクリックすると外れます。運べるのは、いまのデスクトップのウインドウだけです。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press again or click an empty area to uncheck. You can move only windows on the current desktop."
           }
         }
       }
@@ -1155,6 +1185,16 @@
         }
       }
     },
+    "この一覧を出す・閉じる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show or hide this list"
+          }
+        }
+      }
+    },
     "この案内を閉じる（Pinstage を開き直すと、また出ます）" : {
       "localizations" : {
         "en" : {
@@ -1225,6 +1265,16 @@
         }
       }
     },
+    "すべてのキー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Keys"
+          }
+        }
+      }
+    },
     "すべてのディスプレイ" : {
       "localizations" : {
         "en" : {
@@ -1261,16 +1311,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This window is assigned to all desktops (it appears in the Window Bar on every desktop)"
-          }
-        }
-      }
-    },
-    "すべて初期設定に戻す" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restore All Defaults"
           }
         }
       }
@@ -2321,6 +2361,16 @@
         }
       }
     },
+    "ショートカットをすべて初期設定に戻す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset All Shortcuts to Defaults"
+          }
+        }
+      }
+    },
     "ショートカットを外す" : {
       "localizations" : {
         "en" : {
@@ -2987,6 +3037,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Position"
+          }
+        }
+      }
+    },
+    "使えるキー" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keys"
+          }
+        }
+      }
+    },
+    "使えるキーをすべて見る（⌘/）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all keys (⌘/)"
           }
         }
       }
@@ -3721,16 +3791,6 @@
         }
       }
     },
-    "画面の下にも、同じ案内が出ます。✓ は、もう一度押すか、何もない所をクリックすると外れます。運べるのは、いまのデスクトップのウインドウだけです。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The same hints appear at the bottom of the switcher. Press again or click an empty area to uncheck. You can move only windows on the current desktop."
-          }
-        }
-      }
-    },
     "画面の下の端に寄せたときだけ出しています。押すと、常に出します" : {
       "localizations" : {
         "en" : {
@@ -4297,16 +4357,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not open, or location unknown"
-          }
-        }
-      }
-    },
-    "開いているときに使えるキー" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keys while the switcher is open"
           }
         }
       }

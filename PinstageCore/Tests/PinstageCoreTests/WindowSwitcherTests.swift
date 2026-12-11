@@ -283,7 +283,7 @@ struct WindowSwitcherTests {
         #expect(Layout.groupColumns(panelWidth: 100) == 1)
     }
 
-    @Test("使えるキーの説明は 1 つの一覧から。画面の下の案内は、⌘ の組み合わせを右に分け、設定のタブだけのものは出さない")
+    @Test("使えるキーの説明は 1 つの一覧から。画面の下の案内は、⌘ の組み合わせを右に分け、一覧だけのもの・⌘/ は出さない")
     func keyGuide() {
         let entries = WindowSwitcherKeyGuide.Entry.allCases
         let hints = WindowSwitcherKeyGuide.hints
@@ -291,5 +291,8 @@ struct WindowSwitcherTests {
         #expect(hints.leading == [.select, .open, .pick, .filter, .close])
         #expect(hints.leading.count + hints.trailing.count == entries.filter(\.showsInHints).count)
         #expect(!hints.leading.contains(.desktop))
+        // ⌘/ は案内の右端に押せる形で別に出すので、組には入れない
+        #expect(!hints.trailing.contains(.keyList))
+        #expect(entries.last == .keyList)
     }
 }

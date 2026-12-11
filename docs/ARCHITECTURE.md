@@ -102,11 +102,11 @@ Pinstage/
     ├── SettingsWindowController  設定のウインドウ（一般・ウインドウバー・ウインドウスイッチャー・型・ショートカット・自動化）
     ├── GeneralSettingsView       言語（自動・日本語・English と、開き直すボタン）・起動・ステージ（ウインドウ 1 つのときの大きさ）・macOS の設定（許可とステージマネージャの状態）・アップデート（自動で確かめるか・いますぐ確かめる・バージョン）
     ├── StripSettingsView         ウインドウバーの置き方（位置・ディスプレイ・出し方と、常に出すときの 2 項目・Dock との重なりの案内）・見た目（形式・大きさ）・並べるウインドウ・デスクトップボタン
-    ├── SwitcherSettingsView      ウインドウスイッチャーの開き方（ショートカット・確定のしかた）・表示（グループ分け・見た目・大きさ）・開いているときに使えるキー
+    ├── SwitcherSettingsView      ウインドウスイッチャーの開き方（ショートカット・確定のしかた）・表示（グループ分け・見た目・大きさ）。開いているときに使えるキーは、変える項目ではないので、ここには置かず、スイッチャーの画面の ⌘/（下の案内の右端のボタン）で一覧を出す
     ├── LayoutsSettingsView       登録した型の一覧（編集・名前の変更・複製・削除）と小さな見本
-    ├── ShortcutSettingsView      ショートカットの記録（Pinshot と同じ作り）
+    ├── ShortcutSettingsView      ショートカットの記録（Pinshot と同じ作り）。行が多いので、タブの高さの上限（SettingsPane.maxHeight）を超えた分は中でスクロールし、初期設定に戻すボタンは一覧の外の下の帯にいつも出す
     ├── AutomationSettingsView    「ショートカット」アプリでの使い方と、操作の URL（グループ・アプリの一覧ごとの URL も。コピーできる）
-    ├── SettingsComponents        設定の共通の部品（Pinshelf と同じ）
+    ├── SettingsComponents        設定の共通の部品（Pinshelf と同じ）。タブの高さは中身に合わせ、上限（いちばん高い「一般」のタブと画面の高さの低いほう）を超えたら中でスクロールする
     └── SettingsLabels            選択肢の表示名・ショートカットの操作の名前・ウインドウスイッチャーのキーの説明（PinstageCore には画面の言葉を置かないので、ここで付ける）
 ├── Localizable.xcstrings   画面の言葉の翻訳表（日本語が元で、英語の訳を書く。make l10n-check で抜けを確かめる）
 ├── AppShortcuts.xcstrings  「ショートカット」アプリ・Siri の言い方の翻訳表（引数のある言い方はビルドの一覧に出ないので、言い方を変えたら手で直す）
