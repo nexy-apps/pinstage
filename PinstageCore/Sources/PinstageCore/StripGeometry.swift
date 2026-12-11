@@ -6,8 +6,13 @@ public enum StripMode: String, CaseIterable, Codable, Sendable, Identifiable {
     case alwaysShown
     /// ふだんは隠し、ポインタをストリップのある端に寄せたときだけ出す（ステージは画面いっぱいを使う）
     case autoHide
+    /// いつも隠し、端に寄せても出さない。ショートカット・メニュー・自動化で出したときだけ出す（ステージは画面いっぱいを使う）
+    case alwaysHidden
 
     public var id: String { rawValue }
+
+    /// ポインタをストリップのある端に寄せたときに出すか
+    public var revealsAtEdge: Bool { self == .autoHide }
 }
 
 /// ストリップとステージの位置の計算

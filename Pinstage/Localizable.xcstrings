@@ -1015,12 +1015,12 @@
         }
       }
     },
-    "「常に出す」はいつも画面の端に出し、ステージはウインドウバーを除いた残りになります。「自動で隠す」はポインタを、ウインドウバーのある端に寄せたときだけ出し、ステージは画面いっぱいになります。" : {
+    "「常に出す」はいつも画面の端に出し、ステージはウインドウバーを除いた残りになります。「自動で隠す」はポインタを、ウインドウバーのある端に寄せたときだけ出し、ステージは画面いっぱいになります。「常に隠す」は端に寄せても出さず、ショートカット・メニューで出したときだけ出します（ステージは画面いっぱい）。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Always show” keeps the Window Bar at the edge of the screen, and the Stage is the rest of the screen. “Auto-hide” shows it only when you move the pointer to that edge, and the Stage uses the whole screen."
+            "value" : "“Always show” keeps the Window Bar at the edge of the screen, and the Stage is the rest of the screen. “Auto-hide” shows it only when you move the pointer to that edge, and the Stage uses the whole screen. “Always hide” never shows it at the edge; it appears only when you show it with the shortcut or the menu (the Stage uses the whole screen)."
           }
         }
       }
@@ -2361,6 +2361,16 @@
         }
       }
     },
+    "ショートカット・メニューで出したときだけ出しています。押すと、常に出します" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shown only when you show it with the shortcut or the menu. Click to always show"
+          }
+        }
+      }
+    },
     "ステージ" : {
       "localizations" : {
         "en" : {
@@ -3437,6 +3447,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Always show"
+          }
+        }
+      }
+    },
+    "常に隠す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always hide"
           }
         }
       }

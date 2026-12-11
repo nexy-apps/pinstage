@@ -99,6 +99,18 @@ struct StripTests {
         #expect(StripGeometry.stageFrame(in: visible, mode: .autoHide, edge: edge, thickness: 230) == visible)
     }
 
+    @Test("常に隠すときも、どの辺でも、画面いっぱいをステージにする", arguments: StripEdge.allCases)
+    func stageAlwaysHidden(edge: StripEdge) {
+        #expect(StripGeometry.stageFrame(in: visible, mode: .alwaysHidden, edge: edge, thickness: 230) == visible)
+    }
+
+    @Test("端に寄せて出すのは、自動で隠すときだけ")
+    func revealsAtEdge() {
+        #expect(StripMode.autoHide.revealsAtEdge)
+        #expect(!StripMode.alwaysShown.revealsAtEdge)
+        #expect(!StripMode.alwaysHidden.revealsAtEdge)
+    }
+
     @Test("左端にポインタが来たら出し、離れたら隠す")
     func revealAndHide() {
         #expect(StripGeometry.shouldReveal(pointer: CGPoint(x: 1, y: 500), screenFrame: visible, edge: .left))
