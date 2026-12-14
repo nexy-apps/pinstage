@@ -228,9 +228,10 @@ struct WindowSection: View {
         rowHeight: CGFloat, arrangement: RowJoin.Arrangement, spacing: CGFloat
     ) -> some View {
         let compact = strip.isCompact
+        let groupWindows = Array(rows[section.range])
         return groupCard(group, visibleGroupIDs: visibleGroupIDs, horizontal: false, radius: compact ? 9 : 10, shadowRadius: 8, shadowY: 4) { isHovered in
             VStack(alignment: .leading, spacing: compact ? 3 : 4) {
-                groupDragHandle(group, visibleGroupIDs: visibleGroupIDs, horizontal: false, compact: compact, isHovered: isHovered)
+                groupDragHandle(group, groupWindows: groupWindows, visibleGroupIDs: visibleGroupIDs, horizontal: false, compact: compact, isHovered: isHovered)
                 sectionRows(rows, in: section.range, tiles: tiles, gridColumns: gridColumns,
                             rowHeight: rowHeight, arrangement: arrangement, spacing: spacing)
             }
@@ -243,9 +244,10 @@ struct WindowSection: View {
         _ group: StripAppOrder.Group, section: WindowStripSections.Span, visibleGroupIDs: [UUID],
         rows: [WindowItem], rowHeight: CGFloat, itemWidth: CGFloat, spacing: CGFloat
     ) -> some View {
-        groupCard(group, visibleGroupIDs: visibleGroupIDs, horizontal: true, radius: 9, shadowRadius: 6, shadowY: 2) { isHovered in
+        let groupWindows = Array(rows[section.range])
+        return groupCard(group, visibleGroupIDs: visibleGroupIDs, horizontal: true, radius: 9, shadowRadius: 6, shadowY: 2) { isHovered in
             HStack(spacing: 4) {
-                groupDragHandle(group, visibleGroupIDs: visibleGroupIDs, horizontal: true, compact: false, isHovered: isHovered)
+                groupDragHandle(group, groupWindows: groupWindows, visibleGroupIDs: visibleGroupIDs, horizontal: true, compact: false, isHovered: isHovered)
                 HStack(spacing: 0) {
                     rowViews(rows, in: section.range, rowHeight: rowHeight, width: itemWidth,
                              arrangement: .horizontal, spacing: spacing)
@@ -288,11 +290,13 @@ struct WindowSection: View {
             .zIndex(isDraggingThisGroup ? 2 : 0)
     }
 
-    /// グループ見出し兼ドラッグハンドル。ドラッグでグループごと移動、アプリを重ねるとそのグループに追加。
+    /// グループ見出し兼ドラッグハンドル。ドラッグでグループごとの並べ替え・別ディスプレイのウインドウバーへの移動・ステージやウインドウセットへの追加ができ、アプリを重ねるとそのグループに追加。
     private func groupDragHandle(
-        _ group: StripAppOrder.Group, visibleGroupIDs: [UUID], horizontal: Bool, compact: Bool, isHovered: Bool
+        _ group: StripAppOrder.Group, groupWindows: [WindowItem], visibleGroupIDs: [UUID],
+        horizontal: Bool, compact: Bool, isHovered: Bool
     ) -> some View {
-        Group {
+        let dragInfo = groupWindowDragInfo(for: group, windows: groupWindows)
+        return Group {
             if compact {
                 HStack(spacing: 2) {
                     Image(systemName: "folder")
@@ -345,15 +349,34 @@ struct WindowSection: View {
             onTap: {},
             onBegan: { _ in strip.isDragging = true },
             onChanged: { value in
+                let pointer = NSEvent.mouseLocation
+                strip.windowDragFeedback?.update(from: strip, pointer: pointer, drag: dragInfo)
+                let windowSet = hoveredWindowSet(at: pointer)
+                strip.windowSetTargets.hovered = windowSet
+                let allowsDrop = windowSet == nil && isGroupPointerInStrip(pointer, horizontal: horizontal)
                 groupReorder.update(
                     dragging: group.id, offset: value.translation, point: value.location,
-                    visibleGroupIDs: visibleGroupIDs, horizontal: horizontal
+                    visibleGroupIDs: visibleGroupIDs, horizontal: horizontal, allowsDrop: allowsDrop
                 )
             },
             onEnded: { _ in
+                let pointer = NSEvent.mouseLocation
+                let windowSet = hoveredWindowSet(at: pointer)
+                let destination = strip.windowDragFeedback?.destination(from: strip)
                 let drop = groupReorder.finish()
                 strip.isDragging = false
-                if let drop {
+                strip.windowSetTargets.hovered = nil
+                strip.windowDragFeedback?.finish(from: strip)
+                let items = currentGroupWindows(for: group.id, fallback: groupWindows)
+                if let windowSet {
+                    _ = stage.addWindows(items, toWindowSet: windowSet)
+                } else if let destination {
+                    withAnimation(.snappy(duration: 0.2)) {
+                        dragInfo.onDropOnOtherStrip(destination.strip, destination.position, destination.groupDropIndex)
+                    }
+                } else if !isGroupPointerInStrip(pointer, horizontal: horizontal) {
+                    stage.add(items, on: StageController.screenUnderPointer ?? strip.screen)
+                } else if let drop {
                     withAnimation(.snappy(duration: 0.2)) {
                         stage.stripAppOrder.moveGroup(group.id, toDropIndex: drop, visibleGroupIDs: visibleGroupIDs)
                     }
@@ -362,6 +385,8 @@ struct WindowSection: View {
             onCancelled: {
                 _ = groupReorder.finish()
                 strip.isDragging = false
+                strip.windowSetTargets.hovered = nil
+                strip.windowDragFeedback?.finish(from: strip)
             }
         ))
         .contextMenu {
@@ -374,6 +399,38 @@ struct WindowSection: View {
             strip.appGroupTargets.frames[group.id] = $0
         }
         .onDisappear { strip.appGroupTargets.frames[group.id] = nil }
+    }
+
+    private func groupWindowDragInfo(for group: StripAppOrder.Group, windows: [WindowItem]) -> WindowDragInfo {
+        WindowDragInfo(
+            preview: { StripWindowDragPreview(title: group.name, icon: nil, count: windows.count, symbolName: "folder") },
+            canDropOnOtherStrip: { _, _ in false },
+            draggedGroupID: group.id,
+            onDropOnOtherStrip: { target, _, groupDropIndex in
+                let items = currentGroupWindows(for: group.id, fallback: windows)
+                if let groupDropIndex {
+                    stage.stripAppOrder.moveGroup(group.id, toDropIndex: groupDropIndex, visibleGroupIDs: target.visibleAppGroupIDs)
+                }
+                guard !items.isEmpty else { return }
+                stage.move(items, to: target.screen, dropIndex: nil, visible: [])
+            }
+        )
+    }
+
+    private func currentGroupWindows(for groupID: UUID, fallback: [WindowItem]) -> [WindowItem] {
+        strip.windowSections.first(where: { $0.section == .group(groupID) })?.windows ?? fallback
+    }
+
+    private func isGroupPointerInStrip(_ pointer: CGPoint, horizontal: Bool) -> Bool {
+        StripDragGeometry.isInReorderArea(
+            pointer: pointer, strip: strip.frame, display: strip.screen.frame,
+            horizontal: horizontal, tolerance: ReorderDrag.outsideTolerance
+        )
+    }
+
+    private func hoveredWindowSet(at pointer: CGPoint) -> UUID? {
+        guard strip.frame.contains(pointer), let point = strip.pointerInContent(at: pointer) else { return nil }
+        return strip.windowSetTargets.windowSet(at: point)
     }
 
     /// グループごとのドラッグ並べ替え中に、移動先を示す挿入線。
@@ -389,11 +446,13 @@ struct WindowSection: View {
                         .padding(.vertical, 2)
                         .offset(x: showLeading ? -5 : 5)
                         .frame(maxWidth: .infinity, alignment: showLeading ? .leading : .trailing)
+                        .allowsHitTesting(false)
                 } else {
                     Capsule().fill(Color.accentColor)
                         .frame(height: 3)
                         .offset(y: showLeading ? -5 : 5)
                         .frame(maxHeight: .infinity, alignment: showLeading ? .top : .bottom)
+                        .allowsHitTesting(false)
                 }
             }
         }
@@ -665,7 +724,7 @@ private struct WindowRow: View {
                     preview: { StripWindowDragPreview(title: item.displayTitle, icon: item.icon, count: draggedItems.count) },
                     canDropOnOtherStrip: canDropOnOtherStrip,
                     // 別のディスプレイのウインドウバーで離したら、そのディスプレイへ移して、持ってきたウインドウだけを出す（足さない）
-                    onDropOnOtherStrip: { target, position in
+                    onDropOnOtherStrip: { target, position, _ in
                         let rows = target.rows
                         let destination = position.map { insertionInOtherStrip(at: $0, rows: rows) }
                         stage.move(draggedItems, to: target.screen, dropIndex: destination?.index,

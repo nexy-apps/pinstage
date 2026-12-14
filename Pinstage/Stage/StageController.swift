@@ -442,12 +442,12 @@ final class StageController {
 
     /// そのディスプレイのステージを変える（apply なら、変えたあと並べて前に出す）。
     /// ほかのディスプレイのステージからウインドウが外れたら、apply にかかわらず、そのディスプレイの残りを詰めて並べ直す（前には出さない）
-    func updateStage(on screen: NSScreen, apply: Bool, _ change: (inout StageBoard<AXUIElement>.Stage) -> Void) {
+    func updateStage(on screen: NSScreen, apply: Bool, raise: Bool = true, _ change: (inout StageBoard<AXUIElement>.Stage) -> Void) {
         let pruned = board.update(on: Self.displayKey(screen), change)
         for other in pruned.compactMap(Self.screen(forKey:)) {
             applyStage(on: other, raise: false)
         }
-        if apply { applyStage(on: screen) }
+        if apply { applyStage(on: screen, raise: raise) }
     }
 
     /// そのディスプレイのステージに出しているウインドウ（出す順番。後ろほど前面）
@@ -494,12 +494,13 @@ final class StageController {
         }
     }
 
-    /// 別のディスプレイのウインドウバーへドラッグ: そのディスプレイのステージに、持ってきたウインドウだけを出す。
+    /// 別のディスプレイのウインドウバーやスイッチャーへドラッグ: そのディスプレイのステージに、持ってきたウインドウだけを出す。
     /// 落とす位置が分かれば、行き先のウインドウバーのその位置に並べる（同じウインドウバーの中で並べ替えるのと同じ）
     /// - Parameters:
     ///   - dropIndex: 行き先のウインドウバーの、落とす位置（分からないときは nil で、並びは変えない）
     ///   - visible: 行き先のウインドウバーに並んでいるウインドウ
-    func move(_ items: [WindowItem], to screen: NSScreen, dropIndex: Int?, visible: [AXUIElement]) {
+    ///   - raise: 移動したウインドウを前面に出すか（スイッチャー内からの移動では false にしてパネルを閉じない）
+    func move(_ items: [WindowItem], to screen: NSScreen, dropIndex: Int?, visible: [AXUIElement], raise: Bool = true) {
         let ids = items.map(\.id)
         if let dropIndex {
             reorderWindows { order, app in
@@ -509,7 +510,11 @@ final class StageController {
                     : ListReorder.inserted(ids, all: order, visible: visible, dropIndex: dropIndex)
             }
         }
-        present(items, on: screen)
+        present(items, on: screen, raise: raise)
+        if !raise {
+            refresh()
+            refreshSoon()
+        }
     }
 
     /// ステージから外す（ウインドウはそのまま。残りを並べ直す）
@@ -711,9 +716,9 @@ final class StageController {
     // MARK: - ウインドウスイッチャーからの操作
 
     /// 選んだウインドウだけを、ステージに並べる（ウインドウスイッチャーで ✓ を付けたもの。付けた順に並べる）
-    func present(_ items: [WindowItem], on screen: NSScreen) {
+    func present(_ items: [WindowItem], on screen: NSScreen, raise: Bool = true) {
         guard !items.isEmpty else { return }
-        updateStage(on: screen, apply: true) { $0.selection.replace(with: items.map(\.id)) }
+        updateStage(on: screen, apply: true, raise: raise) { $0.selection.replace(with: items.map(\.id)) }
     }
 
     /// ウインドウをしまう（Dock へ最小化する）

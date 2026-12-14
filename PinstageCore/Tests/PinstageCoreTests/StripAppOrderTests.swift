@@ -166,6 +166,14 @@ struct StripAppOrderTests {
         #expect(order.groups.map(\.id) == [a, hidden, b, c])
         #expect(order.apps(in: .group(c)) == ["safari"])
         #expect(order.apps(in: .group(hidden)) == ["xcode"])
+
+        // 別バーなど visibleGroupIDs に含まれないグループも、先頭・間・末尾へ挿入できる
+        order.moveGroup(a, toDropIndex: 1, visibleGroupIDs: [b, c])
+        #expect(order.groups.map(\.id) == [hidden, b, a, c])
+        order.moveGroup(a, toDropIndex: 0, visibleGroupIDs: [b, c])
+        #expect(order.groups.map(\.id) == [hidden, a, b, c])
+        order.moveGroup(a, toDropIndex: 2, visibleGroupIDs: [b, c])
+        #expect(order.groups.map(\.id) == [hidden, b, c, a])
     }
 
     @Test("選択中の項目を右クリックしたら選択中の全アプリを重複なしで返し、未選択ならその 1 つだけを返す")

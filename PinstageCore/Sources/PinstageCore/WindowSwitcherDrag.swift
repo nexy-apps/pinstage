@@ -63,3 +63,29 @@ public enum WindowSwitcherDrop {
         }
     }
 }
+
+/// スイッチャー上で、あるデスクトップ欄から別のデスクトップ欄へドラッグしたときの扱い
+public enum WindowSwitcherSectionDrop: Equatable, Sendable {
+    /// 元のデスクトップ欄の中（欄内での並び替え・グループ追加）
+    case sameSection
+    /// 別ディスプレイの現在デスクトップ欄（ディスプレイ間移動）
+    case otherDisplay
+    /// 別の仮想デスクトップ欄（移動できない → 禁止ポインター）
+    case blockedDesktop
+    /// どのデスクトップ欄の上でもない
+    case none
+
+    public static func evaluate<Section: Equatable, Display: Equatable>(
+        sourceSection: Section,
+        sourceDisplay: Display?,
+        hoveredSection: Section?,
+        hoveredDisplay: Display?
+    ) -> Self {
+        guard let hoveredSection else { return .none }
+        if hoveredSection == sourceSection { return .sameSection }
+        if let sourceDisplay, let hoveredDisplay, sourceDisplay != hoveredDisplay {
+            return .otherDisplay
+        }
+        return .blockedDesktop
+    }
+}

@@ -77,4 +77,28 @@ struct WindowSwitcherDragTests {
         let withBar = Layout.overviewHeight(for: .list, sectionCounts: [6], titledSections: false, columns: 1, maximumHeight: 900, showsDropBar: true)
         #expect(withBar == plain + Layout.blockSpacing + Layout.dropBarHeight)
     }
+
+    @Test("デスクトップ欄どうしのドラッグ判定: 同じ欄・別ディスプレイの現在欄・別の仮想デスクトップ・欄外を分ける")
+    func sectionDropEvaluation() {
+        typealias Drop = WindowSwitcherSectionDrop
+        // 同じ欄（現在・非表示どちらも）
+        #expect(Drop.evaluate(sourceSection: "d1", sourceDisplay: "disp1", hoveredSection: "d1", hoveredDisplay: "disp1") == .sameSection)
+        #expect(Drop.evaluate(sourceSection: "d2", sourceDisplay: nil as String?, hoveredSection: "d2", hoveredDisplay: nil as String?) == .sameSection)
+
+        // 別ディスプレイの現在欄同士
+        #expect(Drop.evaluate(sourceSection: "d1", sourceDisplay: "disp1", hoveredSection: "d3", hoveredDisplay: "disp2") == .otherDisplay)
+
+        // 同じディスプレイの別の仮想デスクトップ（現在→非表示・非表示→現在・非表示→非表示）
+        #expect(Drop.evaluate(sourceSection: "d1", sourceDisplay: "disp1", hoveredSection: "d2", hoveredDisplay: nil) == .blockedDesktop)
+        #expect(Drop.evaluate(sourceSection: "d2", sourceDisplay: nil, hoveredSection: "d1", hoveredDisplay: "disp1") == .blockedDesktop)
+        #expect(Drop.evaluate(sourceSection: "d2", sourceDisplay: nil as String?, hoveredSection: "d4", hoveredDisplay: nil) == .blockedDesktop)
+        #expect(Drop.evaluate(sourceSection: "d1", sourceDisplay: "disp1", hoveredSection: "d2", hoveredDisplay: "disp1") == .blockedDesktop)
+
+        // 別ディスプレイの非表示デスクトップ欄（現在→非表示・非表示→現在）
+        #expect(Drop.evaluate(sourceSection: "d1", sourceDisplay: "disp1", hoveredSection: "d4", hoveredDisplay: nil) == .blockedDesktop)
+        #expect(Drop.evaluate(sourceSection: "d2", sourceDisplay: nil, hoveredSection: "d3", hoveredDisplay: "disp2") == .blockedDesktop)
+
+        // 欄の外
+        #expect(Drop.evaluate(sourceSection: "d1", sourceDisplay: "disp1", hoveredSection: nil as String?, hoveredDisplay: nil) == .none)
+    }
 }

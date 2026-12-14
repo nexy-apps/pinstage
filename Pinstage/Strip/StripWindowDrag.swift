@@ -2,11 +2,12 @@ import AppKit
 import PinstageCore
 import SwiftUI
 
-/// ウインドウバーの外でポインタについて動く見本。同じアプリのまとまりは、行数も表示する。
+/// ウインドウバーの外でポインタについて動く見本。同じアプリのまとまりやアプリグループは、枚数も表示する。
 struct StripWindowDragPreview: View {
     let title: String
     let icon: NSImage?
     let count: Int
+    var symbolName: String = "macwindow"
 
     static let size = CGSize(width: 210, height: 44)
 
@@ -16,7 +17,7 @@ struct StripWindowDragPreview: View {
                 if let icon {
                     Image(nsImage: icon).resizable().scaledToFit()
                 } else {
-                    Image(systemName: "macwindow").font(.system(size: 18))
+                    Image(systemName: symbolName).font(.system(size: 18))
                 }
             }
             .frame(width: 24, height: 24)
@@ -42,14 +43,16 @@ struct StripWindowDragPreview: View {
     }
 }
 
-/// ウインドウの行をドラッグするときだけの情報（ReorderDrag に渡す）
+/// ウインドウの行またはアプリグループをドラッグするときの情報
 struct WindowDragInfo {
     /// バーの外で、ポインタについて動く見本
     let preview: () -> StripWindowDragPreview
-    /// 別のディスプレイのバーの、その位置に落とせるか。
+    /// 別のディスプレイのバーの、その位置に落とせるか（ウインドウ行のドラッグ時）
     let canDropOnOtherStrip: (StripDropTarget, StripController) -> Bool
-    /// 別のディスプレイのウインドウバーで離した（行き先と、その一覧の落とす位置。落とせない位置・行がないときは nil）
-    let onDropOnOtherStrip: (StripController, StripDropTarget?) -> Void
+    /// アプリグループごとドラッグしている場合のグループ ID（nil ならウインドウ行ドラッグ）
+    var draggedGroupID: UUID? = nil
+    /// 別のディスプレイのウインドウバーで離した（行き先と、行の落とす位置・グループの落とす位置）
+    let onDropOnOtherStrip: (StripController, StripDropTarget?, Int?) -> Void
 }
 
 /// バーのスクロール欄で切り取られないよう、見本を独立したパネルに出す。
@@ -112,10 +115,10 @@ final class StripWindowDragFeedback {
         retarget(from: source, at: NSEvent.mouseLocation)
     }
 
-    func destination(from strip: StripController) -> (strip: StripController, position: StripDropTarget?)? {
+    func destination(from strip: StripController) -> (strip: StripController, position: StripDropTarget?, groupDropIndex: Int?)? {
         refreshDropTarget(from: strip)
         guard source === strip, let target else { return nil }
-        return (target, target.windowReorder.target)
+        return (target, target.windowReorder.target, target.appGroupReorder.dropIndex)
     }
 
     /// ドラッグの終了時、または元のバーを閉じたときに消す。
@@ -135,6 +138,7 @@ final class StripWindowDragFeedback {
         guard target !== strip else { return }
         target?.spaceState.isWindowDropTarget = false
         target?.windowReorder.setDropIndex(nil)
+        target?.appGroupReorder.setDropIndex(nil)
         target = strip
         strip?.spaceState.isWindowDropTarget = true
     }
@@ -143,7 +147,24 @@ final class StripWindowDragFeedback {
     private func retarget(from strip: StripController, at pointer: CGPoint) {
         setTarget(dropTarget(strip, pointer))
         guard let target else { return }
-        target.windowReorder.setTarget(dropPosition(in: target, at: pointer))
+        if let groupID = drag?.draggedGroupID {
+            target.windowReorder.setDropIndex(nil)
+            target.appGroupReorder.setDropIndex(groupDropPosition(in: target, dragging: groupID, at: pointer))
+        } else {
+            target.appGroupReorder.setDropIndex(nil)
+            target.windowReorder.setTarget(dropPosition(in: target, at: pointer))
+        }
+    }
+
+    /// そのバーのグループ一覧での、ポインタの位置に対応する挿入位置（グループがない・位置が取れないときは nil）
+    private func groupDropPosition(in target: StripController, dragging groupID: UUID, at pointer: CGPoint) -> Int? {
+        let listFrame = target.windowReorder.listFrame
+        guard !listFrame.isNull, let contentPoint = target.pointerInContent(at: pointer) else { return nil }
+        let localPoint = CGPoint(x: contentPoint.x - listFrame.minX, y: contentPoint.y - listFrame.minY)
+        return target.appGroupReorder.targetDropIndex(
+            for: localPoint, dragging: groupID,
+            visibleGroupIDs: target.visibleAppGroupIDs, horizontal: target.isHorizontal
+        )
     }
 
     /// そのバーの一覧の、ポインタの位置での落とす位置（行がない・落とせない位置なら nil）

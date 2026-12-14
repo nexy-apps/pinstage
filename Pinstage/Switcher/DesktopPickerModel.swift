@@ -175,6 +175,10 @@ final class DesktopPickerModel {
     @ObservationIgnored var appGroupDropFrames: [DesktopPickerAppGroupKey: CGRect] = [:]
     /// ドラッグ中だけ下の帯に出す、画面未表示の作成済みグループチップの枠
     @ObservationIgnored var hiddenAppGroupTrayFrames: [UUID: CGRect] = [:]
+    /// 各デスクトップ欄の枠（別ディスプレイへの移動・別の仮想デスクトップへの移動不可の判定用。DesktopPickerDrop.space の座標）
+    @ObservationIgnored var sectionDropFrames: [DesktopPickerSection.ID: CGRect] = [:]
+    /// 禁止ポインターに替えている間か（元の矢印へ戻すかの判断に使う）
+    @ObservationIgnored private var showsBlockedCursor = false
     /// 一覧の見えている範囲（スクロールで隠れたグループの項目には落とさない）
     @ObservationIgnored var listViewport: CGRect = .null
     @ObservationIgnored private var flashTask: Task<Void, Never>?
@@ -481,6 +485,16 @@ final class DesktopPickerModel {
     var isDragging: Bool { drag != nil }
     var isDraggingGroup: Bool { groupDrag != nil }
 
+    /// ドラッグ中のウインドウやアプリグループを、別ディスプレイの現在欄として受け入れようとしているか
+    func isDisplayDropTarget(_ sectionID: DesktopPickerSection.ID) -> Bool {
+        drag?.targetDisplaySectionID == sectionID || groupDrag?.targetDisplaySectionID == sectionID
+    }
+
+    /// 別の仮想デスクトップ欄の上へドラッグしていて、移動できない状態か（禁止ポインターと案内を出す）
+    var isBlockedDesktopDrop: Bool {
+        drag?.isBlockedDesktopDrop == true || groupDrag?.isBlockedDesktopDrop == true
+    }
+
     /// 画面のどの欄にも表示されていない作成済みアプリグループ（ドラッグ中だけ下の帯にドロップ先を出す）
     var hiddenAppGroups: [StripAppOrder.Group] {
         let visibleIDs = Set(sections.flatMap(\.appGroups).compactMap { group -> UUID? in
@@ -496,32 +510,63 @@ final class DesktopPickerModel {
     }
 
     /// ウインドウをつかんで、少し動かした（印の付いたものをつかんだら、印の付いたものをまとめて運ぶ）。
-    /// ほかのデスクトップのウインドウも、固定順・アプリグループ変更のために運べる（ステージ帯・ウインドウセットには落とせない）
-    func beginDrag(_ window: WindowItem, at location: CGPoint) {
+    /// ほかのデスクトップのウインドウも、固定順・アプリグループ変更のために運べる（ステージ帯・ウインドウセット・別ディスプレイ移動は現在デスクトップのみ）
+    func beginDrag(_ window: WindowItem, in section: DesktopPickerSection, at location: CGPoint) {
         let currentCarried = dragRules.carried(grabbing: window.id, marked: marked).compactMap(stage.item(for:))
         let items = currentCarried.isEmpty ? [window] : currentCarried
         let canDropOnStage = !currentCarried.isEmpty
         clearDragNotice()
-        drag = DesktopPickerDragSession(items: items, location: location, canDropOnStageOrWindowSet: canDropOnStage)
+        drag = DesktopPickerDragSession(
+            items: items, location: location, canDropOnStageOrWindowSet: canDropOnStage,
+            sourceSectionID: section.id
+        )
         moveDrag(to: location)
     }
 
     func moveDrag(to location: CGPoint) {
         guard let drag else { return }
         drag.location = location
-        let target = acceptedTarget(at: location, for: drag)
-        if target != drag.target { drag.target = target }
-        let reorder = target == nil ? acceptedReorderTarget(at: location, for: drag) : nil
-        if reorder != drag.reorderTarget { drag.reorderTarget = reorder }
+        let resolved = resolveDrop(at: location, for: drag)
+        if resolved.target != drag.target { drag.target = resolved.target }
+        if resolved.display?.sectionID != drag.targetDisplaySectionID { drag.targetDisplaySectionID = resolved.display?.sectionID }
+        if resolved.reorder != drag.reorderTarget { drag.reorderTarget = resolved.reorder }
+        if resolved.isBlocked != drag.isBlockedDesktopDrop { drag.isBlockedDesktopDrop = resolved.isBlocked }
+        updateDragCursor(blocked: resolved.isBlocked)
     }
 
-    /// 離した。ステージなら ✓ を付ける・ウインドウセットなら足す・グループ枠やウインドウの上なら並び順と所属を更新する
+    /// ポインタの下で離したときの行き先（下の帯 → 空グループのチップ → デスクトップ欄の順で調べる）
+    private struct DragResolution {
+        var target: WindowSwitcherDropTarget?
+        var display: (sectionID: DesktopPickerSection.ID, screen: NSScreen)?
+        var reorder: DesktopPickerReorderTarget?
+        var isBlocked = false
+    }
+
+    private func resolveDrop(at point: CGPoint, for drag: DesktopPickerDragSession) -> DragResolution {
+        let hit = sectionDropOutcome(at: point, sourceSection: drag.sourceSectionID,
+                                     canMoveToDisplay: drag.canDropOnStageOrWindowSet)
+        if case .blockedDesktop = hit { return DragResolution(isBlocked: true) }
+        if let target = acceptedTarget(at: point, for: drag) { return DragResolution(target: target) }
+        if let trayID = hiddenAppGroupTray(at: point), drag.items.contains(where: { $0.bundleID != nil }) {
+            return DragResolution(reorder: .appGroup(trayID))
+        }
+        switch hit {
+        case .otherDisplay(let id, let screen):
+            return DragResolution(display: (id, screen))
+        case .sameSection:
+            return DragResolution(reorder: acceptedReorderTarget(at: point, for: drag, in: drag.sourceSectionID))
+        case .blockedDesktop, .none:
+            return DragResolution()
+        }
+    }
+
+    /// 離した。ステージなら ✓ を付ける・ウインドウセットなら足す・別ディスプレイの現在欄なら移す・グループ枠やウインドウの上なら並び順と所属を更新する。
+    /// 別の仮想デスクトップ欄の上では何もしない
     func endDrag(at location: CGPoint) {
         guard let drag else { return }
-        let target = acceptedTarget(at: location, for: drag)
-        let reorder = target == nil ? acceptedReorderTarget(at: location, for: drag) : nil
+        let resolved = resolveDrop(at: location, for: drag)
         cancelDrag()
-        switch target {
+        switch resolved.target {
         case .stage:
             // 並べたいウインドウを集める所。落とすたびに並べ替えず、続けて足してから ↩ でまとめて並べる
             marked += drag.items.map(\.id).filter { !marked.contains($0) }
@@ -535,25 +580,45 @@ final class DesktopPickerModel {
                 dragNotice = String(localized: "もう「\(name)」に入っています")
             }
         case nil:
-            if let reorder {
+            if let display = resolved.display {
+                stage.move(drag.items, to: display.screen, dropIndex: nil, visible: [], raise: false)
+                notifyMovedToDisplay(display.sectionID)
+                onLayoutChange()
+            } else if let reorder = resolved.reorder {
                 applyReorderDrop(reorder, items: drag.items)
             }
         }
     }
 
-    /// ドラッグをやめる（esc・項目が消えた・ジェスチャーが途中で終わった）
+    /// ドラッグをやめる（esc・項目が消えた・ジェスチャーが途中で終わった）。禁止ポインターにしていたら矢印に戻す
     func cancelDrag() {
         if drag != nil { drag = nil }
         if groupDrag != nil { groupDrag = nil }
+        updateDragCursor(blocked: false)
     }
 
-    /// アプリグループの見出しをつかんで並べ替えを始める
+    /// 別の仮想デスクトップへは移動できないと伝えるため、ポインターを禁止の形にする（blocked）・矢印に戻す
+    /// （スイッチャーのパネルは前面アプリでないことがあるので、先に SkyLight でカーソル変更を受け付けてもらう）
+    private func updateDragCursor(blocked: Bool) {
+        if blocked {
+            SkyLight.allowCursorChangesInBackground()
+            NSCursor.operationNotAllowed.set()
+            showsBlockedCursor = true
+        } else if showsBlockedCursor {
+            showsBlockedCursor = false
+            NSCursor.arrow.set()
+        }
+    }
+
+    /// アプリグループの見出しをつかんで並べ替え・別ディスプレイ移動を始める
     func beginGroupDrag(
-        _ groupID: UUID, name: String, in sectionID: DesktopPickerSection.ID, visibleGroupIDs: [UUID], at location: CGPoint
+        _ groupID: UUID, name: String, items: [WindowItem], in sectionID: DesktopPickerSection.ID,
+        visibleGroupIDs: [UUID], at location: CGPoint
     ) {
         clearDragNotice()
         groupDrag = DesktopPickerGroupDragSession(
-            groupID: groupID, groupName: name, sectionID: sectionID, visibleGroupIDs: visibleGroupIDs, location: location
+            groupID: groupID, groupName: name, items: items, sectionID: sectionID,
+            visibleGroupIDs: visibleGroupIDs, location: location
         )
         moveGroupDrag(to: location)
     }
@@ -561,30 +626,128 @@ final class DesktopPickerModel {
     func moveGroupDrag(to location: CGPoint) {
         guard let groupDrag else { return }
         groupDrag.location = location
-        let next = groupDropIndex(
-            at: location, dragging: groupDrag.groupID, in: groupDrag.sectionID, visibleGroupIDs: groupDrag.visibleGroupIDs
-        )
-        if groupDrag.dropIndex != next { groupDrag.dropIndex = next }
+        let resolved = resolveGroupDrop(at: location, for: groupDrag)
+        let displaySectionID = resolved.section.displaySectionID
+        if groupDrag.targetDisplaySectionID != displaySectionID { groupDrag.targetDisplaySectionID = displaySectionID }
+        if groupDrag.dropIndex != resolved.index { groupDrag.dropIndex = resolved.index }
+        if groupDrag.isBlockedDesktopDrop != resolved.section.isBlocked {
+            groupDrag.isBlockedDesktopDrop = resolved.section.isBlocked
+        }
+        updateDragCursor(blocked: resolved.section.isBlocked)
     }
 
     func endGroupDrag(at location: CGPoint) {
         guard let groupDrag else { return }
-        let drop = groupDropIndex(
-            at: location, dragging: groupDrag.groupID, in: groupDrag.sectionID, visibleGroupIDs: groupDrag.visibleGroupIDs
-        )
-        let id = groupDrag.groupID
-        let visible = groupDrag.visibleGroupIDs
-        self.groupDrag = nil
-        if let drop {
-            stage.stripAppOrder.moveGroup(id, toDropIndex: drop, visibleGroupIDs: visible)
+        let resolved = resolveGroupDrop(at: location, for: groupDrag)
+        cancelDrag()
+        if let index = resolved.index {
+            stage.stripAppOrder.moveGroup(groupDrag.groupID, toDropIndex: index, visibleGroupIDs: resolved.visibleGroupIDs)
+        }
+        if case .otherDisplay(let sectionID, let screen) = resolved.section {
+            stage.move(groupDrag.items, to: screen, dropIndex: nil, visible: [], raise: false)
+            notifyMovedToDisplay(sectionID)
+        }
+        if resolved.index != nil || resolved.section.displaySectionID != nil {
             onLayoutChange()
+        }
+    }
+
+    /// 挿入線を出すときと、実際に離したときで同じ位置を使う
+    private func resolveGroupDrop(
+        at point: CGPoint, for drag: DesktopPickerGroupDragSession
+    ) -> (section: SectionDrop, visibleGroupIDs: [UUID], index: Int?) {
+        let section = sectionDropOutcome(at: point, sourceSection: drag.sectionID, canMoveToDisplay: !drag.items.isEmpty)
+        let sectionID: DesktopPickerSection.ID
+        let visible: [UUID]
+        switch section {
+        case .otherDisplay(let id, _):
+            sectionID = id
+            visible = visibleGroupIDs(in: id)
+        case .sameSection:
+            sectionID = drag.sectionID
+            visible = drag.visibleGroupIDs
+        case .blockedDesktop, .none:
+            return (section, [], nil)
+        }
+        return (section, visible, groupDropIndex(at: point, dragging: drag.groupID, in: sectionID, visibleGroupIDs: visible))
+    }
+
+    private enum SectionDrop {
+        case sameSection
+        case otherDisplay(DesktopPickerSection.ID, NSScreen)
+        case blockedDesktop
+        case none
+
+        var isBlocked: Bool {
+            if case .blockedDesktop = self { return true }
+            return false
+        }
+
+        var displaySectionID: DesktopPickerSection.ID? {
+            if case .otherDisplay(let id, _) = self { return id }
+            return nil
+        }
+    }
+
+    /// その欄がいま表に出ているデスクトップなら、対応するディスプレイを返す（非表示のデスクトップや不明欄は nil）
+    private func currentDisplayScreen(for sectionID: DesktopPickerSection.ID) -> NSScreen? {
+        guard case .desktop(let spaceID) = sectionID,
+              stage.desktopDisplays?.contains(where: { $0.current == spaceID }) == true else { return nil }
+        return stage.screen(showing: spaceID)
+    }
+
+    /// ポインタの下にあるデスクトップ欄（見えている範囲だけ）
+    private func hoveredSectionID(at point: CGPoint) -> DesktopPickerSection.ID? {
+        guard listViewport.isNull || listViewport.contains(point) else { return nil }
+        return sectionDropFrames.first(where: { $0.value.contains(point) })?.key
+    }
+
+    /// ドラッグ元の欄から、ポインタの下の欄への移動がどう扱われるか（決まりは PinstageCore の WindowSwitcherSectionDrop）
+    private func sectionDropOutcome(
+        at point: CGPoint, sourceSection: DesktopPickerSection.ID, canMoveToDisplay: Bool
+    ) -> SectionDrop {
+        guard let hovered = hoveredSectionID(at: point) else { return .none }
+        if hovered == sourceSection { return .sameSection }
+        // 「デスクトップ不明」は仮想デスクトップの行き先ではない
+        guard case .desktop = hovered else { return .none }
+        let sourceScreen = canMoveToDisplay ? currentDisplayScreen(for: sourceSection) : nil
+        let hoveredScreen = currentDisplayScreen(for: hovered)
+        let outcome = WindowSwitcherSectionDrop.evaluate(
+            sourceSection: sourceSection,
+            sourceDisplay: sourceScreen.map(StageController.displayKey),
+            hoveredSection: hovered,
+            hoveredDisplay: hoveredScreen.map(StageController.displayKey)
+        )
+        switch outcome {
+        case .sameSection: return .sameSection
+        case .otherDisplay:
+            guard let hoveredScreen else { return .none }
+            return .otherDisplay(hovered, hoveredScreen)
+        case .blockedDesktop: return .blockedDesktop
+        case .none: return .none
+        }
+    }
+
+    private func visibleGroupIDs(in sectionID: DesktopPickerSection.ID) -> [UUID] {
+        guard let section = sections.first(where: { $0.id == sectionID }) else { return [] }
+        return section.appGroups.compactMap { group in
+            if group.isFramedGroup, case .group(let id) = group.id { return id }
+            return nil
+        }
+    }
+
+    private func notifyMovedToDisplay(_ sectionID: DesktopPickerSection.ID) {
+        let name = displayGroups.first(where: { $0.items.contains(where: { $0.id == sectionID }) })?.id?.title
+            ?? sections.first(where: { $0.id == sectionID })?.title
+        if let name, !name.isEmpty {
+            dragNotice = String(localized: "「\(name)」へ移動しました")
         }
     }
 
     private func groupDropIndex(
         at point: CGPoint, dragging groupID: UUID, in sectionID: DesktopPickerSection.ID, visibleGroupIDs: [UUID]
     ) -> Int? {
-        guard let from = visibleGroupIDs.firstIndex(of: groupID) else { return nil }
+        guard !visibleGroupIDs.isEmpty else { return nil }
         let rects: [(Int, CGRect)] = visibleGroupIDs.enumerated().compactMap { offset, id in
             guard let frame = appGroupDropFrames[DesktopPickerAppGroupKey(section: sectionID, groupID: id)] else { return nil }
             return (offset, frame)
@@ -595,13 +758,16 @@ final class DesktopPickerModel {
             index = rects.first(where: { point.y < $0.1.midY })?.0 ?? visibleGroupIDs.count
         } else {
             let sameRow = rects.filter { point.y >= $0.1.minY - 6 && point.y <= $0.1.maxY + 6 }
-            if !sameRow.isEmpty {
-                index = sameRow.first(where: { point.x < $0.1.midX })?.0 ?? (sameRow.last!.0 + 1)
+            if let last = sameRow.last {
+                index = sameRow.first(where: { point.x < $0.1.midX })?.0 ?? (last.0 + 1)
             } else {
                 index = rects.first(where: { point.y < $0.1.minY })?.0 ?? visibleGroupIDs.count
             }
         }
-        return (index == from || index == from + 1) ? nil : index
+        if let from = visibleGroupIDs.firstIndex(of: groupID), index == from || index == from + 1 {
+            return nil
+        }
+        return index
     }
 
     /// その位置にある、落とせるグループの項目（見えている範囲だけ）
@@ -612,21 +778,24 @@ final class DesktopPickerModel {
         return id
     }
 
-    /// スイッチャー内のウインドウ並び替え・アプリグループ移動の移動先を判定する
-    private func acceptedReorderTarget(at point: CGPoint, for drag: DesktopPickerDragSession) -> DesktopPickerReorderTarget? {
-        // 下の帯の空グループチップはスクロール外なので最優先で判定する
-        if let trayID = hiddenAppGroupTrayFrames.first(where: { $0.value.contains(point) })?.key {
-            return drag.items.contains { $0.bundleID != nil } ? .appGroup(trayID) : nil
-        }
+    /// 下の帯の空グループチップ（スクロール外なので、欄より先に判定する）
+    private func hiddenAppGroupTray(at point: CGPoint) -> UUID? {
+        hiddenAppGroupTrayFrames.first(where: { $0.value.contains(point) })?.key
+    }
+
+    /// スイッチャー内のウインドウ並び替え・アプリグループ追加の移動先を判定する（ドラッグ元と同じ欄の中だけ）
+    private func acceptedReorderTarget(
+        at point: CGPoint, for drag: DesktopPickerDragSession, in sectionID: DesktopPickerSection.ID
+    ) -> DesktopPickerReorderTarget? {
         guard listViewport.isNull || listViewport.contains(point) else { return nil }
-        if let (row, frame) = windowDropFrames.first(where: { $0.value.contains(point) }) {
+        if let (row, frame) = windowDropFrames.first(where: { $0.key.section == sectionID && $0.value.contains(point) }) {
             if case .window(let targetID) = row.item, !drag.ids.contains(targetID) {
                 let before = appearance == .list ? point.y < frame.midY : point.x < frame.midX
                 return .window(row: row, before: before)
             }
             return nil
         }
-        if let key = appGroupDropFrames.first(where: { $0.value.contains(point) })?.key {
+        if let key = appGroupDropFrames.first(where: { $0.key.section == sectionID && $0.value.contains(point) })?.key {
             return drag.items.contains { $0.bundleID != nil } ? .appGroup(key.groupID) : nil
         }
         return nil
@@ -1076,10 +1245,16 @@ final class DesktopPickerDragSession {
     let items: [WindowItem]
     /// 運ぶウインドウの見分け（元の項目を薄く描く）
     let ids: Set<AXUIElement>
+    /// ドラッグ元の欄（別ディスプレイへの移動判定用）
+    let sourceSectionID: DesktopPickerSection.ID
     /// ドラッグしているポインタの位置（DesktopPickerDrop.space の座標）
     var location: CGPoint
     /// ポインタの下の、落とせる先（ステージ帯・ウインドウセット。落とせない所では nil）
     var target: WindowSwitcherDropTarget?
+    /// ポインタの下の、別ディスプレイの現在デスクトップ欄（移動先として光らせる）
+    var targetDisplaySectionID: DesktopPickerSection.ID?
+    /// ポインタの下の、別の仮想デスクトップ欄（移動できない。禁止ポインターと案内を出す）
+    var isBlockedDesktopDrop = false
     /// ポインタの下の、並び替え・アプリグループ移動の移動先
     var reorderTarget: DesktopPickerReorderTarget?
     /// いまのデスクトップのウインドウだけか（ステージ帯・ウインドウセットへ落とせる条件）
@@ -1087,12 +1262,16 @@ final class DesktopPickerDragSession {
     /// グループに入れられる手がかり（落とせる先かを、動かすたびに引き直さないように、始めたときに 1 回だけ作る）
     @ObservationIgnored private let signatures: [WindowSignature?]
 
-    init(items: [WindowItem], location: CGPoint, canDropOnStageOrWindowSet: Bool) {
+    init(
+        items: [WindowItem], location: CGPoint, canDropOnStageOrWindowSet: Bool,
+        sourceSectionID: DesktopPickerSection.ID
+    ) {
         self.items = items
         ids = Set(items.map(\.id))
         signatures = items.map(\.signature)
         self.location = location
         self.canDropOnStageOrWindowSet = canDropOnStageOrWindowSet
+        self.sourceSectionID = sourceSectionID
     }
 
     /// その先に落とせるか（決まりは PinstageCore の WindowSwitcherDrop）
@@ -1101,22 +1280,30 @@ final class DesktopPickerDragSession {
     }
 }
 
-/// スイッチャーでアプリグループごと並べ替えるときのドラッグ状態
+/// スイッチャーでアプリグループごと並べ替え・別ディスプレイ移動するときのドラッグ状態
 @Observable
 final class DesktopPickerGroupDragSession {
     let groupID: UUID
     let groupName: String
+    let items: [WindowItem]
     let sectionID: DesktopPickerSection.ID
     let visibleGroupIDs: [UUID]
     var location: CGPoint
+    /// 挿入線を出す対象の欄（元の欄、または別ディスプレイの現在デスクトップ欄）
+    var targetSectionID: DesktopPickerSection.ID { targetDisplaySectionID ?? sectionID }
+    /// 別ディスプレイの現在デスクトップ欄に重ねているときの欄 ID（枠を光らせる）
+    var targetDisplaySectionID: DesktopPickerSection.ID?
+    /// 別の仮想デスクトップ欄の上をドラッグ中（移動できない。禁止ポインターと案内を出す）
+    var isBlockedDesktopDrop = false
     var dropIndex: Int?
 
     init(
-        groupID: UUID, groupName: String, sectionID: DesktopPickerSection.ID,
+        groupID: UUID, groupName: String, items: [WindowItem], sectionID: DesktopPickerSection.ID,
         visibleGroupIDs: [UUID], location: CGPoint
     ) {
         self.groupID = groupID
         self.groupName = groupName
+        self.items = items
         self.sectionID = sectionID
         self.visibleGroupIDs = visibleGroupIDs
         self.location = location

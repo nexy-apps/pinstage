@@ -4701,12 +4701,32 @@
         }
       }
     },
+    "「%@」へ移動しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moved to “%@”"
+          }
+        }
+      }
+    },
     "「%@」を移動しています" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moving “%@”"
+          }
+        }
+      }
+    },
+    "別の仮想デスクトップへは移動できません" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Can’t move to another virtual desktop"
           }
         }
       }
