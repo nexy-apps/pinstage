@@ -173,6 +173,26 @@ public enum WindowSwitcherLayout {
     public static let dropBarHeight: CGFloat = 34
     /// いちばん低い高さ（ウインドウが少なくても、見出しと案内が窮屈にならないように）
     public static let minimumOverviewHeight: CGFloat = 220
+    /// アプリグループの枠（ウインドウバーと同じく、グループ化したアプリを角丸の枠と見出しでまとめる）
+    public static let appGroupInset: CGFloat = 8
+    public static let appGroupTitleHeight: CGFloat = 16
+    public static let appGroupTitleSpacing: CGFloat = 6
+    public static let appGroupSpacing: CGFloat = 8
+    public static let unregisteredDividerHeight: CGFloat = 16
+
+    /// 1 つのデスクトップ内のアプリグループ／未所属／未登録のまとまり（高さ計算用）
+    public struct AppGroupBlock: Equatable, Sendable {
+        public let count: Int
+        public let isFramedGroup: Bool
+        public let hasDivider: Bool
+
+        public init(count: Int, isFramedGroup: Bool, hasDivider: Bool = false) {
+            self.count = count
+            self.isFramedGroup = isFramedGroup
+            self.hasDivider = hasDivider
+        }
+    }
+
     /// デスクトップの欄の最下部に並べるグループ: ウインドウとの間・「グループ」の小見出しの高さと、その下の間
     public static let windowSetBlockSpacing: CGFloat = 10
     public static let windowSetTitleHeight: CGFloat = 16
@@ -251,13 +271,19 @@ public enum WindowSwitcherLayout {
     public static func overviewHeight(
         for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize = .medium, sectionCounts: [Int], titledSections: Bool,
         columns: Int, maximumHeight: CGFloat, displayGroupCount: Int = 0, showsNotice: Bool = false, showsFooter: Bool = true,
-        showsDropBar: Bool = false, windowSetCounts: [Int] = [], windowSetColumns: Int = 1, appSetSections: [Bool] = []
+        showsDropBar: Bool = false, windowSetCounts: [Int] = [], windowSetColumns: Int = 1, appSetSections: [Bool] = [],
+        appGroupBlocks: [[AppGroupBlock]] = []
     ) -> CGFloat {
         var content = CGFloat(displayGroupCount) * (2 * displayGroupInset + displayTitleHeight + displayTitleSpacing)
         for (index, count) in sectionCounts.enumerated() {
             if index > 0 { content += sectionSpacing }
             if titledSections { content += sectionTitleHeight + sectionTitleSpacing }
-            content += bodyHeight(for: appearance, size: size, count: count, columns: columns)
+            let blocks = appGroupBlocks.indices.contains(index) ? appGroupBlocks[index] : []
+            if !blocks.isEmpty {
+                content += groupedBodyHeight(for: appearance, size: size, blocks: blocks, columns: columns)
+            } else {
+                content += bodyHeight(for: appearance, size: size, count: count, columns: columns)
+            }
             let windowSetCount = windowSetCounts.indices.contains(index) ? windowSetCounts[index] : 0
             content += windowSetsHeight(size: size, count: windowSetCount, columns: windowSetColumns)
             content += appSetsHeight(size: size, shows: appSetSections.indices.contains(index) && appSetSections[index])
@@ -268,6 +294,24 @@ public enum WindowSwitcherLayout {
         if showsDropBar { height += blockSpacing + dropBarHeight }
         height += blockSpacing + hintsHeight
         return min(max(height.rounded(.up), minimumOverviewHeight), max(minimumOverviewHeight, maximumHeight))
+    }
+
+    /// アプリグループ枠・区切りを含む 1 つのデスクトップの中身の高さ
+    private static func groupedBodyHeight(
+        for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize, blocks: [AppGroupBlock], columns: Int
+    ) -> CGFloat {
+        var total: CGFloat = 0
+        for (index, block) in blocks.enumerated() {
+            if index > 0 { total += appGroupSpacing }
+            if block.hasDivider { total += unregisteredDividerHeight + appGroupTitleSpacing }
+            let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: columns)
+            if block.isFramedGroup {
+                total += 2 * appGroupInset + appGroupTitleHeight + appGroupTitleSpacing + inner
+            } else {
+                total += inner
+            }
+        }
+        return total
     }
 
     /// 1 つのデスクトップの中身の高さ（見出しを除く）

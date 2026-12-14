@@ -156,16 +156,14 @@ struct DesktopPickerView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(height: Layout.emptySectionHeight)
-            } else if model.appearance == .list {
-                VStack(spacing: Layout.listRowSpacing) {
-                    rows(in: section, selection: selection)
+            } else if !section.appGroups.isEmpty {
+                VStack(alignment: .leading, spacing: Layout.appGroupSpacing) {
+                    ForEach(section.appGroups) { group in
+                        appGroupBlock(group, in: section, selection: selection)
+                    }
                 }
             } else {
-                let spacing = Layout.tileSpacing
-                let columns = Array(repeating: GridItem(.flexible(), spacing: spacing), count: model.columns)
-                LazyVGrid(columns: columns, spacing: spacing) {
-                    rows(in: section, selection: selection)
-                }
+                windowItems(section.windows, in: section, selection: selection)
             }
             if !section.windowSets.isEmpty {
                 groupsBlock(in: section, selection: selection)
@@ -364,8 +362,69 @@ struct DesktopPickerView: View {
         }
     }
 
-    private func rows(in section: DesktopPickerSection, selection: DesktopPickerRowID?) -> some View {
-        ForEach(section.windows) { window in
+    @ViewBuilder
+    private func appGroupBlock(
+        _ group: DesktopPickerAppGroup, in section: DesktopPickerSection, selection: DesktopPickerRowID?
+    ) -> some View {
+        VStack(alignment: .leading, spacing: Layout.appGroupTitleSpacing) {
+            if group.hasDivider {
+                HStack(spacing: 6) {
+                    Text(group.title ?? String(localized: "未登録"))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Rectangle()
+                        .fill(Color.secondary.opacity(0.35))
+                        .frame(height: 1)
+                }
+                .frame(height: Layout.unregisteredDividerHeight)
+            }
+            if group.isFramedGroup {
+                VStack(alignment: .leading, spacing: Layout.appGroupTitleSpacing) {
+                    Label {
+                        Text(group.title ?? "")
+                            .lineLimit(1)
+                    } icon: {
+                        Image(systemName: "folder")
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(height: Layout.appGroupTitleHeight)
+                    .accessibilityAddTraits(.isHeader)
+                    windowItems(group.windows, in: section, selection: selection)
+                }
+                .padding(Layout.appGroupInset)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.14))
+                        .allowsHitTesting(false)
+                }
+            } else {
+                windowItems(group.windows, in: section, selection: selection)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func windowItems(
+        _ windows: [WindowItem], in section: DesktopPickerSection, selection: DesktopPickerRowID?
+    ) -> some View {
+        if model.appearance == .list {
+            VStack(spacing: Layout.listRowSpacing) {
+                rows(windows, in: section, selection: selection)
+            }
+        } else {
+            let spacing = Layout.tileSpacing
+            let columns = Array(repeating: GridItem(.flexible(), spacing: spacing), count: model.columns)
+            LazyVGrid(columns: columns, spacing: spacing) {
+                rows(windows, in: section, selection: selection)
+            }
+        }
+    }
+
+    private func rows(_ windows: [WindowItem], in section: DesktopPickerSection, selection: DesktopPickerRowID?) -> some View {
+        ForEach(windows) { window in
             let row = section.rowID(window)
             DesktopPickerEntry(
                 window: window, badge: section.badges[window.id],

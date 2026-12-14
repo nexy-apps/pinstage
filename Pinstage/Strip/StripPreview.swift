@@ -58,6 +58,8 @@ enum StripPreview {
         case desktopOverview
         case desktopOverviewIcons
         case desktopOverviewThumbnails
+        case desktopOverviewAppOrder
+        case desktopOverviewIconsAppOrder
         case desktopDisplayGroups
         /// 設定の「並べ方の型」のタブ
         case layouts
@@ -141,7 +143,10 @@ enum StripPreview {
             CustomLayout(name: "左右", slots: [UnitRect(x: 0, y: 0, width: 0.4, height: 1), UnitRect(x: 0.4, y: 0, width: 0.6, height: 1)]),
             CustomLayout(name: "重ねた形", slots: [UnitRect(x: 0, y: 0, width: 0.6, height: 0.7), UnitRect(x: 0.3, y: 0.25, width: 0.7, height: 0.75), UnitRect(x: 0.1, y: 0.5, width: 0.4, height: 0.4)]),
         ]
-        let isDesktopPicker = [Screen.desktopPicker, .desktopOverview, .desktopOverviewIcons, .desktopOverviewThumbnails].contains(screen)
+        let isDesktopPicker = [
+            Screen.desktopPicker, .desktopOverview, .desktopOverviewIcons, .desktopOverviewThumbnails,
+            .desktopOverviewAppOrder, .desktopOverviewIconsAppOrder,
+        ].contains(screen)
         let scenario: Scenario = switch screen {
         case .desktopDisplayGroups: .desktopDisplayGroups
         case .strip: .appOrder
@@ -149,6 +154,13 @@ enum StripPreview {
         }
         withSample(scenario: scenario, customLayouts: layouts) { sample in
             let stage = sample.stage
+            if screen == .desktopOverviewAppOrder || screen == .desktopOverviewIconsAppOrder {
+                let files = stage.stripAppOrder.addGroup(name: "ファイル管理")
+                let communication = stage.stripAppOrder.addGroup(name: "連絡")
+                stage.stripAppOrder.move("com.apple.finder", to: .group(files), at: .last)
+                stage.stripAppOrder.move("com.apple.mail", to: .group(communication), at: .last)
+                stage.stripAppOrder.move("com.apple.Safari", to: .group(communication), at: .last)
+            }
             switch screen {
             case .windowSetEditor:
                 write(WindowSetEditorView(windowSet: sample.windowSets[1], stage: stage, onSave: { _ in }, onCancel: {}), size: nil, to: url)
@@ -156,16 +168,19 @@ enum StripPreview {
                 write(LayoutEditorView(layout: layouts[1], aspectRatio: 1.6, onSave: { _ in }, onCancel: {}), size: nil, to: url)
             case .search:
                 write(SearchView(model: SearchModel(stage: stage, screen: sample.screen)), size: SearchController.size, to: url)
-            case .desktopPicker, .desktopOverview, .desktopOverviewIcons, .desktopOverviewThumbnails, .desktopDisplayGroups:
+            case .desktopPicker, .desktopOverview, .desktopOverviewIcons, .desktopOverviewThumbnails,
+                 .desktopOverviewAppOrder, .desktopOverviewIconsAppOrder, .desktopDisplayGroups:
                 let anchored = screen == .desktopPicker
                 let appearance: WindowSwitcherSettings.Appearance = switch screen {
-                case .desktopOverviewIcons, .desktopDisplayGroups: .icons
+                case .desktopOverviewIcons, .desktopOverviewIconsAppOrder, .desktopDisplayGroups: .icons
                 case .desktopOverviewThumbnails: .thumbnails
                 // ウインドウバーのボタンから開いたときは、初期設定の見た目（アイコンだけ）
                 case .desktopPicker: .icons
                 default: .list
                 }
-                if screen == .desktopOverviewIcons { stage.windowSwitcherSettings.grouping = .flat }
+                if screen == .desktopOverviewIcons || screen == .desktopOverviewIconsAppOrder {
+                    stage.windowSwitcherSettings.grouping = .flat
+                }
                 // 画面の上の切り替えに、描いている見た目が選ばれているように
                 stage.windowSwitcherSettings.appearance = appearance
                 // ウインドウバーのボタン（デスクトップ 2）から開いたときは、そのデスクトップの最初のウインドウを選んで開く

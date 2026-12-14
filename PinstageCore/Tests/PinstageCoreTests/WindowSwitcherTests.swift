@@ -295,4 +295,24 @@ struct WindowSwitcherTests {
         #expect(!hints.trailing.contains(.keyList))
         #expect(entries.last == .keyList)
     }
+
+    @Test("アプリグループ枠や未登録区切りがある欄は、枠・見出し・区切りの分だけ高くなる")
+    func appGroupBlocksHeight() {
+        typealias Layout = WindowSwitcherLayout
+        let flat = Layout.overviewHeight(
+            for: .list, sectionCounts: [3], titledSections: true, columns: 1, maximumHeight: 2000
+        )
+        let grouped = Layout.overviewHeight(
+            for: .list, sectionCounts: [3], titledSections: true, columns: 1, maximumHeight: 2000,
+            appGroupBlocks: [[
+                .init(count: 2, isFramedGroup: true, hasDivider: false),
+                .init(count: 1, isFramedGroup: false, hasDivider: true),
+            ]]
+        )
+        let expectedDelta =
+            2 * Layout.appGroupInset + Layout.appGroupTitleHeight + Layout.appGroupTitleSpacing
+            + Layout.appGroupSpacing + Layout.unregisteredDividerHeight + Layout.appGroupTitleSpacing
+            - Layout.listRowSpacing
+        #expect(grouped == flat + expectedDelta)
+    }
 }
