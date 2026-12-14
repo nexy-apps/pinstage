@@ -303,7 +303,7 @@ private struct WindowRow: View {
                 // ウインドウバーの外（ステージ）で離したら、ステージに足す（まとめて動かしているときは、まとまりのウインドウをすべて）
                 onDropOutside: { stage.add(draggedItems, on: StageController.screenUnderPointer ?? strip.screen) },
                 // グループの行の上で離したら、そのグループに足す（同じく、まとまりのウインドウをすべて）
-                onDropOnGroup: { group in draggedItems.forEach { stage.addWindow($0, toGroup: group) } },
+                onDropOnWindowSet: { windowSet in draggedItems.forEach { stage.addWindow($0, toWindowSet: windowSet) } },
                 windowDrag: WindowDragInfo(
                     preview: { StripWindowDragPreview(title: item.displayTitle, icon: item.icon, count: draggedItems.count) },
                     canDropOnOtherStrip: canDropOnOtherStrip,
@@ -334,7 +334,7 @@ private struct WindowRow: View {
                 if isOnStage {
                     Button("ステージから外す") { stage.remove(item, on: strip.screen) }
                     // 複数を ⌘＋クリックで選んだあと、そのまま右クリックで保存できるように
-                    Button("ウインドウセットとして保存…") { stage.promptAndSaveStageAsGroup(on: strip.screen) }
+                    Button("ウインドウセットとして保存…") { stage.promptAndSaveStageAsWindowSet(on: strip.screen) }
                     Divider()
                 }
                 Button("ウインドウを閉じる") { stage.close(item) }

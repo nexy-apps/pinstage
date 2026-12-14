@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 ///
 /// - hero.png: 全体の見本（左のウインドウバーと、ステージに並べた 2 つのウインドウ）
 /// - arrange.gif: 行のクリックでそのウインドウだけを出す → ⌘＋クリックで横に足す
-/// - groups.gif: ＋ からステージをグループとして保存 → グループの行で呼び出す → ⌃⌥3 で保存したグループに戻す
+/// - windowSets.gif: ＋ からステージをグループとして保存 → グループの行で呼び出す → ⌃⌥3 で保存したグループに戻す
 /// - switcher.gif: ⌥Tab でウインドウスイッチャーを開く → Tab とスペースで 2 つ選ぶ → ↩ でステージに並べる
 enum ReadmeImages {
     /// 2 倍の画素で描く（PNG はそのまま、GIF は 1 倍にして軽くする）
@@ -33,7 +33,7 @@ enum ReadmeImages {
             write("arrange.gif", folder) { try writeGIF(scene.arrange(), to: $0) }
             write("switcher.gif", folder) { try writeGIF(scene.switcher(), to: $0) }
             // グループを足すので、最後に作る
-            write("groups.gif", folder) { try writeGIF(scene.groups(), to: $0) }
+            write("groups.gif", folder) { try writeGIF(scene.windowSets(), to: $0) }
         }
     }
 
@@ -110,7 +110,7 @@ enum ReadmeImages {
             // 行の枠（一覧の座標）を、ウインドウバーの中身の座標（左上が原点）にする。カーソルを行に置くのに使う
             let reorder = strip.windowReorder
             let rows = reorder.frames.mapValues { $0.offsetBy(dx: reorder.listFrame.minX, dy: reorder.listFrame.minY) }
-            return StripShot(image: image, frame: desk.strip, rows: rows, groups: strip.groupTargets.frames)
+            return StripShot(image: image, frame: desk.strip, rows: rows, windowSets: strip.windowSetTargets.frames)
         }
 
         /// ステージに並べた items（アプリと同じ並べ方）
@@ -179,18 +179,18 @@ enum ReadmeImages {
             return film.frames
         }
 
-        // MARK: groups.gif
+        // MARK: windowSets.gif
 
-        func groups() throws -> [GIFFrame] {
+        func windowSets() throws -> [GIFFrame] {
             let desk = desk(ReadmeImages.imageSize)
             let pair = [safari, finder]
-            let develop = sample.groups[0]
+            let develop = sample.windowSets[0]
             let before = try strip(selection: pair, on: desk)
             // ＋ から保存したグループ（本物には保存しない）
-            var saved: StageGroup?
+            var saved: WindowSet?
             sample.stage.editPreviewLibrary { library in
-                let content = StageGroup.Content(members: pair.compactMap(\.signature), layout: .builtIn(.auto), displayID: nil)
-                saved = library.addGroup(name: nil, defaultPrefix: .group, content: content)
+                let content = WindowSet.Content(members: pair.compactMap(\.signature), layout: .builtIn(.auto), displayID: nil)
+                saved = library.addWindowSet(name: nil, defaultPrefix: .windowSet, content: content)
             }
             guard let saved else { throw CocoaError(.fileWriteUnknown) }
             let afterSave = try strip(selection: pair, on: desk)
@@ -199,14 +199,14 @@ enum ReadmeImages {
             let pairWindows = placed(pair, on: desk)
             let developWindows = placed([safari, mail], on: desk, layout: develop.layout)
             // グループの見出しの ＋ と、そこから開くメニュー（highlighted: 選んでいる項目）
-            let plus = before.groupHeaderButton(above: develop.id)
+            let plus = before.windowSetHeaderButton(above: develop.id)
             let menuOrigin = CGPoint(x: plus.x - 10, y: plus.y - 14)
             let saveItem = Canvas.menuItemCenter(0, origin: menuOrigin)
             func menu(highlighted: Int?) -> (Canvas) -> Void {
                 { $0.menu(["ウインドウセットとして保存", "見えている画面を記録"], highlighted: highlighted, origin: menuOrigin) }
             }
-            let developRow = afterSave.center(ofGroup: develop.id)
-            let shortcut = "⌃⌥\(sample.stage.library.groups.firstIndex { $0.id == saved.id }.map { $0 + 1 } ?? 3)"
+            let developRow = afterSave.center(ofWindowSet: develop.id)
+            let shortcut = "⌃⌥\(sample.stage.library.windowSets.firstIndex { $0.id == saved.id }.map { $0 + 1 } ?? 3)"
             var film = Film(scene: self, size: desk.size)
 
             // 1. Safari と Finder を並べたところから、グループの見出しの ＋ へ
@@ -346,13 +346,13 @@ enum ReadmeImages {
 
     // MARK: - 写したもの
 
-    /// 写したウインドウバー（frame はキャンバスに置く枠。rows はウインドウの行の番号ごと、groups はグループごとの行の枠。
+    /// 写したウインドウバー（frame はキャンバスに置く枠。rows はウインドウの行の番号ごと、windowSets はグループごとの行の枠。
     /// 行の枠は、ウインドウバーの中身の座標で、左上が原点）
     private struct StripShot {
         let image: CGImage
         let frame: CGRect
         let rows: [Int: CGRect]
-        let groups: [UUID: CGRect]
+        let windowSets: [UUID: CGRect]
 
         /// ウインドウの行の真ん中（キャンバスの座標）
         func center(ofRow index: Int) -> CGPoint {
@@ -360,13 +360,13 @@ enum ReadmeImages {
         }
 
         /// グループの行の真ん中（キャンバスの座標）
-        func center(ofGroup id: UUID) -> CGPoint {
-            point(groups[id].map { CGPoint(x: $0.midX, y: $0.midY) })
+        func center(ofWindowSet id: UUID) -> CGPoint {
+            point(windowSets[id].map { CGPoint(x: $0.midX, y: $0.midY) })
         }
 
         /// グループの見出しの右の ＋（そのグループの行のすぐ上の行の、右端）
-        func groupHeaderButton(above id: UUID) -> CGPoint {
-            point(groups[id].map { CGPoint(x: $0.maxX - 14, y: $0.minY - 19) })
+        func windowSetHeaderButton(above id: UUID) -> CGPoint {
+            point(windowSets[id].map { CGPoint(x: $0.maxX - 14, y: $0.minY - 19) })
         }
 
         /// ウインドウバーの中身の座標を、キャンバスの座標にする（分からなければ、ウインドウバーの真ん中）

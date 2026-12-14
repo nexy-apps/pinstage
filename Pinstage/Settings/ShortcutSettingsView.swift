@@ -25,7 +25,7 @@ struct ShortcutSettingsView: View {
                     SettingTitle("切り替え", info: "ウインドウセットは、最後に呼び出したウインドウセットの次・前を呼び出します。ウインドウは、ポインタのあるディスプレイで、いま前に出しているウインドウの次・前（ウインドウバーの並び順）だけを出します。端まで行ったら反対の端に戻ります。")
                 }
                 Section {
-                    rows(for: ShortcutAction.groupActions)
+                    rows(for: ShortcutAction.windowSetActions)
                 } header: {
                     SettingTitle("ウインドウセット", info: "ウインドウバーのウインドウセットの、上から数えた番号です（かっこの中は、いまその番号にあるウインドウセット）。ウインドウセットはウインドウバーでドラッグするか、右クリックして並べ替えられます。")
                 }
@@ -57,7 +57,7 @@ struct ShortcutSettingsView: View {
             } label: {
                 HStack(spacing: 4) {
                     Text(action.title)
-                    if let name = groupName(for: action) {
+                    if let name = windowSetName(for: action) {
                         Text("（\(name)）")
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
@@ -68,9 +68,9 @@ struct ShortcutSettingsView: View {
     }
 
     /// グループを呼び出す操作なら、いまその番号にあるグループの名前（ほかの操作・その番号のグループがなければ nil）
-    private func groupName(for action: ShortcutAction) -> String? {
-        guard let index = action.groupIndex, stage.library.groups.indices.contains(index) else { return nil }
-        return stage.library.groups[index].name
+    private func windowSetName(for action: ShortcutAction) -> String? {
+        guard let index = action.windowSetIndex, stage.library.windowSets.indices.contains(index) else { return nil }
+        return stage.library.windowSets[index].name
     }
 }
 

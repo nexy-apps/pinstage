@@ -56,7 +56,7 @@ struct SwitcherSettingsView: View {
                     selection: $stage.windowSwitcherSettings.displaySize,
                     segmented: true
                 )
-                Toggle(isOn: $stage.windowSwitcherSettings.showsGroups) {
+                Toggle(isOn: $stage.windowSwitcherSettings.showsWindowSets) {
                     SettingTitle(
                         "ウインドウセットを表示",
                         info: "各デスクトップの欄のウインドウの下に、そのデスクトップのウインドウバーに並ぶウインドウセットを並べます（「まとめて表示」では、いまのデスクトップのウインドウセットをいちばん下に）。選んで ↩ かクリックすると、そのウインドウセットを呼び出します。ウインドウをドラッグして、いまのデスクトップのウインドウセットに落とすと、そのウインドウセットに足せます（オフのときは、ウインドウセットには落とせません）。開いた画面の右上でも変えられます。"

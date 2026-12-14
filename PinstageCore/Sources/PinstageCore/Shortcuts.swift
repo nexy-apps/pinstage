@@ -55,28 +55,37 @@ public enum ShortcutAction: String, CaseIterable, Codable, Sendable, Identifiabl
     case search
     case desktopList
     case toggleStrip
-    case saveStageAsGroup
-    case recordScreenAsGroup
-    case nextGroup
-    case previousGroup
+    // 保存済みのキー割り当てで使う名前は、画面やコードの改称後も同じにする。
+    case saveStageAsWindowSet = "saveStageAsGroup"
+    case recordScreenAsWindowSet = "recordScreenAsGroup"
+    case nextWindowSet = "nextGroup"
+    case previousWindowSet = "previousGroup"
     case nextWindow
     case previousWindow
-    case group1, group2, group3, group4, group5, group6, group7, group8, group9
+    case windowSet1 = "group1"
+    case windowSet2 = "group2"
+    case windowSet3 = "group3"
+    case windowSet4 = "group4"
+    case windowSet5 = "group5"
+    case windowSet6 = "group6"
+    case windowSet7 = "group7"
+    case windowSet8 = "group8"
+    case windowSet9 = "group9"
 
     public var id: String { rawValue }
 
     /// グループを呼び出す操作の、グループの番号（0 から）
-    public var groupIndex: Int? {
-        Self.groupActions.firstIndex(of: self)
+    public var windowSetIndex: Int? {
+        Self.windowSetActions.firstIndex(of: self)
     }
 
-    public static let groupActions: [ShortcutAction] = [.group1, .group2, .group3, .group4, .group5, .group6, .group7, .group8, .group9]
-    public static let stageActions: [ShortcutAction] = [.search, .desktopList, .toggleStrip, .saveStageAsGroup, .recordScreenAsGroup]
+    public static let windowSetActions: [ShortcutAction] = [.windowSet1, .windowSet2, .windowSet3, .windowSet4, .windowSet5, .windowSet6, .windowSet7, .windowSet8, .windowSet9]
+    public static let stageActions: [ShortcutAction] = [.search, .desktopList, .toggleStrip, .saveStageAsWindowSet, .recordScreenAsWindowSet]
     /// 順に切り替える操作
-    public static let cycleActions: [ShortcutAction] = [.nextGroup, .previousGroup, .nextWindow, .previousWindow]
+    public static let cycleActions: [ShortcutAction] = [.nextWindowSet, .previousWindowSet, .nextWindow, .previousWindow]
 
-    public static func group(at index: Int) -> ShortcutAction? {
-        groupActions.indices.contains(index) ? groupActions[index] : nil
+    public static func windowSet(at index: Int) -> ShortcutAction? {
+        windowSetActions.indices.contains(index) ? windowSetActions[index] : nil
     }
 
     /// 1〜9 のキーの番号（数字の順に並んでいない）と、S・Space・] ・[ のキーの番号
@@ -90,15 +99,15 @@ public enum ShortcutAction: String, CaseIterable, Codable, Sendable, Identifiabl
     /// 初期設定（検索は ⌃⌥Space、デスクトップ別の一覧は ⌥Tab、グループは ⌃⌥1〜9、ストリップは ⌃⌥S、次・前のグループは ⌃⌥] ・⌃⌥[）
     public var defaultShortcut: Shortcut? {
         let controlOption = ShortcutModifier.control.carbonValue | ShortcutModifier.option.carbonValue
-        if let index = groupIndex {
+        if let index = windowSetIndex {
             return Shortcut(keyCode: Self.digitKeyCodes[index], modifiers: controlOption, key: "\(index + 1)")
         }
         switch self {
         case .search: return Shortcut(keyCode: Self.keyCodeSpace, modifiers: controlOption, key: "Space")
         case .desktopList: return Shortcut(keyCode: Self.keyCodeTab, modifiers: ShortcutModifier.option.carbonValue, key: "⇥")
         case .toggleStrip: return Shortcut(keyCode: Self.keyCodeS, modifiers: controlOption, key: "S")
-        case .nextGroup: return Shortcut(keyCode: Self.keyCodeRightBracket, modifiers: controlOption, key: "]")
-        case .previousGroup: return Shortcut(keyCode: Self.keyCodeLeftBracket, modifiers: controlOption, key: "[")
+        case .nextWindowSet: return Shortcut(keyCode: Self.keyCodeRightBracket, modifiers: controlOption, key: "]")
+        case .previousWindowSet: return Shortcut(keyCode: Self.keyCodeLeftBracket, modifiers: controlOption, key: "[")
         // ウインドウの切り替えは、ほかのアプリ（⌃⌥←→ など）とぶつかりやすいので、初期設定では割り当てない
         default: return nil
         }

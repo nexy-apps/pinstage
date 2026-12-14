@@ -55,13 +55,13 @@ struct PersistenceTests {
     func roundTrip() throws {
         let store = temporaryStore()
         let layout = CustomLayout(name: "マイ型 1", slots: [UnitRect(x: 0, y: 0, width: 0.6, height: 1)])
-        let group = StageGroup(
+        let windowSet = WindowSet(
             name: "開発",
             members: [WindowSignature(bundleID: "com.apple.Safari", title: "資料")],
             layout: .custom(layout.id),
             displayID: "DISPLAY-UUID"
         )
-        let library = StageLibrary(groups: [group], customLayouts: [layout])
+        let library = StageLibrary(windowSets: [windowSet], customLayouts: [layout])
         try store.save(library)
         #expect(try store.load() == library)
     }
@@ -341,12 +341,12 @@ struct PinstageURLTests {
     }
 
     @Test("グループを名前で呼び出す（日本語の名前も）")
-    func group() throws {
-        let url = try #require(PinstageURL.groupURL(name: "資料 作り", scheme: PinstageURL.scheme))
-        #expect(PinstageURL.parse(url, scheme: PinstageURL.scheme) == .recallGroup("資料 作り"))
-        #expect(parse("pinstage://group/dev") == .recallGroup("dev"))
-        #expect(parse("pinstage://group/next") == .nextGroup)
-        #expect(parse("pinstage://group/previous") == .previousGroup)
+    func windowSet() throws {
+        let url = try #require(PinstageURL.windowSetURL(name: "資料 作り", scheme: PinstageURL.scheme))
+        #expect(PinstageURL.parse(url, scheme: PinstageURL.scheme) == .recallWindowSet("資料 作り"))
+        #expect(parse("pinstage://group/dev") == .recallWindowSet("dev"))
+        #expect(parse("pinstage://group/next") == .nextWindowSet)
+        #expect(parse("pinstage://group/previous") == .previousWindowSet)
         #expect(parse("pinstage://group/") == nil)
     }
 
@@ -367,15 +367,15 @@ struct PinstageURLTests {
         #expect(parse("pinstage://strip") == .strip(.toggle))
         #expect(parse("pinstage://strip/unknown") == nil)
         #expect(parse("pinstage://search") == .search)
-        #expect(parse("pinstage://save?name=%E9%96%8B%E7%99%BA") == .saveStageAsGroup(name: "開発"))
-        #expect(parse("pinstage://save") == .saveStageAsGroup(name: nil))
+        #expect(parse("pinstage://save?name=%E9%96%8B%E7%99%BA") == .saveStageAsWindowSet(name: "開発"))
+        #expect(parse("pinstage://save") == .saveStageAsWindowSet(name: nil))
     }
 
     @Test("開発のビルドなど、動いているアプリの URL スキームで読み書きする（ほかのビルドのスキームは受け取らない）")
     func otherBuildSchemes() throws {
-        let url = try #require(PinstageURL.groupURL(name: "開発", scheme: "pinstage-dev"))
+        let url = try #require(PinstageURL.windowSetURL(name: "開発", scheme: "pinstage-dev"))
         #expect(url.scheme == "pinstage-dev")
-        #expect(PinstageURL.parse(url, scheme: "pinstage-dev") == .recallGroup("開発"))
+        #expect(PinstageURL.parse(url, scheme: "pinstage-dev") == .recallWindowSet("開発"))
         #expect(PinstageURL.parse(try #require(URL(string: "pinstage-dev://strip/show")), scheme: "pinstage-dev") == .strip(.show))
         #expect(parse("pinstage-dev://group/dev") == nil)
     }
@@ -388,18 +388,18 @@ struct PinstageURLTests {
 }
 
 @Suite("グループを名前で探す")
-struct GroupLookupTests {
-    let dev = StageGroup(name: "開発", members: [], layout: .builtIn(.auto), displayID: nil)
-    let docs = StageGroup(name: "Docs", members: [], layout: .builtIn(.auto), displayID: nil)
+struct WindowSetLookupTests {
+    let dev = WindowSet(name: "開発", members: [], layout: .builtIn(.auto), displayID: nil)
+    let docs = WindowSet(name: "Docs", members: [], layout: .builtIn(.auto), displayID: nil)
 
     @Test("ID・ぴったり同じ名前・違いを除いて同じ名前の順に探す")
     func lookup() {
-        let library = StageLibrary(groups: [dev, docs])
-        #expect(library.group(matching: dev.id.uuidString)?.id == dev.id)
-        #expect(library.group(matching: "開発")?.id == dev.id)
-        #expect(library.group(matching: "ｄｏｃｓ")?.id == docs.id)
-        #expect(library.group(matching: "ない") == nil)
-        #expect(library.group(matching: "  ") == nil)
+        let library = StageLibrary(windowSets: [dev, docs])
+        #expect(library.windowSet(matching: dev.id.uuidString)?.id == dev.id)
+        #expect(library.windowSet(matching: "開発")?.id == dev.id)
+        #expect(library.windowSet(matching: "ｄｏｃｓ")?.id == docs.id)
+        #expect(library.windowSet(matching: "ない") == nil)
+        #expect(library.windowSet(matching: "  ") == nil)
     }
 }
 
@@ -429,33 +429,33 @@ struct StripAutoHideTests {
 }
 
 @Suite("グループの中身をドラッグで直す")
-struct GroupMemberEditingTests {
+struct WindowSetMemberEditingTests {
     let safari = WindowSignature(bundleID: "com.apple.Safari", title: "資料")
     let code = WindowSignature(bundleID: "com.example.editor", title: "app")
 
     func library() -> (StageLibrary, UUID, UUID) {
-        let dev = StageGroup(name: "開発", members: [safari], layout: .builtIn(.auto), displayID: nil)
-        let docs = StageGroup(name: "資料", members: [code], layout: .builtIn(.auto), displayID: nil)
-        return (StageLibrary(groups: [dev, docs]), dev.id, docs.id)
+        let dev = WindowSet(name: "開発", members: [safari], layout: .builtIn(.auto), displayID: nil)
+        let docs = WindowSet(name: "資料", members: [code], layout: .builtIn(.auto), displayID: nil)
+        return (StageLibrary(windowSets: [dev, docs]), dev.id, docs.id)
     }
 
     @Test("足す。もう入っていれば足さない")
     func add() {
         var (library, dev, _) = library()
-        let first = library.addMember(code, toGroup: dev)
-        let second = library.addMember(code, toGroup: dev)
+        let first = library.addMember(code, toWindowSet: dev)
+        let second = library.addMember(code, toWindowSet: dev)
         #expect(first)
         #expect(!second)
-        #expect(library.groups[0].members == [safari, code])
+        #expect(library.windowSets[0].members == [safari, code])
     }
 
     @Test("外す")
     func remove() {
         var (library, dev, _) = library()
-        let removed = library.removeMember(at: 0, fromGroup: dev)
-        let outOfRange = library.removeMember(at: 5, fromGroup: dev)
+        let removed = library.removeMember(at: 0, fromWindowSet: dev)
+        let outOfRange = library.removeMember(at: 5, fromWindowSet: dev)
         #expect(removed == safari)
-        #expect(library.groups[0].members.isEmpty)
+        #expect(library.windowSets[0].members.isEmpty)
         #expect(outOfRange == nil)
     }
 
@@ -464,89 +464,89 @@ struct GroupMemberEditingTests {
         var (library, dev, docs) = library()
         let moved = library.moveMember(at: 0, from: dev, to: docs)
         #expect(moved)
-        #expect(library.groups[0].members.isEmpty)
-        #expect(library.groups[1].members == [code, safari])
+        #expect(library.windowSets[0].members.isEmpty)
+        #expect(library.windowSets[1].members == [code, safari])
         // 同じグループへは移さない
         let same = library.moveMember(at: 0, from: docs, to: docs)
         #expect(!same)
         // 移す先に入っているとき
-        library.addMember(code, toGroup: dev)
+        library.addMember(code, toWindowSet: dev)
         let duplicate = library.moveMember(at: 0, from: docs, to: dev)
         #expect(duplicate)
-        #expect(library.groups[0].members == [code])
-        #expect(library.groups[1].members == [safari])
+        #expect(library.windowSets[0].members == [code])
+        #expect(library.windowSets[1].members == [safari])
     }
 }
 
 @Suite("グループの中身の並び順")
-struct GroupMemberOrderTests {
+struct WindowSetMemberOrderTests {
     let a = WindowSignature(bundleID: "a", title: "")
     let b = WindowSignature(bundleID: "b", title: "")
     let c = WindowSignature(bundleID: "c", title: "")
 
     func library() -> (StageLibrary, UUID) {
-        let group = StageGroup(name: "g", members: [a, b, c], layout: .builtIn(.auto), displayID: nil)
-        return (StageLibrary(groups: [group]), group.id)
+        let windowSet = WindowSet(name: "g", members: [a, b, c], layout: .builtIn(.auto), displayID: nil)
+        return (StageLibrary(windowSets: [windowSet]), windowSet.id)
     }
 
     @Test("入れ替える（並びの見本・2×2）")
     func swap() {
         var (library, id) = library()
-        let changed = library.reorderMember(inGroup: id, from: 0, to: 2, swap: true)
+        let changed = library.reorderMember(inWindowSet: id, from: 0, to: 2, swap: true)
         #expect(changed)
-        #expect(library.groups[0].members == [c, b, a])
+        #expect(library.windowSets[0].members == [c, b, a])
     }
 
     @Test("差し込む（横 1 列）。後ろへも前へも、指した位置に入る")
     func insert() {
         var (library, id) = library()
-        library.reorderMember(inGroup: id, from: 0, to: 2, swap: false)
-        #expect(library.groups[0].members == [b, c, a])
-        library.reorderMember(inGroup: id, from: 2, to: 0, swap: false)
-        #expect(library.groups[0].members == [a, b, c])
+        library.reorderMember(inWindowSet: id, from: 0, to: 2, swap: false)
+        #expect(library.windowSets[0].members == [b, c, a])
+        library.reorderMember(inWindowSet: id, from: 2, to: 0, swap: false)
+        #expect(library.windowSets[0].members == [a, b, c])
     }
 
     @Test("同じ位置・範囲の外では変えない")
     func noChange() {
         var (library, id) = library()
-        let same = library.reorderMember(inGroup: id, from: 1, to: 1, swap: false)
-        let outside = library.reorderMember(inGroup: id, from: 0, to: 9, swap: true)
+        let same = library.reorderMember(inWindowSet: id, from: 1, to: 1, swap: false)
+        let outside = library.reorderMember(inWindowSet: id, from: 0, to: 9, swap: true)
         #expect(!same)
         #expect(!outside)
-        #expect(library.groups[0].members == [a, b, c])
+        #expect(library.windowSets[0].members == [a, b, c])
     }
 }
 
 @Suite("ディスプレイごとのグループ")
-struct GroupsPerDisplayTests {
-    let left = StageGroup(name: "左", members: [], layout: .builtIn(.auto), displayID: "LEFT")
-    let right = StageGroup(name: "右", members: [], layout: .builtIn(.auto), displayID: "RIGHT")
-    let any = StageGroup(name: "どこでも", members: [], layout: .builtIn(.auto), displayID: nil)
-    let gone = StageGroup(name: "外したディスプレイ", members: [], layout: .builtIn(.auto), displayID: "GONE")
+struct WindowSetsPerDisplayTests {
+    let left = WindowSet(name: "左", members: [], layout: .builtIn(.auto), displayID: "LEFT")
+    let right = WindowSet(name: "右", members: [], layout: .builtIn(.auto), displayID: "RIGHT")
+    let any = WindowSet(name: "どこでも", members: [], layout: .builtIn(.auto), displayID: nil)
+    let gone = WindowSet(name: "外したディスプレイ", members: [], layout: .builtIn(.auto), displayID: "GONE")
 
-    var library: StageLibrary { StageLibrary(groups: [left, right, any, gone]) }
+    var library: StageLibrary { StageLibrary(windowSets: [left, right, any, gone]) }
 
     @Test("そのディスプレイのグループと、ディスプレイを決めていないグループを並べる。並び順は全体のまま")
     func perDisplay() {
         let connected: Set<String> = ["LEFT", "RIGHT"]
-        let onRight = library.groups(forDisplay: "RIGHT", connected: connected, isPrimary: false).map(\.name)
+        let onRight = library.windowSets(forDisplay: "RIGHT", connected: connected, isPrimary: false).map(\.name)
         #expect(onRight == ["右", "どこでも"])
     }
 
     @Test("つながっていないディスプレイのグループは、メインのディスプレイに並べる")
     func disconnected() {
         let connected: Set<String> = ["LEFT", "RIGHT"]
-        let onLeft = library.groups(forDisplay: "LEFT", connected: connected, isPrimary: true).map(\.name)
+        let onLeft = library.windowSets(forDisplay: "LEFT", connected: connected, isPrimary: true).map(\.name)
         #expect(onLeft == ["左", "どこでも", "外したディスプレイ"])
     }
 }
 
 @Suite("デスクトップごとのグループ")
-struct GroupsPerDesktopTests {
-    let here = StageGroup(name: "ここ", members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-1")
-    let there = StageGroup(name: "あちら", members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-2")
-    let everywhere = StageGroup(name: "どこでも", members: [], layout: .builtIn(.auto), displayID: nil)
-    let removed = StageGroup(name: "消したデスクトップ", members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-GONE")
+struct WindowSetsPerDesktopTests {
+    let here = WindowSet(name: "ここ", members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-1")
+    let there = WindowSet(name: "あちら", members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-2")
+    let everywhere = WindowSet(name: "どこでも", members: [], layout: .builtIn(.auto), displayID: nil)
+    let removed = WindowSet(name: "消したデスクトップ", members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-GONE")
     let known: Set<String> = ["DESK-1", "DESK-2"]
 
     @Test("そのデスクトップのグループと、すべてのデスクトップのグループを出す")
@@ -570,31 +570,35 @@ struct GroupsPerDesktopTests {
     func legacyFile() throws {
         let json = #"{"version":1,"groups":[{"id":"6F9619FF-8B86-D011-B42D-00C04FC964FF","name":"前の版","members":[],"layout":{"builtIn":{"_0":"auto"}}}],"customLayouts":[]}"#
         let library = try JSONDecoder().decode(StageLibrary.self, from: Data(json.utf8))
-        #expect(library.groups.first?.desktopID == nil)
-        #expect(library.groups.first?.isShown(onDesktop: "DESK-1", knownDesktops: known) == true)
+        #expect(library.windowSets.first?.desktopID == nil)
+        #expect(library.windowSets.first?.isShown(onDesktop: "DESK-1", knownDesktops: known) == true)
+        let encoded = try JSONEncoder().encode(library)
+        let saved = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        #expect(saved["groups"] != nil)
+        #expect(saved["windowSets"] == nil)
     }
 
     @Test("出すデスクトップを変えられる。保存しても残る")
     func setDesktop() throws {
-        var library = StageLibrary(groups: [everywhere])
-        let changed = library.setDesktop("DESK-2", ofGroup: everywhere.id)
+        var library = StageLibrary(windowSets: [everywhere])
+        let changed = library.setDesktop("DESK-2", ofWindowSet: everywhere.id)
         #expect(changed)
         // 同じなら変えない
-        let unchanged = library.setDesktop("DESK-2", ofGroup: everywhere.id)
+        let unchanged = library.setDesktop("DESK-2", ofWindowSet: everywhere.id)
         #expect(!unchanged)
         let decoded = try JSONDecoder().decode(StageLibrary.self, from: JSONEncoder().encode(library))
-        #expect(decoded.groups.first?.desktopID == "DESK-2")
-        let cleared = library.setDesktop(nil, ofGroup: everywhere.id)
+        #expect(decoded.windowSets.first?.desktopID == "DESK-2")
+        let cleared = library.setDesktop(nil, ofWindowSet: everywhere.id)
         #expect(cleared)
-        #expect(library.groups.first?.desktopID == nil)
+        #expect(library.windowSets.first?.desktopID == nil)
     }
 
     @Test("グループの中身を作り直すと、出すデスクトップも、作り直したデスクトップになる")
     func contentCarriesDesktop() {
-        var library = StageLibrary(groups: [everywhere])
-        library.setContent(StageGroup.Content(members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-1"), ofGroup: everywhere.id)
-        #expect(library.groups.first?.desktopID == "DESK-1")
-        let added = library.addGroup(name: nil, defaultPrefix: .testGroup, content: StageGroup.Content(members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-2"))
+        var library = StageLibrary(windowSets: [everywhere])
+        library.setContent(WindowSet.Content(members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-1"), ofWindowSet: everywhere.id)
+        #expect(library.windowSets.first?.desktopID == "DESK-1")
+        let added = library.addWindowSet(name: nil, defaultPrefix: .testWindowSet, content: WindowSet.Content(members: [], layout: .builtIn(.auto), displayID: nil, desktopID: "DESK-2"))
         #expect(added.desktopID == "DESK-2")
     }
 }
@@ -628,7 +632,7 @@ struct RecordedArrangementTests {
     @Test("グループの見本は、記録した枠で描く")
     func preview() {
         let slots = [UnitRect(x: 0, y: 0, width: 0.5, height: 0.5), UnitRect(x: 0.3, y: 0.3, width: 0.6, height: 0.6)]
-        let preview = GroupPreview.slots(count: 2, layout: .recorded(slots), customLayouts: [])
+        let preview = WindowSetPreview.slots(count: 2, layout: .recorded(slots), customLayouts: [])
         #expect(preview == slots)
     }
 

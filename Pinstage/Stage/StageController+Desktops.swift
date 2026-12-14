@@ -43,7 +43,7 @@ extension StageController {
     }
 
     /// ウインドウバーはその画面のデスクトップ順。メインにだけ出す設定とショートカットでは、全画面を含む。
-    func desktopListGroups(on screen: NSScreen, for surface: DesktopListSurface) -> [DesktopSpaceGroup] {
+    func desktopListDisplayGroups(on screen: NSScreen, for surface: DesktopListSurface) -> [DesktopSpaceGroup] {
         guard isTrusted, let desktopDisplays else { return [] }
         let display = SkyLight.display(forKey: Self.displayKey(screen), in: desktopDisplays)
         let allDisplays = surface == .switcher || stripSettings.displays == .mainOnly
@@ -104,7 +104,7 @@ extension StageController {
     /// - Parameters:
     ///   - desktop: 選んだ欄のデスクトップ（まとめて表示などで分からなければ nil）
     ///   - fallback: グループの覚えたディスプレイがつながっていないときに出すディスプレイ
-    func recallFromDesktopList(_ group: StageGroup, on desktop: UInt64?, fallback: NSScreen) {
+    func recallFromDesktopList(_ windowSet: WindowSet, on desktop: UInt64?, fallback: NSScreen) {
         Task { @MainActor in
             if let desktop, !SkyLight.currentSpaces().contains(desktop), let screen = screen(showing: desktop) {
                 await DesktopSwitch.run(
@@ -112,18 +112,18 @@ extension StageController {
                     trace: "スイッチャーからデスクトップへ（ウインドウセット）",
                     fallbackNote: "そのまま呼び出す"
                 ) { _ in
-                    await recall(group, fallback: screen)
+                    await recall(windowSet, fallback: screen)
                 }
             } else {
-                await recall(group, fallback: fallback)
+                await recall(windowSet, fallback: fallback)
             }
         }
     }
 
     /// そのデスクトップのウインドウバーに並ぶグループ（スイッチャーの、そのデスクトップの欄の最下部に並べる）
-    func groups(onDesktop desktop: UInt64) -> [StageGroup] {
+    func windowSets(onDesktop desktop: UInt64) -> [WindowSet] {
         guard let screen = screen(showing: desktop) else { return [] }
-        return groups(on: screen, desktop: desktop)
+        return windowSets(on: screen, desktop: desktop)
     }
 
     /// そのデスクトップのあるディスプレイ（デスクトップがすべてのディスプレイにまたがる設定では、メインのディスプレイ）

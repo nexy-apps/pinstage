@@ -16,7 +16,7 @@ struct StripDesktopList: View {
 
     var body: some View {
         if stage.stripSettings.showsDesktopList {
-            let groups = stage.desktopListGroups(on: strip.screen, for: .windowBar)
+            let groups = stage.desktopListDisplayGroups(on: strip.screen, for: .windowBar)
             if !groups.isEmpty {
                 buttons(groups, presentation: stage.stripSettings.desktopButtons.presentation(isCompact: strip.isCompact))
             }

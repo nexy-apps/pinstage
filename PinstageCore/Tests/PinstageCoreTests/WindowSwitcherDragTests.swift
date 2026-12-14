@@ -40,33 +40,33 @@ struct WindowSwitcherDragTests {
     @Test("落とせる先: ステージとグループ。何もない所・ほかのデスクトップの欄は落とせない")
     func accepts() {
         let signature = WindowSignature(bundleID: "com.apple.Safari", title: "資料")
-        let group = WindowSwitcherDropTarget.group(UUID())
+        let windowSet = WindowSwitcherDropTarget.windowSet(UUID())
         #expect(WindowSwitcherDrop.accepts(.stage, carried: [signature]))
-        #expect(WindowSwitcherDrop.accepts(group, carried: [signature, nil]))
+        #expect(WindowSwitcherDrop.accepts(windowSet, carried: [signature, nil]))
         #expect(!WindowSwitcherDrop.accepts(nil, carried: [signature]))
         // 運んでいるものがない・グループに入れられるものがない
         #expect(!WindowSwitcherDrop.accepts(.stage, carried: []))
         #expect(WindowSwitcherDrop.accepts(.stage, carried: [nil]))
-        #expect(!WindowSwitcherDrop.accepts(group, carried: [nil]))
+        #expect(!WindowSwitcherDrop.accepts(windowSet, carried: [nil]))
     }
 
     @Test("グループに足す: もう入っているもの・重なったものは足さない（運んだ順）")
-    func addToGroup() {
+    func addToWindowSet() {
         let safari = WindowSignature(bundleID: "com.apple.Safari", title: "資料")
         let notes = WindowSignature(bundleID: "com.apple.Notes", title: "メモ")
         let code = WindowSignature(bundleID: "com.example.editor", title: "app")
-        var library = StageLibrary(groups: [StageGroup(name: "作業", members: [safari], layout: .builtIn(.auto), displayID: nil)])
-        let id = library.groups[0].id
-        let added = library.addMembers([notes, safari], toGroup: id)
+        var library = StageLibrary(windowSets: [WindowSet(name: "作業", members: [safari], layout: .builtIn(.auto), displayID: nil)])
+        let id = library.windowSets[0].id
+        let added = library.addMembers([notes, safari], toWindowSet: id)
         #expect(added == 1)
-        #expect(library.groups[0].members == [safari, notes])
-        let again = library.addMembers([safari, notes], toGroup: id)
+        #expect(library.windowSets[0].members == [safari, notes])
+        let again = library.addMembers([safari, notes], toWindowSet: id)
         #expect(again == 0)
-        #expect(library.groups[0].members == [safari, notes])
-        let deduped = library.addMembers([code, notes, code], toGroup: id)
+        #expect(library.windowSets[0].members == [safari, notes])
+        let deduped = library.addMembers([code, notes, code], toWindowSet: id)
         #expect(deduped == 1)
-        #expect(library.groups[0].members == [safari, notes, code])
-        let unknown = library.addMembers([code], toGroup: UUID())
+        #expect(library.windowSets[0].members == [safari, notes, code])
+        let unknown = library.addMembers([code], toWindowSet: UUID())
         #expect(unknown == 0)
     }
 

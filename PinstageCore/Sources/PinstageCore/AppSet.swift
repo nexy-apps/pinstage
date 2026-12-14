@@ -78,9 +78,9 @@ extension StageLibrary {
     /// アプリの一覧を足す（名前が空なら「アプリ一覧 1」のような仮の名前）。足した一覧を返す
     /// - Parameter defaultPrefix: 仮の名前の頭（アプリの側で、画面の言語に訳したもの）
     @discardableResult
-    public mutating func addAppSet(name: String?, defaultPrefix: GroupNaming.Prefix, apps: [AppSet.App]) -> AppSet {
+    public mutating func addAppSet(name: String?, defaultPrefix: SavedItemNaming.Prefix, apps: [AppSet.App]) -> AppSet {
         let set = AppSet(
-            name: name.flatMap(GroupNaming.normalized) ?? nextAppSetName(prefix: defaultPrefix),
+            name: name.flatMap(SavedItemNaming.normalized) ?? nextAppSetName(prefix: defaultPrefix),
             apps: apps
         )
         appSets.append(set)
@@ -88,8 +88,8 @@ extension StageLibrary {
     }
 
     /// 仮の名前（アプリ一覧 1・アプリ一覧 2 …）
-    public func nextAppSetName(prefix: GroupNaming.Prefix) -> String {
-        GroupNaming.nextName(prefix: prefix, existing: appSets.map(\.name))
+    public func nextAppSetName(prefix: SavedItemNaming.Prefix) -> String {
+        SavedItemNaming.nextName(prefix: prefix, existing: appSets.map(\.name))
     }
 
     /// 一覧のアプリを入れ替える（名前と並び順はそのまま）。入れ替えたら true
@@ -103,7 +103,7 @@ extension StageLibrary {
     /// 一覧の名前を変える（空の名前には変えない）。変えたら true
     @discardableResult
     public mutating func renameAppSet(_ id: UUID, to name: String) -> Bool {
-        guard let name = GroupNaming.normalized(name), let index = appSets.firstIndex(where: { $0.id == id }) else { return false }
+        guard let name = SavedItemNaming.normalized(name), let index = appSets.firstIndex(where: { $0.id == id }) else { return false }
         appSets[index].name = name
         return true
     }

@@ -177,19 +177,19 @@ final class StripManager {
         let now = ProcessInfo.processInfo.systemUptime
         let separateSpaces = NSScreen.screensHaveSeparateSpaces
         var outcomes: [DesktopAttribution.Outcome] = []
-        let groups = Dictionary(grouping: strips, by: \.displayKey)
-        for key in groups.keys.sorted() {
-            guard let group = groups[key] else { continue }
-            var desktops = group.map(\.desktop)
+        let windowSets = Dictionary(grouping: strips, by: \.displayKey)
+        for key in windowSets.keys.sorted() {
+            guard let windowSet = windowSets[key] else { continue }
+            var desktops = windowSet.map(\.desktop)
             outcomes.append(DesktopAttribution.update(
                 &desktops,
-                isOnScreen: group.map { $0.isOnScreen(in: snapshot.ownWindowNumbers, at: now) },
-                isOnActiveSpace: group.map(\.isOnActiveSpace),
+                isOnScreen: windowSet.map { $0.isOnScreen(in: snapshot.ownWindowNumbers, at: now) },
+                isOnActiveSpace: windowSet.map(\.isOnActiveSpace),
                 disagreeingSince: &disagreeingSince[key],
                 windows: snapshot.windows(onDisplay: key, separateSpaces: separateSpaces),
                 at: now
             ))
-            for (strip, desktop) in zip(group, desktops) {
+            for (strip, desktop) in zip(windowSet, desktops) {
                 strip.remember(desktop)
             }
         }

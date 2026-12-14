@@ -137,13 +137,13 @@ extension ShortcutAction {
         case .search: "ウインドウ・ウインドウセットを検索"
         case .desktopList: "ウインドウスイッチャーを開く"
         case .toggleStrip: "ウインドウバーを出す・隠す"
-        case .saveStageAsGroup: "ウインドウセットとして保存"
-        case .recordScreenAsGroup: "見えている画面をウインドウセットとして記録"
-        case .nextGroup: "次のウインドウセットを呼び出す"
-        case .previousGroup: "前のウインドウセットを呼び出す"
+        case .saveStageAsWindowSet: "ウインドウセットとして保存"
+        case .recordScreenAsWindowSet: "見えている画面をウインドウセットとして記録"
+        case .nextWindowSet: "次のウインドウセットを呼び出す"
+        case .previousWindowSet: "前のウインドウセットを呼び出す"
         case .nextWindow: "次のウインドウを出す"
         case .previousWindow: "前のウインドウを出す"
-        default: "\((groupIndex ?? 0) + 1) 番目のウインドウセットを呼び出す"
+        default: "\((windowSetIndex ?? 0) + 1) 番目のウインドウセットを呼び出す"
         }
     }
 

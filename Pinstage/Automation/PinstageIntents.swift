@@ -5,11 +5,13 @@ import PinstageCore
 // 「ショートカット」アプリの「オートメーション」（時刻・アプリの起動・ディスプレイの接続・集中モードなど）と組み合わせて、
 // 自動で動かせる。Siri・Spotlight からも呼び出せる。操作は AutomationCenter（URL と同じ）を通して行う。
 
-// MARK: - グループ
+// MARK: - ウインドウセット
+
+// 既存の「ショートカット」が参照する型名と引数名は、公開済みの識別子として残す。
 
 /// 「ショートカット」アプリで選べるグループ
 nonisolated struct GroupEntity: AppEntity {
-    // 見出しの「グループ」（英語は Groups）と訳し分けるため、1 つを指すキーにする（DisplayNames の singleGroupWord と同じ）
+    // 見出しの複数形と訳し分けるため、1 つを指すキーにする。
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("ウインドウセット（1 つ）", defaultValue: "ウインドウセット"))
     static let defaultQuery = GroupEntityQuery()
 
@@ -24,16 +26,16 @@ nonisolated struct GroupEntity: AppEntity {
 /// 「ショートカット」アプリに、グループの一覧を渡す（動いていなければ、保存したファイルから読む）
 nonisolated struct GroupEntityQuery: EntityQuery {
     func entities(for identifiers: [UUID]) async throws -> [GroupEntity] {
-        await Self.allGroups().filter { identifiers.contains($0.id) }
+        await Self.allWindowSets().filter { identifiers.contains($0.id) }
     }
 
     func suggestedEntities() async throws -> [GroupEntity] {
-        await Self.allGroups()
+        await Self.allWindowSets()
     }
 
     @MainActor
-    static func allGroups() -> [GroupEntity] {
-        AutomationCenter.savedItems(\.groups).map { GroupEntity(id: $0.id, name: $0.name) }
+    static func allWindowSets() -> [GroupEntity] {
+        AutomationCenter.savedItems(\.windowSets).map { GroupEntity(id: $0.id, name: $0.name) }
     }
 }
 
@@ -84,7 +86,7 @@ struct RecallGroupIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        try await AutomationCenter.waitForShared().perform(.recallGroup(group.id.uuidString))
+        try await AutomationCenter.waitForShared().perform(.recallWindowSet(group.id.uuidString))
         return .result()
     }
 }
@@ -162,7 +164,7 @@ struct SaveStageAsGroupIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        try await AutomationCenter.waitForShared().perform(.saveStageAsGroup(name: name))
+        try await AutomationCenter.waitForShared().perform(.saveStageAsWindowSet(name: name))
         return .result()
     }
 }

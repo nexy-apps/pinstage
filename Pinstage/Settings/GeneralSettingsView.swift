@@ -71,8 +71,8 @@ struct GeneralSettingsView: View {
 
             Section("ウインドウセット") {
                 Toggle(isOn: Binding(
-                    get: { stage.confirmsGroupDissolution },
-                    set: { stage.confirmsGroupDissolution = $0 }
+                    get: { stage.confirmsWindowSetDissolution },
+                    set: { stage.confirmsWindowSetDissolution = $0 }
                 )) {
                     SettingTitle(
                         "ウインドウセットを解消する前に確かめる",

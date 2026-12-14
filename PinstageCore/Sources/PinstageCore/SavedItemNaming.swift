@@ -1,5 +1,5 @@
 /// グループと型の仮の名前
-public enum GroupNaming {
+public enum SavedItemNaming {
     /// 仮の名前の頭（「グループ」「マイ型」など）。画面の言葉なので、アプリの側で訳したものを渡す（Pin シリーズの決まり 16 の節）
     public struct Prefix: Sendable {
         /// 新しく付ける名前の頭（いまの画面の言語のもの）

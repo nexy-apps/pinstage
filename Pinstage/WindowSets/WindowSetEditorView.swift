@@ -2,20 +2,20 @@ import AppKit
 import PinstageCore
 import SwiftUI
 
-/// グループの編集画面（名前・中身・並べ方・出すディスプレイ）
+/// ウインドウセットの編集画面（名前・中身・並べ方・出すディスプレイ）
 ///
 /// 中身の並び順は、並べたときの順番（後ろほど前面。型の枠の番号と同じ）。
-struct GroupEditorView: View {
+struct WindowSetEditorView: View {
     let stage: StageController
-    let onSave: (StageGroup) -> Void
+    let onSave: (WindowSet) -> Void
     let onCancel: () -> Void
-    @State private var group: StageGroup
-    /// 開いたときのメンバーの数（外して空にしたときは、保存でグループを解消するので、保存できるようにする）
+    @State private var windowSet: WindowSet
+    /// 開いたときのメンバーの数（外して空にしたときは、保存でウインドウセットを解消するので、保存できるようにする）
     private let originalMemberCount: Int
 
-    init(group: StageGroup, stage: StageController, onSave: @escaping (StageGroup) -> Void, onCancel: @escaping () -> Void) {
-        _group = State(initialValue: group)
-        originalMemberCount = group.members.count
+    init(windowSet: WindowSet, stage: StageController, onSave: @escaping (WindowSet) -> Void, onCancel: @escaping () -> Void) {
+        _windowSet = State(initialValue: windowSet)
+        originalMemberCount = windowSet.members.count
         self.stage = stage
         self.onSave = onSave
         self.onCancel = onCancel
@@ -25,13 +25,13 @@ struct GroupEditorView: View {
     private var addableWindows: [WindowItem] {
         stage.visibleWindows.filter { window in
             guard let signature = window.signature else { return false }
-            return !group.members.contains(signature)
+            return !windowSet.members.contains(signature)
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            TextField("ウインドウセットの名前", text: $group.name)
+            TextField("ウインドウセットの名前", text: $windowSet.name)
                 .textFieldStyle(.roundedBorder)
                 .frame(maxWidth: 280)
 
@@ -40,9 +40,9 @@ struct GroupEditorView: View {
                     .frame(minWidth: 320)
                 VStack(alignment: .leading, spacing: 10) {
                     Text("並びの見本").font(.caption).foregroundStyle(.secondary)
-                    GroupMap(
-                        slots: GroupPreview.slots(for: group, customLayouts: stage.library.customLayouts),
-                        members: group.members,
+                    WindowSetMap(
+                        slots: WindowSetPreview.slots(for: windowSet, customLayouts: stage.library.customLayouts),
+                        members: windowSet.members,
                         running: stage.runningBundleIDs
                     )
                     .frame(width: 200, height: 125)
@@ -51,7 +51,7 @@ struct GroupEditorView: View {
                 .frame(width: 220)
             }
 
-            EditorFooter(canSave: !group.members.isEmpty || originalMemberCount > 0, onCancel: onCancel) { onSave(group) }
+            EditorFooter(canSave: !windowSet.members.isEmpty || originalMemberCount > 0, onCancel: onCancel) { onSave(windowSet) }
         }
         .padding(16)
         .frame(width: 600)
@@ -62,7 +62,7 @@ struct GroupEditorView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("中身（上から順に並べる。下ほど前面）").font(.caption).foregroundStyle(.secondary)
             List {
-                ForEach(Array(group.members.enumerated()), id: \.offset) { index, member in
+                ForEach(Array(windowSet.members.enumerated()), id: \.offset) { index, member in
                     HStack(spacing: 8) {
                         Text("\(index + 1)")
                             .font(.caption.monospacedDigit())
@@ -77,7 +77,7 @@ struct GroupEditorView: View {
                         }
                         Spacer()
                         Button {
-                            group.members.remove(at: index)
+                            windowSet.members.remove(at: index)
                         } label: {
                             Image(systemName: "minus.circle.fill").foregroundStyle(.secondary)
                         }
@@ -86,12 +86,12 @@ struct GroupEditorView: View {
                     }
                 }
                 .onMove { source, destination in
-                    group.members.move(fromOffsets: source, toOffset: destination)
+                    windowSet.members.move(fromOffsets: source, toOffset: destination)
                 }
             }
             .frame(height: 220)
             .overlay {
-                if group.members.isEmpty {
+                if windowSet.members.isEmpty {
                     Text("ウインドウがありません").foregroundStyle(.secondary)
                 }
             }
@@ -102,7 +102,7 @@ struct GroupEditorView: View {
                 }
                 ForEach(addableWindows) { window in
                     Button {
-                        if let signature = window.signature { group.members.append(signature) }
+                        if let signature = window.signature { windowSet.members.append(signature) }
                     } label: {
                         if let icon = window.icon {
                             Label { Text("\(window.displayTitle)（\(window.appName)）") } icon: { Image(nsImage: icon) }
@@ -125,7 +125,7 @@ struct GroupEditorView: View {
     /// 並べ方・出すディスプレイ
     private var layoutControls: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker("並べ方", selection: $group.layout) {
+            Picker("並べ方", selection: $windowSet.layout) {
                 ForEach(LayoutKind.allCases) { kind in
                     Text(kind.title).tag(LayoutChoice.builtIn(kind))
                 }
@@ -135,19 +135,19 @@ struct GroupEditorView: View {
                         Text(custom.name).tag(LayoutChoice.custom(custom.id))
                     }
                 }
-                // 見えている画面を記録したグループは、その配置のまま選べるようにしておく
-                if case .recorded = group.layout {
+                // 見えている画面を記録したウインドウセットは、その配置のまま選べるようにしておく
+                if case .recorded = windowSet.layout {
                     Divider()
-                    Text(LayoutChoice.recordedTitle).tag(group.layout)
+                    Text(LayoutChoice.recordedTitle).tag(windowSet.layout)
                 }
             }
-            Picker("ディスプレイ", selection: $group.displayID) {
+            Picker("ディスプレイ", selection: $windowSet.displayID) {
                 Text("ポインタのあるディスプレイ").tag(String?.none)
                 ForEach(NSScreen.screens, id: \.displayUUID) { screen in
                     Text(screen.localizedName).tag(screen.displayUUID)
                 }
                 // 覚えているディスプレイがつながっていなければ、そのまま選べるようにしておく
-                if let id = group.displayID, NSScreen.screen(withDisplayUUID: id) == nil {
+                if let id = windowSet.displayID, NSScreen.screen(withDisplayUUID: id) == nil {
                     Text(NSScreen.displayName(forDisplayUUID: id)).tag(String?.some(id))
                 }
             }
@@ -155,8 +155,8 @@ struct GroupEditorView: View {
     }
 }
 
-/// グループの編集画面のウインドウ（一度に 1 つ。開いている間は Dock に出す）
-final class GroupEditorWindowController {
+/// ウインドウセットの編集画面のウインドウ（一度に 1 つ。開いている間は Dock に出す）
+final class WindowSetEditorWindowController {
     private let stage: StageController
     private let window = EditorWindow()
 
@@ -164,14 +164,14 @@ final class GroupEditorWindowController {
         self.stage = stage
     }
 
-    func edit(_ group: StageGroup) {
-        let view = GroupEditorView(
-            group: group,
+    func edit(_ windowSet: WindowSet) {
+        let view = WindowSetEditorView(
+            windowSet: windowSet,
             stage: stage,
             onSave: { [weak self] edited in
                 // 外して 1 つ以下になるときは、解消するか確かめる。キャンセルしたら、編集画面を開いたままにする
-                // 出すデスクトップは、開いている間についていった先のまま（決まりは PinstageCore の updateGroup）
-                guard let self, stage.updateGroup(edited) else { return }
+                // 出すデスクトップは、開いている間についていった先のまま（決まりは PinstageCore の updateWindowSet）
+                guard let self, stage.updateWindowSet(edited) else { return }
                 window.close()
             },
             onCancel: { [weak self] in self?.window.close() }

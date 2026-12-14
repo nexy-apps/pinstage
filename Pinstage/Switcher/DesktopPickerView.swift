@@ -9,8 +9,8 @@ struct DesktopPickerView: View {
     private typealias Layout = WindowSwitcherLayout
 
     var body: some View {
-        let groups = model.displayGroups
-        let sections = groups.flatMap(\.items)
+        let windowSets = model.displayGroups
+        let sections = windowSets.flatMap(\.items)
         let target = model.selectedTarget(in: sections)
         let selection = target?.rowID
         let desktopNumbers = Dictionary(
@@ -39,8 +39,8 @@ struct DesktopPickerView: View {
                         // 枠の数はディスプレイの数だけ。別の枠にある行へもスクロールできるよう、
                         // 枠は先に並べ、枠の中のデスクトップと格子を必要な分だけ描く。
                         VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
-                            ForEach(groups) { group in
-                                displayGroup(group, selection: selection, desktopNumbers: desktopNumbers)
+                            ForEach(windowSets) { windowSet in
+                                displayGroup(windowSet, selection: selection, desktopNumbers: desktopNumbers)
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -91,15 +91,15 @@ struct DesktopPickerView: View {
 
     @ViewBuilder
     private func displayGroup(
-        _ group: DesktopPickerDisplayGroup,
+        _ windowSet: DesktopPickerDisplayGroup,
         selection: DesktopPickerRowID?, desktopNumbers: [DesktopPickerSection.ID: Int]
     ) -> some View {
         let content = LazyVStack(alignment: .leading, spacing: Layout.sectionSpacing) {
-            ForEach(group.items) { section in
+            ForEach(windowSet.items) { section in
                 desktopSection(section, number: desktopNumbers[section.id], selection: selection)
             }
         }
-        if let display = group.id {
+        if let display = windowSet.id {
             VStack(alignment: .leading, spacing: Layout.displayTitleSpacing) {
                 Label(display.title, systemImage: "display")
                     .font(.callout.weight(.semibold))
@@ -167,10 +167,10 @@ struct DesktopPickerView: View {
                     rows(in: section, selection: selection)
                 }
             }
-            if !section.groups.isEmpty {
+            if !section.windowSets.isEmpty {
                 groupsBlock(in: section, selection: selection)
-                    // ウインドウとの間を、欄の中の間（sectionTitleSpacing）より広げる（WindowSwitcherLayout.groupsHeight と同じ寸法）
-                    .padding(.top, Layout.groupBlockSpacing - Layout.sectionTitleSpacing)
+                    // ウインドウとの間を、欄の中の間（sectionTitleSpacing）より広げる（WindowSwitcherLayout.windowSetsHeight と同じ寸法）
+                    .padding(.top, Layout.windowSetBlockSpacing - Layout.sectionTitleSpacing)
             }
             if !section.appSets.isEmpty {
                 appSetsRow(in: section)
@@ -208,17 +208,17 @@ struct DesktopPickerView: View {
     private func groupsBlock(in section: DesktopPickerSection, selection: DesktopPickerRowID?) -> some View {
         let running = model.stage.runningBundleIDs
         let spacing = Layout.tileSpacing
-        return VStack(alignment: .leading, spacing: Layout.groupTitleSpacing) {
+        return VStack(alignment: .leading, spacing: Layout.windowSetTitleSpacing) {
             Label { Text("ウインドウセット") } icon: { Image(systemName: "square.stack.3d.up") }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .frame(height: Layout.groupTitleHeight)
+                .frame(height: Layout.windowSetTitleHeight)
                 .accessibilityAddTraits(.isHeader)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: model.groupColumns), spacing: spacing) {
-                ForEach(section.groups) { group in
-                    let row = section.rowID(group)
-                    DesktopPickerGroupEntry(model: model, group: group, row: row, running: running, selected: selection == row) {
-                        model.activate(group, in: section)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: spacing), count: model.windowSetColumns), spacing: spacing) {
+                ForEach(section.windowSets) { windowSet in
+                    let row = section.rowID(windowSet)
+                    DesktopPickerWindowSetEntry(model: model, windowSet: windowSet, row: row, running: running, selected: selection == row) {
+                        model.activate(windowSet, in: section)
                     }
                     .id(row)
                 }
@@ -331,10 +331,10 @@ struct DesktopPickerView: View {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
                     Text("\(model.marked.count) 個を選んでいます")
                     Text("↩ でステージに並べる・esc で選び直す").foregroundStyle(.secondary).lineLimit(1)
-                } else if case .group(let group, _) = target {
+                } else if case .windowSet(let windowSet, _) = target {
                     Image(systemName: "square.stack.3d.up").foregroundStyle(.secondary)
-                    Text(group.name).lineLimit(1)
-                    Text("\(group.members.count) 個のウインドウ・\(model.stage.layoutTitle(group.layout))")
+                    Text(windowSet.name).lineLimit(1)
+                    Text("\(windowSet.members.count) 個のウインドウ・\(model.stage.layoutTitle(windowSet.layout))")
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     Text("↩ で呼び出す")
@@ -398,9 +398,9 @@ struct DesktopPickerView: View {
 
 /// 欄の最下部に並べるグループの項目（中身のアイコン・名前・ウインドウの数を 1 行に。選んでいるときは、ウインドウの項目と同じ青い枠）。
 /// ウインドウをドラッグして落とすと、そのグループに足す（いまのデスクトップのウインドウバーに並ぶグループだけ。ドラッグの間は、落とせることを点線の枠で示す）
-private struct DesktopPickerGroupEntry: View {
+private struct DesktopPickerWindowSetEntry: View {
     let model: DesktopPickerModel
-    let group: StageGroup
+    let windowSet: WindowSet
     let row: DesktopPickerRowID
     let running: Set<String>
     let selected: Bool
@@ -408,26 +408,26 @@ private struct DesktopPickerGroupEntry: View {
     @State private var hovering = false
 
     var body: some View {
-        let droppable = model.acceptsDrop(on: group)
-        let target = WindowSwitcherDropTarget.group(group.id)
+        let droppable = model.acceptsDrop(on: windowSet)
+        let target = WindowSwitcherDropTarget.windowSet(windowSet.id)
         let accepts = droppable && model.drag?.accepts(target) == true
-        let isLit = droppable && (model.drag?.target == target || model.flashingGroup == group.id)
+        let isLit = droppable && (model.drag?.target == target || model.flashingWindowSet == windowSet.id)
         let displaySize = model.displaySize
         HStack(spacing: 8) {
-            MemberIcons(members: group.members, running: running)
-            Text(group.name)
+            MemberIcons(members: windowSet.members, running: running)
+            Text(windowSet.name)
                 .font(.callout)
                 .lineLimit(1)
             Spacer(minLength: 4)
-            Text("\(group.members.count)")
+            Text("\(windowSet.members.count)")
                 .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 6).padding(.vertical, 1)
                 .background(Capsule().fill(Color.primary.opacity(0.08)))
         }
         .padding(.horizontal, 10)
-        .frame(maxWidth: .infinity, minHeight: WindowSwitcherLayout.groupTileHeight(for: displaySize),
-               maxHeight: WindowSwitcherLayout.groupTileHeight(for: displaySize), alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: WindowSwitcherLayout.windowSetTileHeight(for: displaySize),
+               maxHeight: WindowSwitcherLayout.windowSetTileHeight(for: displaySize), alignment: .leading)
         .dropHighlight(cornerRadius: 10, isLit: isLit, accepts: accepts, selected: selected, hovering: hovering)
         .animation(.easeOut(duration: 0.2), value: isLit)
         .contentShape(Rectangle())
@@ -435,12 +435,12 @@ private struct DesktopPickerGroupEntry: View {
         .onTapGesture(perform: action)
         // 落とせる項目だけ、落とす先として枠を覚える
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: { frame in
-            if droppable { model.groupDropFrames[row] = frame } else { model.groupDropFrames[row] = nil }
+            if droppable { model.windowSetDropFrames[row] = frame } else { model.windowSetDropFrames[row] = nil }
         }
-        .onDisappear { model.groupDropFrames[row] = nil }
-        .help("「\(group.name)」を呼び出す")
+        .onDisappear { model.windowSetDropFrames[row] = nil }
+        .help("「\(windowSet.name)」を呼び出す")
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(group.name)
+        .accessibilityLabel(windowSet.name)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(.default, action)
     }
@@ -569,13 +569,13 @@ private struct DesktopPickerControls: View {
             .fixedSize()
             .help("グループ分け（⌘G で切り替え）")
             // 各デスクトップの欄にグループを並べるか（設定の「グループを表示」と同じ）
-            Toggle(isOn: Binding(get: { model.showsGroups }, set: { model.setShowsGroups($0) })) {
+            Toggle(isOn: Binding(get: { model.showsWindowSets }, set: { model.setShowsWindowSets($0) })) {
                 Image(systemName: "square.stack.3d.up")
                     .accessibilityLabel(Text("ウインドウセットを表示"))
             }
             .toggleStyle(.button)
             .fixedSize()
-            .help(model.showsGroups ? String(localized: "ウインドウセットを隠す") : String(localized: "ウインドウセットを表示"))
+            .help(model.showsWindowSets ? String(localized: "ウインドウセットを隠す") : String(localized: "ウインドウセットを表示"))
             Picker("見た目", selection: Binding(get: { model.preferredAppearance }, set: { model.setAppearance($0) })) {
                 ForEach(Array(WindowSwitcherSettings.Appearance.allCases.enumerated()), id: \.element) { index, appearance in
                     Image(systemName: appearance.symbolName)
@@ -812,7 +812,7 @@ struct DesktopPickerDragActions {
     let cancelled: () -> Void
 }
 
-/// ドラッグで落とす先の帯（ステージ）。グループへは、各デスクトップの欄のグループの項目に落とす（DesktopPickerGroupEntry）。
+/// ドラッグで落とす先の帯（ステージ）。グループへは、各デスクトップの欄のグループの項目に落とす（DesktopPickerWindowSetEntry）。
 /// ドラッグしていないときは控えめに出し、ドラッグを始めたら、落とせる所を目立たせる（ポインタの下は、さらに濃く）
 private struct DesktopPickerDropBar: View {
     let model: DesktopPickerModel

@@ -2,8 +2,8 @@ import AppKit
 import PinstageCore
 import SwiftUI
 
-/// グループの見本（呼び出したときの並び。枠ごとに、入るアプリのアイコンを描く）
-struct GroupMap: View {
+/// ウインドウセットの見本（呼び出したときの並び。枠ごとに、入るアプリのアイコンを描く）
+struct WindowSetMap: View {
     let slots: [UnitRect]
     let members: [WindowSignature]
     let running: Set<String>
@@ -13,8 +13,8 @@ struct GroupMap: View {
     var body: some View {
         GeometryReader { proxy in
             // 実際の画面と同じ横長の地を、行の幅に合わせて真ん中に置く
-            let height = min(proxy.size.height, proxy.size.width / GroupPreview.aspectRatio)
-            let width = height * GroupPreview.aspectRatio
+            let height = min(proxy.size.height, proxy.size.width / WindowSetPreview.aspectRatio)
+            let width = height * WindowSetPreview.aspectRatio
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 4)
                     .fill(Color.primary.opacity(0.06))
@@ -53,7 +53,7 @@ private struct SlotTile: View {
     }
 }
 
-/// 枠の番号ごとの色（グループの見本と、型の編集画面で、同じ番号を同じ色にする）
+/// 枠の番号ごとの色（ウインドウセットの見本と、型の編集画面で、同じ番号を同じ色にする）
 enum SlotPalette {
     private static let colors: [Color] = [.blue, .orange, .green, .purple, .pink, .teal, .yellow, .red]
 

@@ -29,13 +29,13 @@ final class AutomationCenter {
     /// 操作を行う。グループが見つからない・ステージが空のときは、理由を投げる
     func perform(_ command: PinstageCommand) async throws {
         switch command {
-        case .recallGroup(let key):
-            guard let group = stage.library.group(matching: key) else { throw AutomationError.groupNotFound(key) }
-            await stage.recall(group, fallback: StageController.screenUnderPointer)
-        case .nextGroup:
-            stage.recallAdjacentGroup(forward: true)
-        case .previousGroup:
-            stage.recallAdjacentGroup(forward: false)
+        case .recallWindowSet(let key):
+            guard let windowSet = stage.library.windowSet(matching: key) else { throw AutomationError.windowSetNotFound(key) }
+            await stage.recall(windowSet, fallback: StageController.screenUnderPointer)
+        case .nextWindowSet:
+            stage.recallAdjacentWindowSet(forward: true)
+        case .previousWindowSet:
+            stage.recallAdjacentWindowSet(forward: false)
         case .strip(let visibility):
             switch visibility {
             case .show: strips.setShown(true)
@@ -44,9 +44,9 @@ final class AutomationCenter {
             }
         case .search:
             search.show()
-        case .saveStageAsGroup(let name):
+        case .saveStageAsWindowSet(let name):
             guard let screen = StageController.screenUnderPointer,
-                  stage.saveStageAsGroup(on: screen, name: name) != nil
+                  stage.saveStageAsWindowSet(on: screen, name: name) != nil
             else { throw AutomationError.emptyStage }
         case .recallAppSet(let key):
             guard let set = stage.library.appSet(matching: key) else { throw AutomationError.appSetNotFound(key) }
@@ -74,14 +74,14 @@ final class AutomationCenter {
 
 /// 自動化で頼まれた操作ができなかった理由（「ショートカット」アプリに出す）
 enum AutomationError: LocalizedError {
-    case groupNotFound(String)
+    case windowSetNotFound(String)
     case appSetNotFound(String)
     case emptyStage
     case notReady
 
     var errorDescription: String? {
         switch self {
-        case .groupNotFound(let key): String(localized: "ウインドウセット「\(key)」が見つかりません。")
+        case .windowSetNotFound(let key): String(localized: "ウインドウセット「\(key)」が見つかりません。")
         case .appSetNotFound(let key): String(localized: "アプリ一覧「\(key)」が見つかりません。")
         case .emptyStage: String(localized: "ステージにウインドウがありません。ウインドウバーでウインドウを選んでから保存してください。")
         case .notReady: String(localized: "Pinstage の用意ができていません。少し待ってから、もう一度お試しください。")

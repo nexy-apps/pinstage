@@ -90,7 +90,7 @@ struct LayoutEditorView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             EditorFooter(canSave: !slots.isEmpty, onCancel: onCancel) {
-                let finalName = GroupNaming.normalized(name) ?? GroupNaming.Prefix.layout.current
+                let finalName = SavedItemNaming.normalized(name) ?? SavedItemNaming.Prefix.layout.current
                 onSave(CustomLayout(id: layoutID, name: finalName, slots: slots))
             }
         }

@@ -35,10 +35,10 @@ struct AutomationSettingsView: View {
             }
 
             Section {
-                ForEach(stage.library.groups) { group in
-                    URLRow(title: group.name, url: PinstageURL.groupURL(name: group.name, scheme: Self.scheme)?.absoluteString ?? "")
+                ForEach(stage.library.windowSets) { windowSet in
+                    URLRow(title: windowSet.name, url: PinstageURL.windowSetURL(name: windowSet.name, scheme: Self.scheme)?.absoluteString ?? "")
                 }
-                if stage.library.groups.isEmpty {
+                if stage.library.windowSets.isEmpty {
                     SettingsNote("ウインドウセットを保存すると、ここにウインドウセットを呼び出す URL が並びます。")
                 }
             } header: {

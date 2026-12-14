@@ -2,26 +2,26 @@ import AppKit
 import PinstageCore
 import SwiftUI
 
-struct GroupSection: View {
+struct WindowSetSection: View {
     let stage: StageController
     let shortcuts: ShortcutCenter
     let strip: StripController
     let actions: AppActions
     @State private var reorder = ReorderState()
-    /// グループの一覧の中身の高さ（多いときは、この欄だけスクロールさせる）
+    /// ウインドウセットの一覧の中身の高さ（多いときは、この欄だけスクロールさせる）
     @State private var contentHeight: CGFloat = 0
 
-    /// 横長の帯で、グループの一覧の中身の幅（多いときは、この欄だけ横にスクロールさせる）
+    /// 横長の帯で、ウインドウセットの一覧の中身の幅（多いときは、この欄だけ横にスクロールさせる）
     @State private var contentWidth: CGFloat = 0
 
-    /// このウインドウバーに並べるグループ（このディスプレイ・デスクトップのもの。並び順は全体のまま）
-    private var visibleGroups: [StageGroup] {
-        stage.groups(on: strip.screen, desktop: strip.spaceID)
+    /// このウインドウバーに並べるウインドウセット（このディスプレイ・デスクトップのもの。並び順は全体のまま）
+    private var visibleWindowSets: [WindowSet] {
+        stage.windowSets(on: strip.screen, desktop: strip.spaceID)
     }
 
-    /// グループの欄の高さの上限（ウインドウバーの高さに対する割合）。超えたらスクロールする
+    /// ウインドウセットの欄の高さの上限（ウインドウバーの高さに対する割合）。超えたらスクロールする
     private static let maximumShare: CGFloat = 0.4
-    /// 横長の帯で、グループの欄の幅の上限（ウインドウバーの幅に対する割合）
+    /// 横長の帯で、ウインドウセットの欄の幅の上限（ウインドウバーの幅に対する割合）
     private static let maximumBarShare: CGFloat = 0.3
 
     var body: some View {
@@ -32,12 +32,12 @@ struct GroupSection: View {
         }
     }
 
-    /// グループの行
-    private func rows(_ visible: [StageGroup]) -> some View {
-        ForEach(Array(visible.enumerated()), id: \.element.id) { position, group in
-            GroupRow(
-                group: group,
-                index: stage.library.groupIndex(id: group.id) ?? position,
+    /// ウインドウセットの行
+    private func rows(_ visible: [WindowSet]) -> some View {
+        ForEach(Array(visible.enumerated()), id: \.element.id) { position, windowSet in
+            WindowSetRow(
+                windowSet: windowSet,
+                index: stage.library.windowSetIndex(id: windowSet.id) ?? position,
                 position: position,
                 visibleCount: visible.count,
                 reorder: reorder, stage: stage, shortcuts: shortcuts, strip: strip, actions: actions
@@ -47,18 +47,18 @@ struct GroupSection: View {
         }
     }
 
-    /// 上下に出したとき: グループを作る ＋ と、グループを横に並べる（多いときは、この欄だけ横にスクロール）
+    /// 上下に出したとき: ウインドウセットを作る ＋ と、ウインドウセットを横に並べる（多いときは、この欄だけ横にスクロール）
     @ViewBuilder
     private var bar: some View {
-        let visible = visibleGroups
+        let visible = visibleWindowSets
         BarDivider()
-        GroupAddButton(stage: stage, screen: strip.screen)
+        WindowSetAddButton(stage: stage, screen: strip.screen)
         if !visible.isEmpty {
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
                     rows(visible)
                 }
-                .coordinateSpace(.named(ReorderState.groupSpace))
+                .coordinateSpace(.named(ReorderState.windowSetSpace))
                 .overlay(alignment: .topLeading) { DropLine(reorder: reorder, count: visible.count, layout: .columns) }
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
             }
@@ -68,33 +68,33 @@ struct GroupSection: View {
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             // 少ないときは中身の幅、多いときは上限まで（ウインドウの一覧を潰さないように）
             .frame(width: min(contentWidth, strip.visibleFrame.width * Self.maximumBarShare))
-            // スクロールで隠れたグループには落とさないよう、見えている範囲を覚える
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GroupDropTargets.space)) } action: { strip.groupTargets.viewport = $0 }
+            // スクロールで隠れたウインドウセットには落とさないよう、見えている範囲を覚える
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WindowSetDropTargets.space)) } action: { strip.windowSetTargets.viewport = $0 }
         }
     }
 
-    /// 左右に出したとき: グループを縦に並べる
+    /// 左右に出したとき: ウインドウセットを縦に並べる
     @ViewBuilder
     private var column: some View {
         let isIconOnly = strip.isCompact
         let maximum = strip.visibleFrame.height * Self.maximumShare
         VStack(alignment: .leading, spacing: 6) {
-            let visible = visibleGroups
+            let visible = visibleWindowSets
             if !isIconOnly {
-                // 見出しの右の ＋ で、グループを作る（ステージを保存・見えている画面を記録）
+                // 見出しの右の ＋ で、ウインドウセットを作る（ステージを保存・見えている画面を記録）
                 HStack(spacing: 0) {
                     SectionHeader(title: "ウインドウセット", count: visible.count)
                         .contentShape(Rectangle())
                         .desktopListContextMenu(stage: stage)
-                    GroupAddButton(stage: stage, screen: strip.screen)
+                    WindowSetAddButton(stage: stage, screen: strip.screen)
                 }
             } else {
                 Divider().padding(.horizontal, 6)
-                GroupAddButton(stage: stage, screen: strip.screen)
+                WindowSetAddButton(stage: stage, screen: strip.screen)
                     .frame(maxWidth: .infinity)
             }
             if visible.isEmpty, !isIconOnly {
-                Text(stage.library.groups.isEmpty
+                Text(stage.library.windowSets.isEmpty
                     ? String(localized: "ステージに出したウインドウを、見出しの ＋ から「セットとして保存…」で保存すると、ここに並びます")
                     : String(localized: "このデスクトップのウインドウセットはありません。ここで ＋ から保存すると、このデスクトップのウインドウセットになります"))
                     .font(.caption)
@@ -105,7 +105,7 @@ struct GroupSection: View {
                 VStack(alignment: .leading, spacing: 6) {
                     rows(visible)
                 }
-                .coordinateSpace(.named(ReorderState.groupSpace))
+                .coordinateSpace(.named(ReorderState.windowSetSpace))
                 .overlay(alignment: .topLeading) { DropLine(reorder: reorder, count: visible.count) }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
@@ -116,18 +116,18 @@ struct GroupSection: View {
             // 少ないときは中身の高さ、多いときは上限まで（ウインドウの一覧を潰さないように）
             .frame(height: min(contentHeight, maximum))
             // スクロールで隠れた行には落とさないよう、見えている範囲を覚える
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GroupDropTargets.space)) } action: { strip.groupTargets.viewport = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WindowSetDropTargets.space)) } action: { strip.windowSetTargets.viewport = $0 }
         }
     }
 }
 
-private struct GroupRow: View {
-    let group: StageGroup
+private struct WindowSetRow: View {
+    let windowSet: WindowSet
     /// 全体の並びでの番号（ショートカットの番号に使う）
     let index: Int
     /// このウインドウバーに並べている中での番号（ドラッグ・上へ下への並べ替えに使う）
     let position: Int
-    /// このウインドウバーに並べているグループの数
+    /// このウインドウバーに並べているウインドウセットの数
     let visibleCount: Int
     let reorder: ReorderState
     let stage: StageController
@@ -137,9 +137,9 @@ private struct GroupRow: View {
 
     private var screen: NSScreen { strip.screen }
 
-    /// このウインドウバーでの並びの、dropIndex の前へ移す（ショートカットの番号も変わる。ほかのディスプレイ・デスクトップのグループの並びは崩さない）
+    /// このウインドウバーでの並びの、dropIndex の前へ移す（ショートカットの番号も変わる。ほかのディスプレイ・デスクトップのウインドウセットの並びは崩さない）
     private func move(to dropIndex: Int) {
-        stage.moveGroup(from: position, dropIndex: dropIndex, on: screen, desktop: strip.spaceID)
+        stage.moveWindowSet(from: position, dropIndex: dropIndex, on: screen, desktop: strip.spaceID)
     }
 
     private var size: StripItemSize { stage.stripSettings.itemSize }
@@ -158,8 +158,8 @@ private struct GroupRow: View {
         let running = stage.runningBundleIDs
         Group {
             if strip.isCompact {
-                GroupIconTile(
-                    group: group, running: running, shortcut: shortcutLabel, isRecalling: stage.recallingGroupID == group.id,
+                WindowSetIconTile(
+                    windowSet: windowSet, running: running, shortcut: shortcutLabel, isRecalling: stage.recallingWindowSetID == windowSet.id,
                     isSmall: stage.stripSettings.iconSize == .small, splitBadge: desktopStatus.badge, memberDrag: memberDrag
                 )
             } else if strip.isHorizontal {
@@ -179,42 +179,42 @@ private struct GroupRow: View {
         .modifier(ReorderDrag(
             index: position,
             count: visibleCount,
-            space: ReorderState.groupSpace,
+            space: ReorderState.windowSetSpace,
             layout: strip.isHorizontal ? .columns : .rows,
             reorder: reorder,
             strip: strip,
-            onTap: { Task { await stage.recall(group, fallback: screen) } },
+            onTap: { Task { await stage.recall(windowSet, fallback: screen) } },
             onMove: { move(to: $0.index) }
         ))
-        // ウインドウ・ほかのグループの中身を落とす先としての枠。並べ替えのドラッグのずらしの外側で測る（内側で測ると、ドラッグしている間、枠も一緒に動く）
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GroupDropTargets.space)) } action: { strip.groupTargets.frames[group.id] = $0 }
-        .onDisappear { strip.groupTargets.frames[group.id] = nil }
+        // ウインドウ・ほかのウインドウセットの中身を落とす先としての枠。並べ替えのドラッグのずらしの外側で測る（内側で測ると、ドラッグしている間、枠も一緒に動く）
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WindowSetDropTargets.space)) } action: { strip.windowSetTargets.frames[windowSet.id] = $0 }
+        .onDisappear { strip.windowSetTargets.frames[windowSet.id] = nil }
         .help(helpText(running: running))
-        .accessibilityLabel(Text(verbatim: group.name))
+        .accessibilityLabel(Text(verbatim: windowSet.name))
         .accessibilityAddTraits(.isButton)
         .contextMenu {
-            Button("編集…") { actions.editGroup(group) }
+            Button("編集…") { actions.editWindowSet(windowSet) }
             Button("名前を変更…") {
-                if let name = TextPrompt.ask(title: "ウインドウセットの名前", defaultValue: group.name) {
-                    stage.renameGroup(group.id, to: name)
+                if let name = TextPrompt.ask(title: "ウインドウセットの名前", defaultValue: windowSet.name) {
+                    stage.renameWindowSet(windowSet.id, to: name)
                 }
             }
             layoutMenu
             desktopMenu
             // メンバーが別のデスクトップに分かれているときだけ
             if desktopStatus.isSplit {
-                Button("別のデスクトップのメンバーを外す") { stage.removeStrayMembers(ofGroup: group.id) }
+                Button("別のデスクトップのメンバーを外す") { stage.removeStrayMembers(ofWindowSet: windowSet.id) }
             }
-            Button("いまのステージで上書き保存") { stage.overwriteGroup(group.id, on: screen) }
+            Button("いまのステージで上書き保存") { stage.overwriteWindowSet(windowSet.id, on: screen) }
                 .disabled(stage.stage(on: screen).selection.isEmpty)
-            Button("見えている画面で上書き記録") { stage.rerecordGroup(group.id, on: screen) }
+            Button("見えている画面で上書き記録") { stage.rerecordWindowSet(windowSet.id, on: screen) }
             Divider()
             Button(strip.isHorizontal ? String(localized: "左へ") : String(localized: "上へ")) { move(to: position - 1) }
                 .disabled(position == 0)
             Button(strip.isHorizontal ? String(localized: "右へ") : String(localized: "下へ")) { move(to: position + 2) }
                 .disabled(position == visibleCount - 1)
             Divider()
-            Button("削除", role: .destructive) { stage.deleteGroup(group.id) }
+            Button("削除", role: .destructive) { stage.deleteWindowSet(windowSet.id) }
         }
     }
 
@@ -231,10 +231,10 @@ private struct GroupRow: View {
             if showsMap {
                 map(running: running)
                     // 行の幅いっぱいに、画面と同じ横長の形で描く（高さは上限まで）
-                    .aspectRatio(GroupPreview.aspectRatio, contentMode: .fit)
+                    .aspectRatio(WindowSetPreview.aspectRatio, contentMode: .fit)
                     .frame(maxWidth: .infinity, maxHeight: mapHeight)
             }
-            if let display = stage.displayName(for: group) {
+            if let display = stage.displayName(for: windowSet) {
                 Label(display, systemImage: "display")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -276,28 +276,28 @@ private struct GroupRow: View {
         .modifier(HoverRowBackground())
     }
 
-    /// 名前の前の印（見本を出すときはグループの印、出さないときは中身のアイコン）
+    /// 名前の前の印（見本を出すときはウインドウセットの印、出さないときは中身のアイコン）
     @ViewBuilder
     private func leadingMark(running: Set<String>, showsMap: Bool) -> some View {
         if showsMap {
             Image(systemName: "square.stack.3d.up.fill")
                 .foregroundStyle(Color.accentColor)
         } else {
-            MemberIcons(members: group.members, running: running, memberDrag: memberDrag)
+            MemberIcons(members: windowSet.members, running: running, memberDrag: memberDrag)
         }
     }
 
     private var nameText: some View {
-        Text(group.name)
+        Text(windowSet.name)
             .font(.callout)
             .lineLimit(1)
     }
 
-    /// グループの見本（呼び出したときの並び）
+    /// ウインドウセットの見本（呼び出したときの並び）
     private func map(running: Set<String>) -> some View {
-        GroupMap(
-            slots: GroupPreview.slots(for: group, customLayouts: stage.library.customLayouts),
-            members: group.members,
+        WindowSetMap(
+            slots: WindowSetPreview.slots(for: windowSet, customLayouts: stage.library.customLayouts),
+            members: windowSet.members,
             running: running,
             memberDrag: memberDrag
         )
@@ -307,15 +307,15 @@ private struct GroupRow: View {
     private static let barNameWidth: CGFloat = 120
     private static let barMapWidth: CGFloat = 150
 
-    /// 並べ方を選ぶメニュー（選ぶと、このグループの並べ方として保存し、すぐステージに映す。出したままなら並び直し、出していなければ呼び出す）
+    /// 並べ方を選ぶメニュー（選ぶと、このウインドウセットの並べ方として保存し、すぐステージに映す。出したままなら並び直し、出していなければ呼び出す）
     private var layoutMenu: some View {
         Menu("並べ方") {
-            LayoutChoiceItems(current: group.layout, customLayouts: stage.library.customLayouts) { choice in
-                stage.setLayout(choice, ofGroup: group.id, fallback: screen)
+            LayoutChoiceItems(current: windowSet.layout, customLayouts: stage.library.customLayouts) { choice in
+                stage.setLayout(choice, ofWindowSet: windowSet.id, fallback: screen)
             }
             Divider()
-            // 保存したら、このグループの並べ方にする（上の帯の並べ方のメニューの「新しい型…」と同じ編集画面）
-            Button("新しい型…") { actions.createLayoutForGroup(group.id, screen) }
+            // 保存したら、このウインドウセットの並べ方にする（上の帯の並べ方のメニューの「新しい型…」と同じ編集画面）
+            Button("新しい型…") { actions.createLayoutForWindowSet(windowSet.id, screen) }
         }
     }
 
@@ -325,45 +325,45 @@ private struct GroupRow: View {
         let name = here.flatMap { stage.desktopNames[$0]?.title }
         return Menu("出すデスクトップ") {
             Toggle(name.map { String(localized: "このデスクトップだけ（\($0)）") } ?? String(localized: "このデスクトップだけ"), isOn: Binding(
-                get: { stage.isGroup(group, onlyOnDesktop: here) },
-                set: { if $0 { stage.setDesktop(here, ofGroup: group.id) } }
+                get: { stage.isWindowSet(windowSet, onlyOnDesktop: here) },
+                set: { if $0 { stage.setDesktop(here, ofWindowSet: windowSet.id) } }
             ))
             Toggle("すべてのデスクトップ", isOn: Binding(
-                get: { group.desktopID == nil },
-                set: { if $0 { stage.setDesktop(nil, ofGroup: group.id) } }
+                get: { windowSet.desktopID == nil },
+                set: { if $0 { stage.setDesktop(nil, ofWindowSet: windowSet.id) } }
             ))
         }
-        .disabled(!stage.canAssignGroups(toDesktop: here))
+        .disabled(!stage.canAssignWindowSets(toDesktop: here))
     }
 
-    /// ウインドウ・ほかのグループの中身を、このグループに重ねているか
+    /// ウインドウ・ほかのウインドウセットの中身を、このウインドウセットに重ねているか
     private var isDropTarget: Bool {
-        strip.groupTargets.hovered == group.id
+        strip.windowSetTargets.hovered == windowSet.id
     }
 
-    /// 見本のアイコンをドラッグして、外す・ほかのグループへ移すための手がかり
+    /// 見本のアイコンをドラッグして、外す・ほかのウインドウセットへ移すための手がかり
     private var memberDrag: MemberDragContext {
-        MemberDragContext(groupID: group.id, strip: strip, stage: stage)
+        MemberDragContext(windowSetID: windowSet.id, strip: strip, stage: stage)
     }
 
-    /// このグループのショートカット（割り当てていなければ nil）
+    /// このウインドウセットのショートカット（割り当てていなければ nil）
     private var shortcutLabel: String? {
-        ShortcutAction.group(at: index).flatMap { shortcuts.shortcut(for: $0) }?.displayString
+        ShortcutAction.windowSet(at: index).flatMap { shortcuts.shortcut(for: $0) }?.displayString
     }
 
-    /// メンバーが、このグループを出すデスクトップにどれだけいるか（分かれた印）
-    private var desktopStatus: GroupDesktopStatus {
-        stage.desktopStatus(of: group)
+    /// メンバーが、このウインドウセットを出すデスクトップにどれだけいるか（分かれた印）
+    private var desktopStatus: WindowSetDesktopStatus {
+        stage.desktopStatus(of: windowSet)
     }
 
     @ViewBuilder
     private var trailing: some View {
         if let badge = desktopStatus.badge {
-            GroupSplitBadge(badge: badge, strays: strayLines) { stage.removeStrayMembers(ofGroup: group.id) }
+            WindowSetSplitBadge(badge: badge, strays: strayLines) { stage.removeStrayMembers(ofWindowSet: windowSet.id) }
         }
-        if stage.recallingGroupID == group.id {
+        if stage.recallingWindowSetID == windowSet.id {
             ProgressView().controlSize(.small)
-        } else if let action = ShortcutAction.group(at: index), let shortcut = shortcuts.shortcut(for: action) {
+        } else if let action = ShortcutAction.windowSet(at: index), let shortcut = shortcuts.shortcut(for: action) {
             Text(shortcut.displayString)
                 .font(.caption2.monospaced())
                 .foregroundStyle(.secondary)
@@ -374,12 +374,12 @@ private struct GroupRow: View {
     /// メンバーが別のデスクトップに分かれているときは、どのメンバーがどのデスクトップにいるかも添える
     private func helpText(running: Set<String>) -> String {
         let status = desktopStatus
-        let lines = group.members.enumerated().map { index, member in
+        let lines = windowSet.members.enumerated().map { index, member in
             let note = running.contains(member.bundleID) ? "" : String(localized: "（起動していません。呼び出すと起動します）")
             let desktop = status.isSplit ? desktopLabel(status, at: index).map { String(localized: "・\($0)") } ?? "" : ""
             return "\(index + 1). \(memberLabel(member))\(note)\(desktop)"
         }
-        var header = [String(localized: "\(group.name)・\(stage.layoutTitle(group.layout))")]
+        var header = [String(localized: "\(windowSet.name)・\(stage.layoutTitle(windowSet.layout))")]
         if let badge = status.badge {
             let here = status.desktopID.flatMap(stage.desktopName(forDesktopID:)) ?? String(localized: "このウインドウセットのデスクトップ")
             header.append(String(localized: "メンバーが別のデスクトップに分かれています（\(here)にいるのは \(badge)）。右クリックか印から、別のデスクトップのメンバーを外せます"))
@@ -394,7 +394,7 @@ private struct GroupRow: View {
 
     /// その番号のメンバーのいる所の名前（ポインタを乗せたときの説明・分かれた印のメニュー）。
     /// 状態は読み直したときに求めたものなので、番号が合わなければ nil
-    private func desktopLabel(_ status: GroupDesktopStatus, at index: Int) -> String? {
+    private func desktopLabel(_ status: WindowSetDesktopStatus, at index: Int) -> String? {
         guard status.members.indices.contains(index) else { return nil }
         return switch status.members[index] {
         case .desktop(let id): stage.desktopName(forDesktopID: id) ?? String(localized: "別のデスクトップ")
@@ -407,15 +407,15 @@ private struct GroupRow: View {
     private var strayLines: [String] {
         let status = desktopStatus
         return status.strayIndices.compactMap { index in
-            guard group.members.indices.contains(index), let desktop = desktopLabel(status, at: index) else { return nil }
-            return String(localized: "\(memberLabel(group.members[index]))・\(desktop)")
+            guard windowSet.members.indices.contains(index), let desktop = desktopLabel(status, at: index) else { return nil }
+            return String(localized: "\(memberLabel(windowSet.members[index]))・\(desktop)")
         }
     }
 }
 
-/// 細い帯（アイコンの並びを狭めたとき）のグループ（中身のアイコンを 2×2 で並べ、下にショートカットを添える）
-private struct GroupIconTile: View {
-    let group: StageGroup
+/// 細い帯（アイコンの並びを狭めたとき）のウインドウセット（中身のアイコンを 2×2 で並べ、下にショートカットを添える）
+private struct WindowSetIconTile: View {
+    let windowSet: WindowSet
     let running: Set<String>
     let shortcut: String?
     let isRecalling: Bool
@@ -436,7 +436,7 @@ private struct GroupIconTile: View {
                     .fill(Color.accentColor.opacity(0.15))
                     .overlay(RoundedRectangle(cornerRadius: StripStyle.cornerRadius, style: .continuous).strokeBorder(Color.accentColor.opacity(0.6)))
                 LazyVGrid(columns: [GridItem(.fixed(iconSize), spacing: 2), GridItem(.fixed(iconSize), spacing: 2)], spacing: 2) {
-                    ForEach(Array(group.members.prefix(4).enumerated()), id: \.offset) { index, member in
+                    ForEach(Array(windowSet.members.prefix(4).enumerated()), id: \.offset) { index, member in
                         MemberIcon(bundleID: member.bundleID, size: iconSize, isRunning: running.contains(member.bundleID))
                             .modifier(MemberDrag(context: memberDrag, index: index, swaps: true))
                     }
@@ -470,7 +470,7 @@ private struct GroupIconTile: View {
     }
 }
 
-/// グループの中身のアプリのアイコンを、少し重ねて並べる（大きさが「小」のとき。スイッチャーの下の帯でも使う）
+/// ウインドウセットの中身のアプリのアイコンを、少し重ねて並べる（大きさが「小」のとき。スイッチャーの下の帯でも使う）
 struct MemberIcons: View {
     let members: [WindowSignature]
     let running: Set<String>
@@ -494,7 +494,7 @@ struct MemberIcons: View {
     }
 }
 
-/// グループの行の地（ポインタを乗せたら少し濃くする）
+/// ウインドウセットの行の地（ポインタを乗せたら少し濃くする）
 private struct HoverRowBackground: ViewModifier {
     @State private var isHovering = false
 
@@ -510,9 +510,9 @@ private struct HoverRowBackground: ViewModifier {
     }
 }
 
-/// メンバーが別のデスクトップに分かれているときの印（「1/2」= このグループを出すデスクトップにいる数 / 数えた数）。
+/// メンバーが別のデスクトップに分かれているときの印（「1/2」= このウインドウセットを出すデスクトップにいる数 / 数えた数）。
 /// 押すと、別のデスクトップにいるメンバーと「別のデスクトップのメンバーを外す」を出す（勝手には直さない）
-private struct GroupSplitBadge: View {
+private struct WindowSetSplitBadge: View {
     let badge: String
     /// 別のデスクトップにいるメンバー（「Safari「資料」・デスクトップ 2」）
     let strays: [String]

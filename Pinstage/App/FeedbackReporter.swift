@@ -76,14 +76,14 @@ struct FeedbackReporter {
             // 一般（言語・ステージ・グループ）
             .init(name: "一般：言語", value: InterfaceLanguage.setting.value.reportName, initial: AppLanguage.automatic.reportName),
             .init(name: "一般：ウインドウ 1 つのときの大きさ", value: stage.singleWindowSize.reportName, initial: SingleWindowSize.default.reportName),
-            .init(name: "一般：ウインドウセットを解消する前に確かめる", value: onOff(stage.confirmsGroupDissolution),
-                  initial: onOff(GroupDissolutionSetting.initialValue)),
+            .init(name: "一般：ウインドウセットを解消する前に確かめる", value: onOff(stage.confirmsWindowSetDissolution),
+                  initial: onOff(WindowSetDissolutionSetting.initialValue)),
             // ウインドウスイッチャー
             fromSwitcher("確定のしかた") { $0.confirmation.reportName },
             fromSwitcher("グループ分け") { $0.grouping.reportName },
             fromSwitcher("見た目") { $0.appearance.reportName },
             fromSwitcher("大きさ") { $0.displaySize.reportName },
-            fromSwitcher("ウインドウセットを表示") { onOff($0.showsGroups) },
+            fromSwitcher("ウインドウセットを表示") { onOff($0.showsWindowSets) },
             fromSwitcher("アプリ一覧を表示") { onOff($0.showsAppSets) },
             // ショートカット（キーそのものは送らず、件数だけ）
             .init(name: "ショートカット：初期設定から変えたもの",
@@ -112,7 +112,7 @@ struct FeedbackReporter {
             // ほかのデスクトップのもの・最小化したものも含む（アクセシビリティの許可がないと 0）
             .init(name: "ウインドウの数", value: FeedbackContext.count(stage.windows.count)),
             .init(name: "ウインドウセット・型・アプリ一覧の数",
-                  value: "ウインドウセット \(FeedbackContext.count(stage.library.groups.count))・型 \(FeedbackContext.count(stage.library.customLayouts.count))・アプリ一覧 \(FeedbackContext.count(stage.library.appSets.count))"),
+                  value: "ウインドウセット \(FeedbackContext.count(stage.library.windowSets.count))・型 \(FeedbackContext.count(stage.library.customLayouts.count))・アプリ一覧 \(FeedbackContext.count(stage.library.appSets.count))"),
         ]
         // 効かないショートカットは、あるときだけ（操作の名前を添える。キーそのものは送らない）
         let unavailable = ShortcutAction.allCases.filter(shortcuts.unavailable.contains)

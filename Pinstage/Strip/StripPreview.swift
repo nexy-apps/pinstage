@@ -8,7 +8,7 @@ import SwiftUI
 /// 使い方:
 /// - ストリップ: Pinstage.app/Contents/MacOS/Pinstage --render-strip-preview 書き出す場所.png [見た目（grid・list・thumbnail。後ろに Small・Medium・Large を付けると大きさ。省けば小）] [幅] [場面] [辺（left・right・top・bottom）]
 ///   上下の辺では、幅は帯の長さ（省けば 1280）
-/// - ほかの画面: Pinstage.app/Contents/MacOS/Pinstage --render-view-preview 書き出す場所.png 画面（groupEditor・general など）
+/// - ほかの画面: Pinstage.app/Contents/MacOS/Pinstage --render-view-preview 書き出す場所.png 画面（windowSetEditor・general など）
 enum StripPreview {
     /// ストリップを描く場面
     enum Scenario: String {
@@ -49,7 +49,7 @@ enum StripPreview {
     /// ストリップのほかに描ける画面
     enum Screen: String {
         /// グループの編集画面
-        case groupEditor
+        case windowSetEditor = "groupEditor"
         /// 型の編集画面
         case layoutEditor
         /// 検索の欄
@@ -77,7 +77,7 @@ enum StripPreview {
     struct Sample {
         let stage: StageController
         let windows: [WindowItem]
-        let groups: [StageGroup]
+        let windowSets: [WindowSet]
         let screen: NSScreen
     }
 
@@ -145,8 +145,8 @@ enum StripPreview {
         withSample(scenario: scenario, customLayouts: layouts) { sample in
             let stage = sample.stage
             switch screen {
-            case .groupEditor:
-                write(GroupEditorView(group: sample.groups[1], stage: stage, onSave: { _ in }, onCancel: {}), size: nil, to: url)
+            case .windowSetEditor:
+                write(WindowSetEditorView(windowSet: sample.windowSets[1], stage: stage, onSave: { _ in }, onCancel: {}), size: nil, to: url)
             case .layoutEditor:
                 write(LayoutEditorView(layout: layouts[1], aspectRatio: 1.6, onSave: { _ in }, onCancel: {}), size: nil, to: url)
             case .search:
@@ -243,13 +243,13 @@ enum StripPreview {
         let windows = RecentOrder.appending(created.dropFirst(6).map(\.id), to: created.prefix(6).map(\.id)) { byID[$0]?.appKey }
             .compactMap { byID[$0] }
         let signatures = windows.compactMap(\.signature)
-        let groups = [
-            StageGroup(name: "開発", members: Array(signatures.prefix(2)), layout: .builtIn(.mainLeft), displayID: nil),
-            StageGroup(name: "資料作り", members: [signatures[2], signatures[3], signatures[4]], layout: .builtIn(.auto), displayID: nil),
+        let windowSets = [
+            WindowSet(name: "開発", members: Array(signatures.prefix(2)), layout: .builtIn(.mainLeft), displayID: nil),
+            WindowSet(name: "資料作り", members: [signatures[2], signatures[3], signatures[4]], layout: .builtIn(.auto), displayID: nil),
         ]
         stage.loadPreview(
             windows: windows,
-            groups: groups,
+            windowSets: windowSets,
             onStage: scenario == .empty ? [] : [windows[0].id, windows[2].id],
             screen: screen,
             isTrusted: scenario != .permission,
@@ -264,7 +264,7 @@ enum StripPreview {
             // Dock のバッジ（メールは数、メモは点）。デスクトップの一覧の見本で見る
             badges: scenario == .desktopList || scenario == .allDesktops ? ["com.apple.mail": "3", "com.apple.Notes": "•"] : [:]
         )
-        body(Sample(stage: stage, windows: windows, groups: groups, screen: screen))
+        body(Sample(stage: stage, windows: windows, windowSets: windowSets, screen: screen))
     }
 
     /// 画面の外に置いたウインドウで描いて、PNG に書き出す（size が nil なら、中身に合う大きさ）
