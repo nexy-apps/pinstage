@@ -83,6 +83,25 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
         groups.insert(group, at: index + offset)
     }
 
+    /// 表示中のグループ一覧上のドロップ位置に合わせてグループを移動する（未表示のグループの順番は保つ）。
+    public mutating func moveGroup(_ id: UUID, toDropIndex dropIndex: Int, visibleGroupIDs: [UUID]) {
+        guard let fromVisible = visibleGroupIDs.firstIndex(of: id),
+              (0...visibleGroupIDs.count).contains(dropIndex),
+              dropIndex != fromVisible, dropIndex != fromVisible + 1,
+              let sourceIndex = groups.firstIndex(where: { $0.id == id }) else { return }
+        let moved = groups.remove(at: sourceIndex)
+        if dropIndex < visibleGroupIDs.count {
+            let targetID = visibleGroupIDs[dropIndex]
+            let targetIndex = groups.firstIndex(where: { $0.id == targetID }) ?? groups.endIndex
+            groups.insert(moved, at: targetIndex)
+        } else if let lastVisibleID = visibleGroupIDs.last,
+                  let lastIndex = groups.firstIndex(where: { $0.id == lastVisibleID }) {
+            groups.insert(moved, at: lastIndex + 1)
+        } else {
+            groups.append(moved)
+        }
+    }
+
     public mutating func removeGroup(_ id: UUID) {
         guard let index = groups.firstIndex(where: { $0.id == id }) else { return }
         ungrouped.append(contentsOf: groups.remove(at: index).apps)

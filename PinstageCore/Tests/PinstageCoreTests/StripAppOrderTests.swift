@@ -136,4 +136,28 @@ struct StripAppOrderTests {
             == .app("mail", .group(comm), .before("mail"))
         )
     }
+
+    @Test("表示中のグループをドラッグで並べ替えても、未表示グループの相対位置と中身のアプリを保つ")
+    func movesGroupAcrossVisibleDropIndices() {
+        var order = StripAppOrder()
+        let a = order.addGroup(name: "A", apps: ["finder"])
+        let hidden = order.addGroup(name: "非表示", apps: ["xcode"])
+        let b = order.addGroup(name: "B", apps: ["mail"])
+        let c = order.addGroup(name: "C", apps: ["safari"])
+
+        // 末尾の C を先頭（A の前）へ
+        order.moveGroup(c, toDropIndex: 0, visibleGroupIDs: [a, b, c])
+        #expect(order.groups.map(\.id) == [c, a, hidden, b])
+
+        // 動かない位置（同じ場所）は何も変わらない
+        order.moveGroup(a, toDropIndex: 1, visibleGroupIDs: [c, a, b])
+        order.moveGroup(a, toDropIndex: 2, visibleGroupIDs: [c, a, b])
+        #expect(order.groups.map(\.id) == [c, a, hidden, b])
+
+        // 先頭の C を表示中の末尾（B の後ろ）へ
+        order.moveGroup(c, toDropIndex: 3, visibleGroupIDs: [c, a, b])
+        #expect(order.groups.map(\.id) == [a, hidden, b, c])
+        #expect(order.apps(in: .group(c)) == ["safari"])
+        #expect(order.apps(in: .group(hidden)) == ["xcode"])
+    }
 }

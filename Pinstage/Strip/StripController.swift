@@ -146,6 +146,8 @@ final class StripController {
     let windowSetTargets = WindowSetDropTargets()
     /// ドラッグでアプリグループへ入れるときの、見出しとドロップ帯の位置
     let appGroupTargets = AppGroupDropTargets()
+    /// ドラッグでアプリグループごと並べ替えるときの状態
+    let appGroupReorder = GroupReorderState()
     /// ウインドウの一覧の並べ替えの状態（行の枠と、落とす位置の線）。
     /// 別のディスプレイのウインドウバーからウインドウを持ってきたときも、ここに落とす位置を入れて線を出す
     let windowReorder = ReorderState()

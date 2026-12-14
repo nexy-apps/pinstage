@@ -22,6 +22,49 @@ final class AppGroupDropTargets {
     }
 }
 
+/// ドラッグでアプリグループごと並べ替えるときの状態。
+@Observable
+final class GroupReorderState {
+    /// 各グループ枠の位置（座標は ReorderState.windowSpace。offset の外側で測る）
+    @ObservationIgnored var frames: [UUID: CGRect] = [:]
+    /// いまドラッグしているグループの ID
+    var draggedGroupID: UUID?
+    /// ドラッグしているグループのずらし量
+    var dragOffset: CGSize = .zero
+    /// 表示中のグループ一覧上の挿入位置（0...visibleGroupIDs.count。動かない位置は nil）
+    var dropIndex: Int?
+
+    func targetDropIndex(for point: CGPoint, dragging id: UUID, visibleGroupIDs: [UUID], horizontal: Bool) -> Int? {
+        guard let from = visibleGroupIDs.firstIndex(of: id) else { return nil }
+        let position = horizontal ? point.x : point.y
+        var index = visibleGroupIDs.count
+        for (offset, groupID) in visibleGroupIDs.enumerated() {
+            guard let frame = frames[groupID] else { continue }
+            let mid = horizontal ? frame.midX : frame.midY
+            if position < mid {
+                index = offset
+                break
+            }
+        }
+        return (index == from || index == from + 1) ? nil : index
+    }
+
+    func update(dragging id: UUID, offset: CGSize, point: CGPoint, visibleGroupIDs: [UUID], horizontal: Bool) {
+        if draggedGroupID != id { draggedGroupID = id }
+        if dragOffset != offset { dragOffset = offset }
+        let next = targetDropIndex(for: point, dragging: id, visibleGroupIDs: visibleGroupIDs, horizontal: horizontal)
+        if dropIndex != next { dropIndex = next }
+    }
+
+    func finish() -> Int? {
+        let drop = dropIndex
+        draggedGroupID = nil
+        dragOffset = .zero
+        dropIndex = nil
+        return drop
+    }
+}
+
 /// 一覧の並べ替えの途中の状態（行の枠と、どこへ落とそうとしているか）
 @Observable
 final class ReorderState {

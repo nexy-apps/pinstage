@@ -4710,6 +4710,26 @@
           }
         }
       }
+    },
+    "前へ移動" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Earlier"
+          }
+        }
+      }
+    },
+    "後ろへ移動" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move Later"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
