@@ -657,7 +657,7 @@ private struct WindowRow: View {
                 onDropOnWindowSet: { windowSet in draggedItems.forEach { stage.addWindow($0, toWindowSet: windowSet) } },
                 // アプリグループの見出し・ドロップ帯の上で離したら、選択中のアプリをまとめてそのグループへ追加する
                 onDropOnAppGroup: { groupID in
-                    let apps = draggedAppIDs
+                    let apps = targetAppsOnStrip
                     guard !apps.isEmpty else { return }
                     stage.stripAppOrder.addApps(apps, toGroup: groupID)
                 },
@@ -680,17 +680,9 @@ private struct WindowRow: View {
                 if visible, showsThumbnail, thumbnails.images[item.id] == nil { thumbnails.captureNow() }
             }
             .contextMenu {
-                if let app = item.bundleID {
-                    appGroupMenu("アプリグループに入れる", apps: [app])
-                    let selectedApps = selectedAppsOnStrip
-                    if selectedApps.count > 1 {
-                        appGroupMenu("選択中のアプリをまとめる", apps: selectedApps)
-                    }
-                    if stage.stripAppOrder.section(of: app) == .unregistered {
-                        Button("並び順に追加") { stage.stripAppOrder.move(app, to: .ungrouped, at: .last) }
-                    } else {
-                        Button("並び順の固定を解除") { stage.stripAppOrder.remove(app) }
-                    }
+                let targetApps = targetAppsOnStrip
+                if !targetApps.isEmpty {
+                    WindowAppGroupContextMenu(stage: stage, apps: targetApps)
                     Divider()
                 }
                 if isOnStage {
@@ -705,48 +697,13 @@ private struct WindowRow: View {
             .help(helpText)
     }
 
-    /// 右クリックした行が選択されている場合だけ、同じバーの選択中のアプリをまとめて扱う。
-    private var selectedAppsOnStrip: [String] {
+    /// 右クリック・ドラッグした行が選択されている場合は、同じバーの選択中のアプリをまとめて対象にする。
+    private var targetAppsOnStrip: [String] {
         let selection = stage.stage(on: strip.screen).selection
-        guard selection.contains(item.id) else { return [] }
-        var seen: Set<String> = []
-        return strip.rows.compactMap { row in
-            guard selection.contains(row.id), let id = row.bundleID, seen.insert(id).inserted else { return nil }
-            return id
+        let selectedWindows = strip.rows.compactMap { row -> (id: AXUIElement, app: String?)? in
+            selection.contains(row.id) ? (row.id, row.bundleID) : nil
         }
-    }
-
-    private func appGroupMenu(_ title: LocalizedStringResource, apps: [String]) -> some View {
-        let groups = stage.stripAppOrder.groups
-        let hasGroupedApp = apps.contains {
-            if case .group = stage.stripAppOrder.section(of: $0) { return true }
-            return false
-        }
-        return Menu(title) {
-            Button("新しいアプリグループ…") {
-                guard let input = TextPrompt.ask(title: "アプリグループ名", defaultValue: ""),
-                      let name = SavedItemNaming.normalized(input) else { return }
-                stage.stripAppOrder.addGroup(name: name, apps: apps)
-            }
-            if !groups.isEmpty {
-                Divider()
-                ForEach(groups) { group in
-                    let isAllInGroup = apps.allSatisfy { group.apps.contains($0) }
-                    Toggle(isOn: Binding(
-                        get: { isAllInGroup },
-                        set: { _ in
-                            if !isAllInGroup { stage.stripAppOrder.addApps(apps, toGroup: group.id) }
-                        }
-                    )) {
-                        Text(group.name)
-                    }
-                }
-            }
-            if hasGroupedApp {
-                Divider()
-                Button("グループから外す") { stage.stripAppOrder.ungroup(apps) }
-            }
-        }
+        return StripAppOrder.targetApps(for: item.id, app: item.bundleID, in: selectedWindows)
     }
 
     /// ほかのデスクトップのウインドウなら、そのデスクトップの名前（しまってあるウインドウなど、いまのデスクトップ以外のものが並んだとき）
@@ -866,18 +823,11 @@ private struct WindowRow: View {
         return cluster.compactMap { rows.indices.contains($0) ? rows[$0] : nil }
     }
 
-    /// グループ・固定順のドラッグで一緒に動かすアプリ（複数選択中の行なら選択中の全アプリ、それ以外は単体）
-    private var draggedAppIDs: [String] {
-        let selected = selectedAppsOnStrip
-        if selected.count > 1 { return selected }
-        return item.bundleID.map { [$0] } ?? []
-    }
-
     /// グループ移動のドラッグ中に、一緒について動かす行番号
     private var multiSelectionFollowers: Set<Int> {
-        let selected = selectedAppsOnStrip
-        if selected.count > 1 {
-            let appSet = Set(selected)
+        let apps = targetAppsOnStrip
+        if apps.count > 1 {
+            let appSet = Set(apps)
             return Set(strip.rows.enumerated().compactMap { row in
                 guard let id = row.element.bundleID, appSet.contains(id) else { return nil }
                 return row.offset
@@ -889,7 +839,7 @@ private struct WindowRow: View {
     private func dropAction(for target: StripDropTarget, rows: [WindowItem]) -> StripAppOrder.DropAction? {
         guard let source = rows.firstIndex(where: { $0.id == item.id }),
               let action = stage.stripAppOrder.dropAction(
-                from: source, to: target, visibleApps: rows.map(\.bundleID), movingApps: draggedAppIDs
+                from: source, to: target, visibleApps: rows.map(\.bundleID), movingApps: targetAppsOnStrip
               ) else { return nil }
         if action == .window, stage.stripSettings.groupsSameApp,
            !ListReorder.canDrop(at: target.index, keys: rows.map(\.appKey), cluster: join.cluster) { return nil }
@@ -910,7 +860,7 @@ private struct WindowRow: View {
         let action = dropAction(for: target, rows: rows)
         switch action {
         case .app(let id, let section, let position):
-            let apps = draggedAppIDs
+            let apps = targetAppsOnStrip
             stage.stripAppOrder.move(apps.isEmpty ? [id] : apps, to: section, at: position)
         case .window, .windowInApp:
             let withinApp = action == .windowInApp
@@ -984,6 +934,87 @@ nonisolated struct DashedDividerLine: Shape {
     }
 }
 
+/// アプリグループ名の入力ダイアログを出し、正規化した名前を返す（空またはキャンセルなら nil）。
+private func promptAppGroupName(defaultValue: String, whilePrompting: (() -> Void) -> Void) -> String? {
+    var input: String?
+    whilePrompting {
+        input = TextPrompt.ask(title: "アプリグループ名", defaultValue: defaultValue)
+    }
+    return input.flatMap(SavedItemNaming.normalized)
+}
+
+/// ウインドウ行の右クリックメニューに出す、アプリグループと固定順の操作（ウインドウバーとウインドウスイッチャーで共有）
+struct WindowAppGroupContextMenu: View {
+    let stage: StageController
+    /// 操作対象のアプリ ID（重複なし。複数選択時は選択中の全アプリ）
+    let apps: [String]
+    /// ダイアログを出す間の包み（スイッチャーではパネルを一時的に下げる）
+    var whilePrompting: (() -> Void) -> Void = { $0() }
+    var onChanged: () -> Void = {}
+
+    var body: some View {
+        if !apps.isEmpty {
+            let groups = stage.stripAppOrder.groups
+            let hasGroupedApp = apps.contains {
+                if case .group = stage.stripAppOrder.section(of: $0) { return true }
+                return false
+            }
+            let unregistered = apps.filter { stage.stripAppOrder.section(of: $0) == .unregistered }
+            let registered = apps.filter { stage.stripAppOrder.section(of: $0) != .unregistered }
+            Menu(menuTitle) {
+                Button("新しいアプリグループ…") {
+                    guard let name = promptAppGroupName(defaultValue: "", whilePrompting: whilePrompting) else { return }
+                    stage.stripAppOrder.addGroup(name: name, apps: apps)
+                    onChanged()
+                }
+                if !groups.isEmpty {
+                    Divider()
+                    ForEach(groups) { group in
+                        let isAllInGroup = apps.allSatisfy { group.apps.contains($0) }
+                        Toggle(isOn: Binding(
+                            get: { isAllInGroup },
+                            set: { _ in
+                                guard !isAllInGroup else { return }
+                                stage.stripAppOrder.addApps(apps, toGroup: group.id)
+                                onChanged()
+                            }
+                        )) {
+                            Text(group.name)
+                        }
+                    }
+                }
+                if hasGroupedApp {
+                    Divider()
+                    Button("グループから外す") {
+                        stage.stripAppOrder.ungroup(apps)
+                        onChanged()
+                    }
+                }
+            }
+            if !unregistered.isEmpty {
+                Button("並び順に追加") {
+                    stage.stripAppOrder.move(unregistered, to: .ungrouped, at: .last)
+                    onChanged()
+                }
+            }
+            if !registered.isEmpty {
+                Button("並び順の固定を解除") {
+                    stage.stripAppOrder.remove(registered)
+                    onChanged()
+                }
+            }
+        }
+    }
+
+    private var menuTitle: LocalizedStringResource {
+        if apps.count > 1 {
+            "アプリグループに入れる（\(apps.count) 個）"
+        } else {
+            "アプリグループに入れる"
+        }
+    }
+}
+
 /// アプリグループ見出しの右クリックメニュー（ウインドウバーとウインドウスイッチャーで共有）
 struct AppGroupContextMenu: View {
     let stage: StageController
@@ -991,14 +1022,15 @@ struct AppGroupContextMenu: View {
     let groupName: String
     let visibleGroupIDs: [UUID]
     var animated: Bool = false
+    /// ダイアログを出す間の包み（スイッチャーではパネルを一時的に下げる）
+    var whilePrompting: (() -> Void) -> Void = { $0() }
     var onChanged: () -> Void = {}
 
     private var index: Int? { visibleGroupIDs.firstIndex(of: groupID) }
 
     var body: some View {
         Button("名前を変更…") {
-            guard let input = TextPrompt.ask(title: "アプリグループ名", defaultValue: groupName),
-                  let name = SavedItemNaming.normalized(input) else { return }
+            guard let name = promptAppGroupName(defaultValue: groupName, whilePrompting: whilePrompting) else { return }
             stage.stripAppOrder.renameGroup(groupID, to: name)
             onChanged()
         }

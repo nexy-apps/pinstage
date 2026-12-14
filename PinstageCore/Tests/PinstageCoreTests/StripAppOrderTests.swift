@@ -121,6 +121,13 @@ struct StripAppOrderTests {
         #expect(order.apps(in: .group(files)).isEmpty)
         #expect(order.ungrouped == ["notes", "forklift"])
         #expect(order.section(of: "calendar") == .unregistered)
+
+        // 複数アプリの固定をまとめて解除できる
+        order.remove(["safari", "notes", "calendar"])
+        #expect(order.apps(in: .group(comm)) == ["mail", "finder"])
+        #expect(order.ungrouped == ["forklift"])
+        #expect(order.section(of: "safari") == .unregistered)
+        #expect(order.section(of: "notes") == .unregistered)
     }
 
     @Test("複数選択に別所属のアプリがあれば、同じグループの端でもドロップ先として扱う")
@@ -159,5 +166,31 @@ struct StripAppOrderTests {
         #expect(order.groups.map(\.id) == [a, hidden, b, c])
         #expect(order.apps(in: .group(c)) == ["safari"])
         #expect(order.apps(in: .group(hidden)) == ["xcode"])
+    }
+
+    @Test("選択中の項目を右クリックしたら選択中の全アプリを重複なしで返し、未選択ならその 1 つだけを返す")
+    func resolvesTargetAppsForContextMenu() {
+        let selection: [(id: String, app: String?)] = [
+            ("w1", "finder"),
+            ("w2", "safari"),
+            ("w3", "finder"),
+            ("w4", nil),
+            ("w5", "mail"),
+        ]
+
+        // 選択中の項目を操作したときは、選択中の全アプリを順番どおり重複なしで返す
+        #expect(StripAppOrder.targetApps(for: "w2", app: "safari", in: selection) == ["finder", "safari", "mail"])
+        // 選択中のうち bundleID がない項目を操作しても、選択中の他のアプリを返す
+        #expect(StripAppOrder.targetApps(for: "w4", app: nil, in: selection) == ["finder", "safari", "mail"])
+        // 未選択の項目を操作したときは、その項目だけのアプリを返す
+        #expect(StripAppOrder.targetApps(for: "w9", app: "notes", in: selection) == ["notes"])
+        // 同じアプリのウインドウだけ複数選択していても、アプリは 1 つ
+        #expect(
+            StripAppOrder.targetApps(for: "w1", app: "finder", in: [("w1", "finder"), ("w3", "finder")])
+            == ["finder"]
+        )
+        // 選択が空のときは操作した項目だけ（bundleID がなければ空）
+        #expect(StripAppOrder.targetApps(for: "w1", app: "finder", in: []) == ["finder"])
+        #expect(StripAppOrder.targetApps(for: "w4", app: nil, in: []).isEmpty)
     }
 }
