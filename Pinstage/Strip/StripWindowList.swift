@@ -216,30 +216,9 @@ struct WindowSection: View {
 
     /// グループカード同士の隙間。ウインドウドラッグ時は前のグループの末尾・次のグループの先頭の境界になる。
     private func groupBoundarySpacer(_ section: WindowStripSections.Span, horizontal: Bool) -> some View {
-        Color.clear
-            .frame(width: horizontal ? 7 : nil, height: horizontal ? nil : 7)
-            .overlay {
-                if let target = reorder.target, target.index == section.range.lowerBound, let side = target.boundarySide {
-                    let previous = side == .previous
-                    if horizontal {
-                        Capsule().fill(Color.accentColor)
-                            .frame(width: 3)
-                            .padding(.vertical, 4)
-                            .frame(maxWidth: .infinity, alignment: previous ? .leading : .trailing)
-                    } else {
-                        Capsule().fill(Color.accentColor)
-                            .frame(height: 3)
-                            .frame(maxHeight: .infinity, alignment: previous ? .top : .bottom)
-                    }
-                }
-            }
-            .allowsHitTesting(false)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
-                reorder.boundaryFrames[section.id] = $0
-                reorder.refreshLocalTarget?()
-                strip.windowDragFeedback?.refreshDropTarget(over: strip)
-            }
-            .onDisappear { reorder.boundaryFrames[section.id] = nil }
+        boundarySlot(section, horizontal: horizontal, linePadding: 0, hitTestable: false) {
+            Color.clear.frame(width: horizontal ? 7 : nil, height: horizontal ? nil : 7)
+        }
     }
 
     /// 縦バーのアプリグループカード。ひとまとまりの枠で囲み、見出しのドラッグでグループごと移動できる。
@@ -248,37 +227,15 @@ struct WindowSection: View {
         rows: [WindowItem], tiles: Bool, gridColumns: Int,
         rowHeight: CGFloat, arrangement: RowJoin.Arrangement, spacing: CGFloat
     ) -> some View {
-        let isHovered = strip.appGroupTargets.hovered == group.id
-        let isDraggingThisGroup = groupReorder.draggedGroupID == group.id
         let compact = strip.isCompact
-        let radius: CGFloat = compact ? 9 : 10
-        return VStack(alignment: .leading, spacing: compact ? 3 : 4) {
-            groupDragHandle(group, visibleGroupIDs: visibleGroupIDs, horizontal: false, compact: compact, isHovered: isHovered)
-            sectionRows(rows, in: section.range, tiles: tiles, gridColumns: gridColumns,
-                        rowHeight: rowHeight, arrangement: arrangement, spacing: spacing)
+        return groupCard(group, visibleGroupIDs: visibleGroupIDs, horizontal: false, radius: compact ? 9 : 10, shadowRadius: 8, shadowY: 4) { isHovered in
+            VStack(alignment: .leading, spacing: compact ? 3 : 4) {
+                groupDragHandle(group, visibleGroupIDs: visibleGroupIDs, horizontal: false, compact: compact, isHovered: isHovered)
+                sectionRows(rows, in: section.range, tiles: tiles, gridColumns: gridColumns,
+                            rowHeight: rowHeight, arrangement: arrangement, spacing: spacing)
+            }
+            .padding(compact ? 3 : 5)
         }
-        .padding(compact ? 3 : 5)
-        .background(
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(isHovered ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.055))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(
-                    isHovered ? Color.accentColor.opacity(0.85)
-                        : (isDraggingThisGroup ? Color.accentColor.opacity(0.75) : Color.primary.opacity(0.15)),
-                    lineWidth: isHovered || isDraggingThisGroup ? 1.5 : 1
-                )
-        )
-        .shadow(color: isDraggingThisGroup ? .black.opacity(0.28) : .clear, radius: 8, y: 4)
-        .opacity(isDraggingThisGroup ? 0.88 : 1)
-        .offset(isDraggingThisGroup ? groupReorder.dragOffset : .zero)
-        .overlay { groupReorderDropOverlay(for: group.id, visibleGroupIDs: visibleGroupIDs, horizontal: false) }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
-            groupReorder.frames[group.id] = $0
-        }
-        .onDisappear { groupReorder.frames[group.id] = nil }
-        .zIndex(isDraggingThisGroup ? 2 : 0)
     }
 
     /// 横バーのアプリグループカード。左端の見出しをドラッグしてグループごと左右へ移動できる。
@@ -286,47 +243,56 @@ struct WindowSection: View {
         _ group: StripAppOrder.Group, section: WindowStripSections.Span, visibleGroupIDs: [UUID],
         rows: [WindowItem], rowHeight: CGFloat, itemWidth: CGFloat, spacing: CGFloat
     ) -> some View {
+        groupCard(group, visibleGroupIDs: visibleGroupIDs, horizontal: true, radius: 9, shadowRadius: 6, shadowY: 2) { isHovered in
+            HStack(spacing: 4) {
+                groupDragHandle(group, visibleGroupIDs: visibleGroupIDs, horizontal: true, compact: false, isHovered: isHovered)
+                HStack(spacing: 0) {
+                    rowViews(rows, in: section.range, rowHeight: rowHeight, width: itemWidth,
+                             arrangement: .horizontal, spacing: spacing)
+                }
+            }
+            .padding(.horizontal, 4)
+            .padding(.vertical, 2)
+        }
+    }
+
+    /// アプリグループカードの共通装飾・ドラッグオフセット・ドロップ枠計測。
+    private func groupCard<Content: View>(
+        _ group: StripAppOrder.Group, visibleGroupIDs: [UUID], horizontal: Bool,
+        radius: CGFloat, shadowRadius: CGFloat, shadowY: CGFloat,
+        @ViewBuilder content: (Bool) -> Content
+    ) -> some View {
         let isHovered = strip.appGroupTargets.hovered == group.id
         let isDraggingThisGroup = groupReorder.draggedGroupID == group.id
-        return HStack(spacing: 4) {
-            groupDragHandle(group, visibleGroupIDs: visibleGroupIDs, horizontal: true, compact: false, isHovered: isHovered)
-            HStack(spacing: 0) {
-                rowViews(rows, in: section.range, rowHeight: rowHeight, width: itemWidth,
-                         arrangement: .horizontal, spacing: spacing)
+        return content(isHovered)
+            .background(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(isHovered ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.055))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(
+                        isHovered ? Color.accentColor.opacity(0.85)
+                            : (isDraggingThisGroup ? Color.accentColor.opacity(0.75) : Color.primary.opacity(0.15)),
+                        lineWidth: isHovered || isDraggingThisGroup ? 1.5 : 1
+                    )
+            )
+            .shadow(color: isDraggingThisGroup ? .black.opacity(0.28) : .clear, radius: shadowRadius, y: shadowY)
+            .opacity(isDraggingThisGroup ? 0.88 : 1)
+            .offset(isDraggingThisGroup ? groupReorder.dragOffset : .zero)
+            .overlay { groupReorderDropOverlay(for: group.id, visibleGroupIDs: visibleGroupIDs, horizontal: horizontal) }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
+                groupReorder.frames[group.id] = $0
             }
-        }
-        .padding(.horizontal, 4)
-        .padding(.vertical, 2)
-        .background(
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(isHovered ? Color.accentColor.opacity(0.16) : Color.primary.opacity(0.055))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .strokeBorder(
-                    isHovered ? Color.accentColor.opacity(0.85)
-                        : (isDraggingThisGroup ? Color.accentColor.opacity(0.75) : Color.primary.opacity(0.15)),
-                    lineWidth: isHovered || isDraggingThisGroup ? 1.5 : 1
-                )
-        )
-        .shadow(color: isDraggingThisGroup ? .black.opacity(0.28) : .clear, radius: 6, y: 2)
-        .opacity(isDraggingThisGroup ? 0.88 : 1)
-        .offset(isDraggingThisGroup ? groupReorder.dragOffset : .zero)
-        .overlay { groupReorderDropOverlay(for: group.id, visibleGroupIDs: visibleGroupIDs, horizontal: true) }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
-            groupReorder.frames[group.id] = $0
-        }
-        .onDisappear { groupReorder.frames[group.id] = nil }
-        .zIndex(isDraggingThisGroup ? 2 : 0)
+            .onDisappear { groupReorder.frames[group.id] = nil }
+            .zIndex(isDraggingThisGroup ? 2 : 0)
     }
 
     /// グループ見出し兼ドラッグハンドル。ドラッグでグループごと移動、アプリを重ねるとそのグループに追加。
     private func groupDragHandle(
         _ group: StripAppOrder.Group, visibleGroupIDs: [UUID], horizontal: Bool, compact: Bool, isHovered: Bool
     ) -> some View {
-        let canMoveEarlier = visibleGroupIDs.firstIndex(of: group.id).map { $0 > 0 } ?? false
-        let canMoveLater = visibleGroupIDs.firstIndex(of: group.id).map { $0 + 1 < visibleGroupIDs.count } ?? false
-        return Group {
+        Group {
             if compact {
                 HStack(spacing: 2) {
                     Image(systemName: "folder")
@@ -399,32 +365,10 @@ struct WindowSection: View {
             }
         ))
         .contextMenu {
-            Button("名前を変更…") {
-                guard let input = TextPrompt.ask(title: "アプリグループ名", defaultValue: group.name),
-                      let name = SavedItemNaming.normalized(input) else { return }
-                stage.stripAppOrder.renameGroup(group.id, to: name)
-            }
-            if canMoveEarlier || canMoveLater {
-                Divider()
-                if canMoveEarlier, let idx = visibleGroupIDs.firstIndex(of: group.id) {
-                    Button("前へ移動") {
-                        withAnimation(.snappy(duration: 0.2)) {
-                            stage.stripAppOrder.moveGroup(group.id, toDropIndex: idx - 1, visibleGroupIDs: visibleGroupIDs)
-                        }
-                    }
-                }
-                if canMoveLater, let idx = visibleGroupIDs.firstIndex(of: group.id) {
-                    Button("後ろへ移動") {
-                        withAnimation(.snappy(duration: 0.2)) {
-                            stage.stripAppOrder.moveGroup(group.id, toDropIndex: idx + 2, visibleGroupIDs: visibleGroupIDs)
-                        }
-                    }
-                }
-            }
-            Divider()
-            Button("アプリグループを削除", role: .destructive) {
-                stage.stripAppOrder.removeGroup(group.id)
-            }
+            AppGroupContextMenu(
+                stage: stage, groupID: group.id, groupName: group.name,
+                visibleGroupIDs: visibleGroupIDs, animated: true
+            )
         }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WindowSetDropTargets.space)) } action: {
             strip.appGroupTargets.frames[group.id] = $0
@@ -524,65 +468,74 @@ struct WindowSection: View {
 
     private func sectionDivider(_ section: WindowStripSections.Span, horizontal: Bool) -> some View {
         let isDragging = reorder.draggedIndex != nil
-        let lineColor = isDragging ? Color.accentColor.opacity(0.75) : Color.secondary.opacity(0.45)
-        let stroke = StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 3])
-        return Group {
-            if horizontal {
-                DashedDividerLine(horizontal: false)
-                    .stroke(lineColor, style: stroke)
-                    .frame(width: 2)
-                    .padding(.vertical, 6)
-                    .padding(.horizontal, 5)
-            } else if strip.isCompact {
-                DashedDividerLine(horizontal: true)
-                    .stroke(lineColor, style: stroke)
-                    .frame(height: 2)
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, 5)
-            } else {
-                HStack(spacing: 5) {
-                    if isDragging {
-                        Text("未固定")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(Color.accentColor)
-                            .lineLimit(1)
-                    }
-                    DashedDividerLine(horizontal: true)
-                        .stroke(lineColor, style: stroke)
-                        .frame(height: 2)
-                }
-                .frame(minHeight: 13)
-                .padding(.horizontal, 4)
-                .padding(.vertical, 3)
-            }
-        }
-        .contentShape(Rectangle())
-        .help("並び順が未固定のアプリ")
-        // 境目の線は区切りのビューに直接重ね、スクロールや横のタブ幅が変わっても一緒に動かす。
-        .overlay {
-            if let target = reorder.target, target.index == section.range.lowerBound, let side = target.boundarySide {
-                let previous = side == .previous
+        let lineColor = DashedDividerLine.color(highlighted: isDragging)
+        return boundarySlot(section, horizontal: horizontal, linePadding: 1, hitTestable: !isDragging) {
+            Group {
                 if horizontal {
-                    Capsule().fill(Color.accentColor)
-                        .frame(width: 3)
-                        .padding(.vertical, 4)
-                        .padding(.horizontal, 1)
-                        .frame(maxWidth: .infinity, alignment: previous ? .leading : .trailing)
+                    DashedDividerLine(horizontal: false)
+                        .stroke(lineColor, style: DashedDividerLine.strokeStyle)
+                        .frame(width: 2)
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 5)
+                } else if strip.isCompact {
+                    DashedDividerLine(horizontal: true)
+                        .stroke(lineColor, style: DashedDividerLine.strokeStyle)
+                        .frame(height: 2)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 5)
                 } else {
-                    Capsule().fill(Color.accentColor)
-                        .frame(height: 3)
-                        .padding(.vertical, 1)
-                        .frame(maxHeight: .infinity, alignment: previous ? .top : .bottom)
+                    HStack(spacing: 5) {
+                        if isDragging {
+                            Text("未固定")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(Color.accentColor)
+                                .lineLimit(1)
+                        }
+                        DashedDividerLine(horizontal: true)
+                            .stroke(lineColor, style: DashedDividerLine.strokeStyle)
+                            .frame(height: 2)
+                    }
+                    .frame(minHeight: 13)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 3)
                 }
             }
+            .contentShape(Rectangle())
+            .help("並び順が未固定のアプリ")
         }
-        .allowsHitTesting(!isDragging)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
-            reorder.boundaryFrames[section.id] = $0
-            reorder.refreshLocalTarget?()
-            strip.windowDragFeedback?.refreshDropTarget(over: strip)
-        }
-        .onDisappear { reorder.boundaryFrames[section.id] = nil }
+    }
+
+    /// セクションの境目に共通の挿入線オーバーレイと座標計測を付ける。
+    private func boundarySlot<Content: View>(
+        _ section: WindowStripSections.Span, horizontal: Bool, linePadding: CGFloat, hitTestable: Bool,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        content()
+            // 境目の線は区切りのビューに直接重ね、スクロールや横のタブ幅が変わっても一緒に動かす。
+            .overlay {
+                if let target = reorder.target, target.index == section.range.lowerBound, let side = target.boundarySide {
+                    let previous = side == .previous
+                    if horizontal {
+                        Capsule().fill(Color.accentColor)
+                            .frame(width: 3)
+                            .padding(.vertical, 4)
+                            .padding(.horizontal, linePadding)
+                            .frame(maxWidth: .infinity, alignment: previous ? .leading : .trailing)
+                    } else {
+                        Capsule().fill(Color.accentColor)
+                            .frame(height: 3)
+                            .padding(.vertical, linePadding)
+                            .frame(maxHeight: .infinity, alignment: previous ? .top : .bottom)
+                    }
+                }
+            }
+            .allowsHitTesting(hitTestable)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
+                reorder.boundaryFrames[section.id] = $0
+                reorder.refreshLocalTarget?()
+                strip.windowDragFeedback?.refreshDropTarget(over: strip)
+            }
+            .onDisappear { reorder.boundaryFrames[section.id] = nil }
     }
 
     /// ウインドウの行（アイコンの並びでも、一覧でも同じ行。rowHeight が 0 なら、中身の高さのまま）
@@ -1011,7 +964,12 @@ private struct WindowRow: View {
 
 /// 固定順と未固定の境目に引く 1 本の点線（ウインドウバーとウインドウスイッチャーで共有）
 nonisolated struct DashedDividerLine: Shape {
+    static let strokeStyle = StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 3])
     let horizontal: Bool
+
+    static func color(highlighted: Bool) -> Color {
+        highlighted ? Color.accentColor.opacity(0.75) : Color.secondary.opacity(0.45)
+    }
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -1023,6 +981,53 @@ nonisolated struct DashedDividerLine: Shape {
             path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
         }
         return path
+    }
+}
+
+/// アプリグループ見出しの右クリックメニュー（ウインドウバーとウインドウスイッチャーで共有）
+struct AppGroupContextMenu: View {
+    let stage: StageController
+    let groupID: UUID
+    let groupName: String
+    let visibleGroupIDs: [UUID]
+    var animated: Bool = false
+    var onChanged: () -> Void = {}
+
+    private var index: Int? { visibleGroupIDs.firstIndex(of: groupID) }
+
+    var body: some View {
+        Button("名前を変更…") {
+            guard let input = TextPrompt.ask(title: "アプリグループ名", defaultValue: groupName),
+                  let name = SavedItemNaming.normalized(input) else { return }
+            stage.stripAppOrder.renameGroup(groupID, to: name)
+            onChanged()
+        }
+        if let idx = index, visibleGroupIDs.count > 1 {
+            Divider()
+            if idx > 0 {
+                Button("前へ移動") { move(toDropIndex: idx - 1) }
+            }
+            if idx + 1 < visibleGroupIDs.count {
+                Button("後ろへ移動") { move(toDropIndex: idx + 2) }
+            }
+        }
+        Divider()
+        Button("アプリグループを削除", role: .destructive) {
+            stage.stripAppOrder.removeGroup(groupID)
+            onChanged()
+        }
+    }
+
+    private func move(toDropIndex dropIndex: Int) {
+        let apply = {
+            stage.stripAppOrder.moveGroup(groupID, toDropIndex: dropIndex, visibleGroupIDs: visibleGroupIDs)
+            onChanged()
+        }
+        if animated {
+            withAnimation(.snappy(duration: 0.2), apply)
+        } else {
+            apply()
+        }
     }
 }
 

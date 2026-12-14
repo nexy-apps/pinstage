@@ -425,10 +425,15 @@ struct DesktopPickerView: View {
         }
     }
 
+    /// 横並びでグループ見出しとタイルの縦位置を揃えるための上余白
+    private static var flowGroupHeaderOffset: CGFloat {
+        Layout.appGroupInset + Layout.appGroupTitleHeight + Layout.appGroupTitleSpacing
+    }
+
     /// 縦積み・改行時の未登録区切り（普段は静かな横点線のみ、ドラッグ中だけ「未固定」ガイドを表示）
     private var horizontalUnregisteredDivider: some View {
         let isDragging = model.isDragging
-        let lineColor = isDragging ? Color.accentColor.opacity(0.75) : Color.secondary.opacity(0.45)
+        let lineColor = DashedDividerLine.color(highlighted: isDragging)
         return HStack(spacing: 6) {
             if isDragging {
                 Text("未固定")
@@ -437,7 +442,7 @@ struct DesktopPickerView: View {
                     .lineLimit(1)
             }
             DashedDividerLine(horizontal: true)
-                .stroke(lineColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 3]))
+                .stroke(lineColor, style: DashedDividerLine.strokeStyle)
                 .frame(height: 2)
         }
         .frame(height: Layout.unregisteredDividerHeight)
@@ -448,8 +453,8 @@ struct DesktopPickerView: View {
     /// 横並びで同じ行に未登録を置くときの、Dock 式の縦点線仕切り
     private func verticalUnregisteredSeparator(tileHeight: CGFloat, alignsToGroupHeader: Bool) -> some View {
         let isDragging = model.isDragging
-        let lineColor = isDragging ? Color.accentColor.opacity(0.75) : Color.secondary.opacity(0.45)
-        let topOffset = alignsToGroupHeader ? (Layout.appGroupInset + Layout.appGroupTitleHeight + Layout.appGroupTitleSpacing) : 0
+        let lineColor = DashedDividerLine.color(highlighted: isDragging)
+        let topOffset = alignsToGroupHeader ? Self.flowGroupHeaderOffset : 0
         let bottomOffset = alignsToGroupHeader ? Layout.appGroupInset : 0
         let totalHeight = topOffset + tileHeight + bottomOffset
         return VStack(spacing: 2) {
@@ -465,7 +470,7 @@ struct DesktopPickerView: View {
                 Color.clear.frame(height: topOffset)
             }
             DashedDividerLine(horizontal: false)
-                .stroke(lineColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 3]))
+                .stroke(lineColor, style: DashedDividerLine.strokeStyle)
                 .frame(width: 2)
                 .padding(.vertical, 8)
                 .frame(maxHeight: .infinity)
@@ -491,8 +496,6 @@ struct DesktopPickerView: View {
                 let isDropHovered = model.drag?.reorderTarget == .appGroup(groupID)
                 let isBeingDragged = model.groupDrag?.groupID == groupID
                 let title = group.title ?? ""
-                let canMoveEarlier = visibleGroupIDs.firstIndex(of: groupID).map { $0 > 0 } ?? false
-                let canMoveLater = visibleGroupIDs.firstIndex(of: groupID).map { $0 + 1 < visibleGroupIDs.count } ?? false
                 VStack(alignment: .leading, spacing: Layout.appGroupTitleSpacing) {
                     HStack(spacing: 4) {
                         Image(systemName: "folder")
@@ -525,42 +528,15 @@ struct DesktopPickerView: View {
                         onCancelled: { model.cancelDrag() }
                     ))
                     .contextMenu {
-                        Button("名前を変更…") {
-                            guard let input = TextPrompt.ask(title: "アプリグループ名", defaultValue: title),
-                                  let name = SavedItemNaming.normalized(input) else { return }
-                            model.stage.stripAppOrder.renameGroup(groupID, to: name)
-                        }
-                        if canMoveEarlier || canMoveLater {
-                            Divider()
-                            if canMoveEarlier, let idx = visibleGroupIDs.firstIndex(of: groupID) {
-                                Button("前へ移動") {
-                                    model.stage.stripAppOrder.moveGroup(groupID, toDropIndex: idx - 1, visibleGroupIDs: visibleGroupIDs)
-                                    model.onLayoutChange()
-                                }
-                            }
-                            if canMoveLater, let idx = visibleGroupIDs.firstIndex(of: groupID) {
-                                Button("後ろへ移動") {
-                                    model.stage.stripAppOrder.moveGroup(groupID, toDropIndex: idx + 2, visibleGroupIDs: visibleGroupIDs)
-                                    model.onLayoutChange()
-                                }
-                            }
-                        }
-                        Divider()
-                        Button("アプリグループを削除", role: .destructive) {
-                            model.stage.stripAppOrder.removeGroup(groupID)
-                            model.onLayoutChange()
-                        }
+                        AppGroupContextMenu(
+                            stage: model.stage, groupID: groupID, groupName: title,
+                            visibleGroupIDs: visibleGroupIDs, onChanged: { model.onLayoutChange() }
+                        )
                     }
                     .accessibilityAddTraits(.isHeader)
 
                     if let flowMetrics {
-                        let gridCols = Array(
-                            repeating: GridItem(.fixed(flowMetrics.tileWidth), spacing: Layout.tileSpacing),
-                            count: flowMetrics.columns
-                        )
-                        LazyVGrid(columns: gridCols, spacing: Layout.tileSpacing) {
-                            rows(group.windows, in: section, selection: selection)
-                        }
+                        flowWindowGrid(group.windows, in: section, selection: selection, metrics: flowMetrics)
                     } else {
                         windowItems(group.windows, in: section, selection: selection)
                     }
@@ -590,21 +566,26 @@ struct DesktopPickerView: View {
                 .onDisappear { model.appGroupDropFrames[key] = nil }
             } else if let flowMetrics {
                 // 横並び時の未所属・未登録。枠・文字を出さず、隣のグループ枠とアイコンの高さを揃えて並べる
-                let gridCols = Array(
-                    repeating: GridItem(.fixed(flowMetrics.tileWidth), spacing: Layout.tileSpacing),
-                    count: flowMetrics.columns
-                )
-                let topPad = alignsToGroupHeader ? (Layout.appGroupInset + Layout.appGroupTitleHeight + Layout.appGroupTitleSpacing) : 0
-                let bottomPad = alignsToGroupHeader ? Layout.appGroupInset : 0
-                LazyVGrid(columns: gridCols, spacing: Layout.tileSpacing) {
-                    rows(group.windows, in: section, selection: selection)
-                }
-                .padding(.top, topPad)
-                .padding(.bottom, bottomPad)
-                .frame(width: flowMetrics.width, alignment: .leading)
+                flowWindowGrid(group.windows, in: section, selection: selection, metrics: flowMetrics)
+                    .padding(.top, alignsToGroupHeader ? Self.flowGroupHeaderOffset : 0)
+                    .padding(.bottom, alignsToGroupHeader ? Layout.appGroupInset : 0)
+                    .frame(width: flowMetrics.width, alignment: .leading)
             } else {
                 windowItems(group.windows, in: section, selection: selection)
             }
+        }
+    }
+
+    private func flowWindowGrid(
+        _ windows: [WindowItem], in section: DesktopPickerSection, selection: DesktopPickerRowID?,
+        metrics: (tileWidth: CGFloat, columns: Int, width: CGFloat)
+    ) -> some View {
+        let gridCols = Array(
+            repeating: GridItem(.fixed(metrics.tileWidth), spacing: Layout.tileSpacing),
+            count: metrics.columns
+        )
+        return LazyVGrid(columns: gridCols, spacing: Layout.tileSpacing) {
+            rows(windows, in: section, selection: selection)
         }
     }
 
