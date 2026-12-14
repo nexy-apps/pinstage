@@ -530,7 +530,8 @@ struct DesktopPickerView: View {
                     .contextMenu {
                         AppGroupContextMenu(
                             stage: model.stage, groupID: groupID, groupName: title,
-                            visibleGroupIDs: visibleGroupIDs, onChanged: { model.onLayoutChange() }
+                            visibleGroupIDs: visibleGroupIDs, whilePrompting: model.whilePrompting,
+                            onChanged: { model.onLayoutChange() }
                         )
                     }
                     .accessibilityAddTraits(.isHeader)
@@ -657,6 +658,16 @@ struct DesktopPickerView: View {
                 model.click(window, in: section)
             }
             .id(row)
+            .contextMenu {
+                let targetApps = model.contextMenuApps(for: window)
+                if !targetApps.isEmpty {
+                    WindowAppGroupContextMenu(
+                        stage: model.stage, apps: targetApps,
+                        whilePrompting: model.whilePrompting,
+                        onChanged: { model.onLayoutChange() }
+                    )
+                }
+            }
             .overlay { windowReorderOverlay(for: row) }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: {
                 model.windowDropFrames[row] = $0

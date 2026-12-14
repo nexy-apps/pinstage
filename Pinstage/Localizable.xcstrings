@@ -1685,6 +1685,16 @@
         }
       }
     },
+    "アプリグループに入れる（%lld 個）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to App Group (%lld)"
+          }
+        }
+      }
+    },
     "アプリグループを編集" : {
       "localizations" : {
         "en" : {
@@ -4537,16 +4547,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select to arrange"
-          }
-        }
-      }
-    },
-    "選択中のアプリをまとめる" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Group Selected Apps"
           }
         }
       }

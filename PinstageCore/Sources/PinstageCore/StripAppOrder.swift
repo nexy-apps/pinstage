@@ -66,9 +66,8 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
     /// すでにいるアプリの順番を保ち、新しいアプリを渡された順で末尾に足す。
     public mutating func addApps(_ apps: [String], toGroup id: UUID) {
         guard !apps.isEmpty, let index = groups.firstIndex(where: { $0.id == id }) else { return }
-        var seen = Set(groups[index].apps)
-        let additions = apps.filter { !$0.isEmpty && seen.insert($0).inserted }
-        for app in additions { remove(app) }
+        let additions = Self.uniqueApps(apps, excluding: Set(groups[index].apps))
+        remove(additions)
         groups[index].apps.append(contentsOf: additions)
     }
 
@@ -108,20 +107,26 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
     }
 
     public mutating func remove(_ app: String) {
-        ungrouped.removeAll { $0 == app }
-        for index in groups.indices { groups[index].apps.removeAll { $0 == app } }
+        remove([app])
+    }
+
+    /// 指定した複数アプリの固定順・グループ所属をまとめて外す。
+    public mutating func remove(_ apps: [String]) {
+        let targets = Set(apps.filter { !$0.isEmpty })
+        guard !targets.isEmpty else { return }
+        ungrouped.removeAll { targets.contains($0) }
+        for index in groups.indices { groups[index].apps.removeAll { targets.contains($0) } }
     }
 
     /// 指定したアプリのうち、グループに所属しているものだけをグループ未所属の固定順へ移す。
     public mutating func ungroup(_ apps: [String]) {
-        var seen: Set<String> = []
-        let targets = apps.filter { !$0.isEmpty && seen.insert($0).inserted }
+        let targets = Self.uniqueApps(apps)
             .filter {
                 if case .group = section(of: $0) { return true }
                 return false
             }
         guard !targets.isEmpty else { return }
-        for app in targets { remove(app) }
+        remove(targets)
         ungrouped.append(contentsOf: targets)
     }
 
@@ -131,8 +136,7 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
 
     /// 複数アプリを、渡された順番を保ったまま指定した所属と位置へまとめて移す。
     public mutating func move(_ apps: [String], to section: Section, at position: Position) {
-        var seen: Set<String> = []
-        let unique = apps.filter { !$0.isEmpty && seen.insert($0).inserted }
+        let unique = Self.uniqueApps(apps)
         guard !unique.isEmpty, section != .unregistered else { return }
         if case .group(let id) = section, !groups.contains(where: { $0.id == id }) { return }
         let movingSet = Set(unique)
@@ -150,7 +154,7 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
             index = current.prefix(found + 1).filter { !movingSet.contains($0) }.count
         }
         destination.insert(contentsOf: unique, at: index)
-        for app in unique { remove(app) }
+        remove(unique)
         switch section {
         case .group(let id):
             if let groupIndex = groups.firstIndex(where: { $0.id == id }) { groups[groupIndex].apps = destination }
@@ -191,6 +195,26 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
             position = index < visibleApps.count ? .before(anchor) : .after(anchor)
         }
         return .app(app, destination, position)
+    }
+
+    /// 右クリックやドラッグなどのアプリグループ操作で対象にするアプリ一覧（重複なし・元の順番を保つ）。
+    /// 操作した項目が複数選択に含まれていれば選択中の全アプリ、含まれていなければその項目だけのアプリを返す。
+    public static func targetApps<ID: Equatable>(
+        for clickedID: ID,
+        app clickedApp: String?,
+        in selection: [(id: ID, app: String?)]
+    ) -> [String] {
+        if selection.contains(where: { $0.id == clickedID }) {
+            let apps = uniqueApps(selection.compactMap(\.app))
+            if !apps.isEmpty { return apps }
+        }
+        guard let clickedApp, !clickedApp.isEmpty else { return [] }
+        return [clickedApp]
+    }
+
+    private static func uniqueApps(_ apps: [String], excluding existing: Set<String> = []) -> [String] {
+        var seen = existing
+        return apps.filter { !$0.isEmpty && seen.insert($0).inserted }
     }
 
     /// 表示されるウインドウだけを、各アプリ内の順番を保って並べる。空のまとまりは返さない。

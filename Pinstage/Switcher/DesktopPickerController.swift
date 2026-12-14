@@ -11,6 +11,8 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
     private weak var sourceStrip: StripController?
     private var localClick: Any?
     private var globalClick: Any?
+    /// ダイアログ（グループ名入力）を出している間（キーウインドウでなくなっても閉じない）
+    private var isPrompting = false
 
     init(stage: StageController, thumbnails: ThumbnailStore) {
         self.stage = stage
@@ -58,6 +60,7 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
         panel.setFrame(frame, display: true)
         panel.delegate = self
         model.onClose = { [weak self] in self?.close() }
+        model.whilePrompting = { [weak self] body in self?.prompting(body) }
         // 画面の中で表示を変えたら、パネルを中身に合う大きさにする（画面の真ん中のまま）
         model.onLayoutChange = { [weak self, weak model] in
             guard let self, let model, let panel = self.panel, self.activeModel === model else { return }
@@ -81,17 +84,31 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
     private func watchOutsideClicks() {
         let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         localClick = NSEvent.addLocalMonitorForEvents(matching: clicks) { [weak self] event in
-            guard let self else { return event }
+            guard let self, !self.isPrompting else { return event }
             if event.window === panel {
                 activeModel?.noteMouseDown()
+            } else if event.window.map({ $0.level.rawValue >= NSWindow.Level.popUpMenu.rawValue }) == true {
+                // コンテキストメニューなどのポップアップ上のクリックでは閉じない
             } else {
                 close()
             }
             return event
         }
         globalClick = NSEvent.addGlobalMonitorForEvents(matching: clicks) { [weak self] _ in
-            MainActor.assumeIsolated { self?.close() }
+            MainActor.assumeIsolated {
+                guard let self, !self.isPrompting else { return }
+                self.close()
+            }
         }
+    }
+
+    /// ダイアログを出す間はパネルを下げ（ダイアログが隠れないように）、閉じたら戻す
+    private func prompting(_ body: () -> Void) {
+        isPrompting = true
+        panel?.orderOut(nil)
+        body()
+        isPrompting = false
+        panel?.makeKeyAndOrderFront(nil)
     }
 
     func close(openedFrom strip: StripController? = nil) {
@@ -110,6 +127,7 @@ final class DesktopPickerController: NSObject, NSWindowDelegate {
     }
 
     func windowDidResignKey(_ notification: Notification) {
+        guard !isPrompting else { return }
         if notification.object as? NSWindow === panel { close() }
     }
 

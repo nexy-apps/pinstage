@@ -181,6 +181,8 @@ final class DesktopPickerModel {
     var onClose: () -> Void = {}
     /// 表示（グループ分け・見た目・大きさ・絞り込み）を変えたとき（パネルを、中身に合う大きさにする）
     var onLayoutChange: () -> Void = {}
+    /// ダイアログ（グループ名入力）を出す間、パネルを一時的に下げておく
+    @ObservationIgnored var whilePrompting: (() -> Void) -> Void = { $0() }
     /// この回の表示で、離したら確定する修飾キー。空なら、Enter やクリックで確定する。
     @ObservationIgnored private var release: WindowSwitcherRelease<NSEvent.ModifierFlags>
 
@@ -428,6 +430,12 @@ final class DesktopPickerModel {
         marked.compactMap(stage.item(for:))
     }
 
+    /// 右クリックのアプリグループ操作で対象にするアプリ一覧（✓ を付けたウインドウなら ✓ 付き全体、それ以外は単体）
+    func contextMenuApps(for window: WindowItem) -> [String] {
+        let selectedWindows = markedItems.map { (id: $0.id, app: $0.bundleID) }
+        return StripAppOrder.targetApps(for: window.id, app: window.bundleID, in: selectedWindows)
+    }
+
     /// ✓ を外す（下の帯のステージに並べたアイコンを押したとき）
     func unmark(_ window: WindowItem) {
         marked.removeAll { $0 == window.id }
@@ -648,7 +656,7 @@ final class DesktopPickerModel {
             } else {
                 let hasRegistered = movingApps.contains { stage.stripAppOrder.section(of: $0) != .unregistered }
                 if hasRegistered {
-                    for app in movingApps { stage.stripAppOrder.remove(app) }
+                    stage.stripAppOrder.remove(movingApps)
                 } else if items.count == 1 {
                     reorderSingleWindow(items[0], relativeTo: targetWindow, in: section, before: before, withinApp: false)
                 }
