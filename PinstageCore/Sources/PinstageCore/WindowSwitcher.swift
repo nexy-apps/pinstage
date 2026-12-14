@@ -174,9 +174,9 @@ public enum WindowSwitcherLayout {
     /// いちばん低い高さ（ウインドウが少なくても、見出しと案内が窮屈にならないように）
     public static let minimumOverviewHeight: CGFloat = 220
     /// アプリグループの枠（ウインドウバーと同じく、グループ化したアプリを角丸の枠と見出しでまとめる）
-    public static let appGroupInset: CGFloat = 8
+    public static let appGroupInset: CGFloat = 6
     public static let appGroupTitleHeight: CGFloat = 16
-    public static let appGroupTitleSpacing: CGFloat = 6
+    public static let appGroupTitleSpacing: CGFloat = 4
     public static let appGroupSpacing: CGFloat = 8
     public static let unregisteredDividerHeight: CGFloat = 16
 
@@ -254,6 +254,33 @@ public enum WindowSwitcherLayout {
         }
     }
 
+    /// パネルの中でウインドウを並べられる横幅
+    public static func usableWidth(panelWidth: CGFloat, showsDisplayGroups: Bool = false) -> CGFloat {
+        max(0, panelWidth - 2 * (inset + (showsDisplayGroups ? displayGroupInset : 0)))
+    }
+
+    /// 格子のタイル 1 つ分の幅（グループ枠内でも通常グリッドと同じ幅に揃える）
+    public static func tileWidth(
+        for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize = .medium,
+        panelWidth: CGFloat, showsDisplayGroups: Bool = false, columns: Int
+    ) -> CGFloat {
+        let usable = usableWidth(panelWidth: panelWidth, showsDisplayGroups: showsDisplayGroups)
+        let count = max(1, columns)
+        let width = ((usable - CGFloat(count - 1) * tileSpacing) / CGFloat(count)).rounded(.down)
+        return max(40, width)
+    }
+
+    /// アイコン・サムネイル表示で、1 つのアプリグループ枠に横に並べる列数と枠の幅
+    public static func appGroupMetrics(
+        count: Int, tileWidth: CGFloat, availableWidth: CGFloat
+    ) -> (columns: Int, width: CGFloat) {
+        let maxInner = max(tileWidth, availableWidth - 2 * appGroupInset)
+        let maxColumns = max(1, Int((maxInner + tileSpacing) / (tileWidth + tileSpacing)))
+        let cols = min(max(1, count), maxColumns)
+        let width = min(availableWidth, CGFloat(cols) * tileWidth + CGFloat(cols - 1) * tileSpacing + 2 * appGroupInset)
+        return (cols, max(width, tileWidth + 2 * appGroupInset))
+    }
+
     /// 切り替え画面の高さ。中身（見出し・各デスクトップの見出しと行・下の名前・案内）に合わせ、
     /// いちばん低い高さと、上限（画面の高さの割合）の間に収める（多いときはスクロール）
     /// - Parameters:
@@ -268,11 +295,13 @@ public enum WindowSwitcherLayout {
     ///   - windowSetCounts: デスクトップごとの、欄の最下部に並べるグループの数（sectionCounts と同じ順。なければ 0）
     ///   - windowSetColumns: グループの格子の列の数
     ///   - appSetSections: デスクトップごとの、欄の最下部にアプリの一覧を並べるか（sectionCounts と同じ順。なければ並べない）
+    ///   - appGroupBlocks: デスクトップごとのアプリグループ・未所属・未登録のまとまり
+    ///   - availableWidth: アイコン・サムネイルでグループ枠を横に並べて折り返すときの横幅（0 なら縦積み）
     public static func overviewHeight(
         for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize = .medium, sectionCounts: [Int], titledSections: Bool,
         columns: Int, maximumHeight: CGFloat, displayGroupCount: Int = 0, showsNotice: Bool = false, showsFooter: Bool = true,
         showsDropBar: Bool = false, windowSetCounts: [Int] = [], windowSetColumns: Int = 1, appSetSections: [Bool] = [],
-        appGroupBlocks: [[AppGroupBlock]] = []
+        appGroupBlocks: [[AppGroupBlock]] = [], availableWidth: CGFloat = 0
     ) -> CGFloat {
         var content = CGFloat(displayGroupCount) * (2 * displayGroupInset + displayTitleHeight + displayTitleSpacing)
         for (index, count) in sectionCounts.enumerated() {
@@ -280,7 +309,9 @@ public enum WindowSwitcherLayout {
             if titledSections { content += sectionTitleHeight + sectionTitleSpacing }
             let blocks = appGroupBlocks.indices.contains(index) ? appGroupBlocks[index] : []
             if !blocks.isEmpty {
-                content += groupedBodyHeight(for: appearance, size: size, blocks: blocks, columns: columns)
+                content += groupedBodyHeight(
+                    for: appearance, size: size, blocks: blocks, columns: columns, availableWidth: availableWidth
+                )
             } else {
                 content += bodyHeight(for: appearance, size: size, count: count, columns: columns)
             }
@@ -298,8 +329,50 @@ public enum WindowSwitcherLayout {
 
     /// アプリグループ枠・区切りを含む 1 つのデスクトップの中身の高さ
     private static func groupedBodyHeight(
-        for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize, blocks: [AppGroupBlock], columns: Int
+        for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize, blocks: [AppGroupBlock],
+        columns: Int, availableWidth: CGFloat
     ) -> CGFloat {
+        // アイコン・サムネイルで横幅が与えられたときは、グループ枠を中身に合わせた幅で横に並べて折り返す
+        if appearance != .list, availableWidth > 0 {
+            let count = max(1, columns)
+            let tileW = max(40, ((availableWidth - CGFloat(count - 1) * tileSpacing) / CGFloat(count)).rounded(.down))
+            var total: CGFloat = 0
+            var rowWidth: CGFloat = 0
+            var rowHeight: CGFloat = 0
+            var hasFlowRow = false
+            var hasOutput = false
+            func flushFlowRow() {
+                guard hasFlowRow else { return }
+                if hasOutput { total += appGroupSpacing }
+                total += rowHeight
+                hasOutput = true
+                rowWidth = 0
+                rowHeight = 0
+                hasFlowRow = false
+            }
+            for block in blocks {
+                if block.isFramedGroup {
+                    let metrics = appGroupMetrics(count: block.count, tileWidth: tileW, availableWidth: availableWidth)
+                    let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: metrics.columns)
+                    let cardHeight = 2 * appGroupInset + appGroupTitleHeight + appGroupTitleSpacing + inner
+                    if hasFlowRow && rowWidth + appGroupSpacing + metrics.width > availableWidth + 0.5 {
+                        flushFlowRow()
+                    }
+                    rowWidth = hasFlowRow ? rowWidth + appGroupSpacing + metrics.width : metrics.width
+                    rowHeight = max(rowHeight, cardHeight)
+                    hasFlowRow = true
+                } else {
+                    flushFlowRow()
+                    if hasOutput { total += appGroupSpacing }
+                    if block.hasDivider { total += unregisteredDividerHeight + appGroupTitleSpacing }
+                    total += bodyHeight(for: appearance, size: size, count: block.count, columns: columns)
+                    hasOutput = true
+                }
+            }
+            flushFlowRow()
+            return total
+        }
+
         var total: CGFloat = 0
         for (index, block) in blocks.enumerated() {
             if index > 0 { total += appGroupSpacing }

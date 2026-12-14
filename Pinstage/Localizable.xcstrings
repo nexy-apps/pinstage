@@ -1455,16 +1455,6 @@
         }
       }
     },
-    "ほかのデスクトップのウインドウは、いまのデスクトップへ連れてこられないので運べません" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Windows on other desktops can’t be brought to the current desktop, so they can’t be moved"
-          }
-        }
-      }
-    },
     "まだ型がありません。「新しい型…」で作るか、ウインドウバーの上の帯の、ステージの並べ方のメニューで「ステージの並びを型として登録」を選んでください。" : {
       "localizations" : {
         "en" : {
@@ -2597,16 +2587,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "On the Stage"
-          }
-        }
-      }
-    },
-    "ステージに落とすと ✓ を付ける・ウインドウセットに落とすと足す・esc でやめる" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drop on the Stage to check · Drop on a window set to add · esc to cancel"
           }
         }
       }
@@ -4727,6 +4707,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Move Later"
+          }
+        }
+      }
+    },
+    "「%@」に入れました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to “%@”"
+          }
+        }
+      }
+    },
+    "「%@」を移動しています" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moving “%@”"
+          }
+        }
+      }
+    },
+    "ほかのグループの前後で離すと並び替えます・esc でやめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop before or after another group to reorder · Esc to cancel"
+          }
+        }
+      }
+    },
+    "グループやほかのウインドウの上で並び替え・ステージやウインドウセットにも落とせます・esc でやめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop on a group or window to reorder, or on Stage / a Window Set · Esc to cancel"
           }
         }
       }

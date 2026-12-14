@@ -314,5 +314,26 @@ struct WindowSwitcherTests {
             + Layout.appGroupSpacing + Layout.unregisteredDividerHeight + Layout.appGroupTitleSpacing
             - Layout.listRowSpacing
         #expect(grouped == flat + expectedDelta)
+
+        // アイコン表示では、横幅に収まる複数グループを同じ行に横並びにして高さを抑える
+        let flowGrouped = Layout.overviewHeight(
+            for: .icons, size: .small, sectionCounts: [7], titledSections: true, columns: 8, maximumHeight: 2000,
+            appGroupBlocks: [[
+                .init(count: 2, isFramedGroup: true, hasDivider: false),
+                .init(count: 1, isFramedGroup: true, hasDivider: false),
+                .init(count: 4, isFramedGroup: true, hasDivider: false),
+            ]],
+            availableWidth: 960
+        )
+        let verticalGrouped = Layout.overviewHeight(
+            for: .icons, size: .small, sectionCounts: [7], titledSections: true, columns: 8, maximumHeight: 2000,
+            appGroupBlocks: [[
+                .init(count: 2, isFramedGroup: true, hasDivider: false),
+                .init(count: 1, isFramedGroup: true, hasDivider: false),
+                .init(count: 4, isFramedGroup: true, hasDivider: false),
+            ]],
+            availableWidth: 0
+        )
+        #expect(flowGrouped < verticalGrouped)
     }
 }
