@@ -60,4 +60,43 @@ struct StripAppOrderTests {
         #expect(order.dropAction(from: 1, to: StripDropTarget(index: 3, boundarySide: .following), visibleApps: visible) == nil)
         #expect(order.dropAction(from: 1, to: StripDropTarget(index: 3, boundarySide: .previous), visibleApps: visible) == .windowInApp)
     }
+
+    @Test("複数アプリを移しても、既存の所属先の順番とほかのアプリの所属を保つ")
+    func groupsAppsInSelectionOrder() {
+        var order = StripAppOrder()
+        let original = order.addGroup(name: "連絡", apps: ["slack", "mail"])
+        order.move("finder", to: .ungrouped, at: .last)
+        let files = order.addGroup(name: "ファイル管理", apps: ["finder", "forklift", "finder"])
+
+        #expect(order.apps(in: .group(files)) == ["finder", "forklift"])
+        #expect(order.ungrouped.isEmpty)
+
+        order.addApps(["forklift", "mail", "finder"], toGroup: files)
+        #expect(order.apps(in: .group(files)) == ["finder", "forklift", "mail"])
+        #expect(order.apps(in: .group(original)) == ["slack"])
+        #expect(order.section(of: "mail") == .group(files))
+    }
+
+    @Test("スイッチャーでデスクトップ別に分けても、固定順とアプリ内の順を保つ")
+    func keepsFixedOrderAcrossDesktopMembership() {
+        var order = StripAppOrder()
+        order.addGroup(name: "空")
+        #expect(!order.hasRegisteredApps)
+        order.addGroup(name: "ファイル管理", apps: ["finder", "forklift"])
+        order.move("terminal", to: .ungrouped, at: .last)
+        #expect(order.hasRegisteredApps)
+
+        let windows = ["notes-1", "forklift-1", "finder-2", "terminal-1", "finder-1", "notes-2"]
+        let byApp: (String) -> String? = { $0.split(separator: "-").first.map(String.init) }
+        let ordered = order.sections(for: windows, app: byApp).flatMap(\.windows)
+        let list = DesktopWindowList(
+            windows: ordered,
+            membership: ["notes-1": [1], "forklift-1": [1, 2], "finder-2": [2],
+                         "terminal-1": [1], "finder-1": [1, 2], "notes-2": [2]],
+            desktops: [1, 2]
+        )
+        #expect(ordered == ["finder-2", "finder-1", "forklift-1", "terminal-1", "notes-1", "notes-2"])
+        #expect(list.byDesktop[1] == ["finder-1", "forklift-1", "terminal-1", "notes-1"])
+        #expect(list.byDesktop[2] == ["finder-2", "finder-1", "forklift-1", "notes-2"])
+    }
 }

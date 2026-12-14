@@ -498,9 +498,13 @@ final class DesktopPickerModel {
     var displayGroups: [DesktopPickerDisplayGroup] {
         guard stage.isTrusted else { return [] }
         let filter = WindowSwitcherFilter(query: query)
-        let windows = stage.visibleWindows.filter {
+        let matchingWindows = stage.visibleWindows.filter {
             filter.matches(title: $0.title, appName: $0.appName)
         }
+        let appOrder = stage.stripAppOrder
+        let usesAppOrder = appOrder.hasRegisteredApps
+        // 固定順を使うときは、バーと同じウインドウ順をもとに、各デスクトップの表示対象だけを取り出す。
+        let windows = usesAppOrder ? appOrder.sections(for: matchingWindows, app: \.bundleID).flatMap(\.windows) : matchingWindows
         // すべてのディスプレイのデスクトップ（開いたディスプレイのいまのデスクトップが先頭）
         let spaceGroups = stage.desktopListDisplayGroups(on: screen, for: .switcher)
         let spaces = spaceGroups.flatMap(\.items)
@@ -521,7 +525,8 @@ final class DesktopPickerModel {
         let items = Dictionary(windows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let membership = stage.windowSpaces ?? [:]
         if grouping == .flat {
-            var section = flatSection(focusHistory.ordered(ids).compactMap { items[$0] }, spaces: spaces, membership: membership)
+            let ordered = usesAppOrder ? windows : focusHistory.ordered(ids).compactMap { items[$0] }
+            var section = flatSection(ordered, spaces: spaces, membership: membership)
             // まとめて表示では、開いたディスプレイのいまのデスクトップのグループ（下の帯と同じ）を、最下部に並べる
             section.windowSets = shownWindowSets(dropWindowSets, filter: filter)
             // アプリの一覧も、開いたディスプレイのいまのデスクトップに揃えるものとして並べる
@@ -531,8 +536,8 @@ final class DesktopPickerModel {
         let index = DesktopWindowList(windows: ids, membership: membership, desktops: Set(spaces.map(\.id)))
         // アプリの一覧は、どのデスクトップの欄にも同じものを並べる
         let appSets = shownAppSets(filter: filter)
-        let windowSets: [DesktopPickerDisplayGroup] = spaceGroups.compactMap { windowSet in
-            windowSet.compactMapItems { space in
+        let desktopGroups: [DesktopPickerDisplayGroup] = spaceGroups.compactMap { displayGroup in
+            displayGroup.compactMapItems { space in
                 let windows = (index.byDesktop[space.id] ?? []).compactMap { items[$0] }
                 let windowSets = shownWindowSets(stage.windowSets(onDesktop: space.id), filter: filter)
                 // 絞り込み中は、合うもののないデスクトップやディスプレイの枠を出さない。
@@ -542,11 +547,11 @@ final class DesktopPickerModel {
             }
         }
         let unassigned = unassignedSection(index.unassigned.compactMap { items[$0] })
-        if let windowSet = windowSets.first, windowSet.id == nil {
+        if let displayGroup = desktopGroups.first, displayGroup.id == nil {
             // 一画面で枠がないときは、所属不明の項目も同じグループに置く。
-            return unlabelledWindowSet(windowSet.items + unassigned)
+            return unlabelledWindowSet(displayGroup.items + unassigned)
         }
-        return windowSets + unlabelledWindowSet(unassigned)
+        return desktopGroups + unlabelledWindowSet(unassigned)
     }
 
     private func unlabelledWindowSet(_ sections: [DesktopPickerSection]) -> [DesktopPickerDisplayGroup] {

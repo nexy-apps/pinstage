@@ -27,6 +27,10 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
     public private(set) var ungrouped: [String] = []
     private static let key = "strip.appOrder"
 
+    public var hasRegisteredApps: Bool {
+        !ungrouped.isEmpty || groups.contains { !$0.apps.isEmpty }
+    }
+
     public init() {}
 
     public init(defaults: UserDefaults) {
@@ -52,10 +56,20 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
     }
 
     @discardableResult
-    public mutating func addGroup(name: String) -> UUID {
+    public mutating func addGroup(name: String, apps: [String] = []) -> UUID {
         let group = Group(name: name)
         groups.append(group)
+        addApps(apps, toGroup: group.id)
         return group.id
+    }
+
+    /// すでにいるアプリの順番を保ち、新しいアプリを渡された順で末尾に足す。
+    public mutating func addApps(_ apps: [String], toGroup id: UUID) {
+        guard !apps.isEmpty, let index = groups.firstIndex(where: { $0.id == id }) else { return }
+        var seen = Set(groups[index].apps)
+        let additions = apps.filter { !$0.isEmpty && seen.insert($0).inserted }
+        for app in additions { remove(app) }
+        groups[index].apps.append(contentsOf: additions)
     }
 
     public mutating func renameGroup(_ id: UUID, to name: String) {
@@ -137,8 +151,8 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
 
     /// 表示されるウインドウだけを、各アプリ内の順番を保って並べる。空のまとまりは返さない。
     public func sections<Window>(for windows: [Window], app: (Window) -> String?) -> [(section: Section, windows: [Window])] {
+        guard hasRegisteredApps else { return windows.isEmpty ? [] : [(.unregistered, windows)] }
         let registered = Set(groups.flatMap(\.apps) + ungrouped)
-        guard !registered.isEmpty else { return windows.isEmpty ? [] : [(.unregistered, windows)] }
         var byApp: [String: [Window]] = [:]
         var unregistered: [Window] = []
         for window in windows {

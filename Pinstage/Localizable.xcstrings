@@ -995,12 +995,12 @@
         }
       }
     },
-    "「デスクトップ別」はデスクトップごと（複数のディスプレイでは、ディスプレイごと）にまとめます。「まとめて表示」は最近使った順に並べ、ほかのデスクトップのウインドウには番号を付けます。開いた画面の右上・⌘G でも変えられます。" : {
+    "「デスクトップ別」はデスクトップごと（複数のディスプレイでは、ディスプレイごと）にまとめます。「まとめて表示」では、ほかのデスクトップのウインドウに番号を付けます。アプリの固定順を設定すると、どちらの表示もウインドウバーと同じ順になります。固定順の登録がなければ、「まとめて表示」は最近使った順になります。開いた画面の右上・⌘G でも変えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“By desktop” groups windows by desktop (and by display when you have more than one). “Combined” lists them in the order you last used them and shows the desktop number on windows from other desktops. You can also change this at the top right of the switcher or with ⌘G."
+            "value" : "“By Desktop” groups windows by desktop and, on multiple displays, by display. “Combined” labels windows on other desktops with their desktop numbers. If you set a fixed app order, both views follow the Window Bar order. With no fixed app order, “Combined” sorts by recent use. Switch at the top right of the switcher or press ⌘G."
           }
         }
       }
@@ -1681,6 +1681,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps appear here when you add them."
+          }
+        }
+      }
+    },
+    "アプリグループに入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to App Group"
           }
         }
       }
@@ -3781,6 +3791,16 @@
         }
       }
     },
+    "新しいアプリグループ…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New App Group…"
+          }
+        }
+      }
+    },
     "新しいバージョン %@ があります…" : {
       "localizations" : {
         "en" : {
@@ -4557,6 +4577,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select to arrange"
+          }
+        }
+      }
+    },
+    "選択中のアプリをまとめる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group Selected Apps"
           }
         }
       }

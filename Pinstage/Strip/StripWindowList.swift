@@ -336,6 +336,11 @@ private struct WindowRow: View {
             }
             .contextMenu {
                 if let app = item.bundleID {
+                    appGroupMenu("アプリグループに入れる", apps: [app])
+                    let selectedApps = selectedAppsOnStrip
+                    if selectedApps.count > 1 {
+                        appGroupMenu("選択中のアプリをまとめる", apps: selectedApps)
+                    }
                     if stage.stripAppOrder.section(of: app) == .unregistered {
                         Button("並び順に追加") { stage.stripAppOrder.move(app, to: .ungrouped, at: .last) }
                     } else {
@@ -353,6 +358,36 @@ private struct WindowRow: View {
                 Button("「\(item.appName)」を終了") { stage.quitApp(of: item) }
             }
             .help(helpText)
+    }
+
+    /// 右クリックした行が選択されている場合だけ、同じバーの選択中のアプリをまとめて扱う。
+    private var selectedAppsOnStrip: [String] {
+        let selection = stage.stage(on: strip.screen).selection
+        guard selection.contains(item.id) else { return [] }
+        var seen: Set<String> = []
+        return strip.rows.compactMap { row in
+            guard selection.contains(row.id), let id = row.bundleID, seen.insert(id).inserted else { return nil }
+            return id
+        }
+    }
+
+    private func appGroupMenu(_ title: LocalizedStringResource, apps: [String]) -> some View {
+        let destinations = stage.stripAppOrder.groups.filter { group in
+            apps.contains { !group.apps.contains($0) }
+        }
+        return Menu(title) {
+            Button("新しいアプリグループ…") {
+                guard let input = TextPrompt.ask(title: "アプリグループ名", defaultValue: ""),
+                      let name = SavedItemNaming.normalized(input) else { return }
+                stage.stripAppOrder.addGroup(name: name, apps: apps)
+            }
+            if !destinations.isEmpty {
+                Divider()
+                ForEach(destinations) { group in
+                    Button(group.name) { stage.stripAppOrder.addApps(apps, toGroup: group.id) }
+                }
+            }
+        }
     }
 
     /// ほかのデスクトップのウインドウなら、そのデスクトップの名前（しまってあるウインドウなど、いまのデスクトップ以外のものが並んだとき）
