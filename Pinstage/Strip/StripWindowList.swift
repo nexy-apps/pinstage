@@ -247,6 +247,14 @@ private struct WindowRow: View {
                 if visible, showsThumbnail, thumbnails.images[item.id] == nil { thumbnails.captureNow() }
             }
             .contextMenu {
+                if let app = item.bundleID {
+                    if stage.stripAppOrder.section(of: app) == .unregistered {
+                        Button("並び順に追加") { stage.stripAppOrder.move(app, to: .ungrouped, at: .last) }
+                    } else {
+                        Button("並び順の固定を解除") { stage.stripAppOrder.remove(app) }
+                    }
+                    Divider()
+                }
                 if isOnStage {
                     Button("ステージから外す") { stage.remove(item, on: strip.screen) }
                     // 複数を ⌘＋クリックで選んだあと、そのまま右クリックで保存できるように
