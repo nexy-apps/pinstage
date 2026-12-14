@@ -315,25 +315,21 @@ struct WindowSwitcherTests {
             - Layout.listRowSpacing
         #expect(grouped == flat + expectedDelta)
 
-        // アイコン表示では、横幅に収まる複数グループを同じ行に横並びにして高さを抑える
-        let flowGrouped = Layout.overviewHeight(
-            for: .icons, size: .small, sectionCounts: [7], titledSections: true, columns: 8, maximumHeight: 2000,
-            appGroupBlocks: [[
-                .init(count: 2, isFramedGroup: true, hasDivider: false),
-                .init(count: 1, isFramedGroup: true, hasDivider: false),
-                .init(count: 4, isFramedGroup: true, hasDivider: false),
-            ]],
-            availableWidth: 960
+        // アイコン表示では、未登録も含めて横幅に収まる間は同じ行に横並びになり、収まりきらないときだけ改行される
+        let withUnregisteredBlocks: [[Layout.AppGroupBlock]] = [[
+            .init(count: 2, isFramedGroup: true, hasDivider: false),
+            .init(count: 1, isFramedGroup: true, hasDivider: false),
+            .init(count: 4, isFramedGroup: true, hasDivider: false),
+            .init(count: 1, isFramedGroup: false, hasDivider: true),
+        ]]
+        let oneRow = Layout.overviewHeight(
+            for: .icons, size: .small, sectionCounts: [8], titledSections: true, columns: 10, maximumHeight: 2000,
+            appGroupBlocks: withUnregisteredBlocks, availableWidth: 1120
         )
-        let verticalGrouped = Layout.overviewHeight(
-            for: .icons, size: .small, sectionCounts: [7], titledSections: true, columns: 8, maximumHeight: 2000,
-            appGroupBlocks: [[
-                .init(count: 2, isFramedGroup: true, hasDivider: false),
-                .init(count: 1, isFramedGroup: true, hasDivider: false),
-                .init(count: 4, isFramedGroup: true, hasDivider: false),
-            ]],
-            availableWidth: 0
+        let wrapped = Layout.overviewHeight(
+            for: .icons, size: .small, sectionCounts: [8], titledSections: true, columns: 8, maximumHeight: 2000,
+            appGroupBlocks: withUnregisteredBlocks, availableWidth: 820
         )
-        #expect(flowGrouped < verticalGrouped)
+        #expect(oneRow < wrapped)
     }
 }

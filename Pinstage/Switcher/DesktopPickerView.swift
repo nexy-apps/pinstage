@@ -365,7 +365,6 @@ struct DesktopPickerView: View {
     @ViewBuilder
     private func appGroupsContent(in section: DesktopPickerSection, selection: DesktopPickerRowID?) -> some View {
         let framed = section.appGroups.filter(\.isFramedGroup)
-        let others = section.appGroups.filter { !$0.isFramedGroup }
         let visibleGroupIDs: [UUID] = framed.compactMap { group -> UUID? in
             if case .group(let id) = group.id { return id }
             return nil
@@ -383,28 +382,19 @@ struct DesktopPickerView: View {
             let available = model.availableWidth > 0 ? model.availableWidth : 640
             let colCount = max(1, model.columns)
             let tileW = max(40, ((available - CGFloat(colCount - 1) * Layout.tileSpacing) / CGFloat(colCount)).rounded(.down))
-            VStack(alignment: .leading, spacing: Layout.appGroupSpacing) {
-                if !framed.isEmpty {
-                    AppGroupFlowLayout(spacing: Layout.appGroupSpacing) {
-                        ForEach(framed) { group in
-                            let metrics = Layout.appGroupMetrics(
-                                count: group.windows.count, tileWidth: tileW, availableWidth: available
-                            )
-                            appGroupBlock(
-                                group, in: section, visibleGroupIDs: visibleGroupIDs,
-                                selection: selection, flowMetrics: (tileW, metrics.columns, metrics.width)
-                            )
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                ForEach(others) { group in
+            // グループ枠・未所属・未登録すべてを横並びにし、横幅に収まりきらないときだけ次の行へ折り返す
+            AppGroupFlowLayout(spacing: Layout.appGroupSpacing) {
+                ForEach(section.appGroups) { group in
+                    let metrics = Layout.appGroupMetrics(
+                        count: group.windows.count, tileWidth: tileW, availableWidth: available
+                    )
                     appGroupBlock(
                         group, in: section, visibleGroupIDs: visibleGroupIDs,
-                        selection: selection, flowMetrics: nil
+                        selection: selection, flowMetrics: (tileW, metrics.columns, metrics.width)
                     )
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -414,7 +404,7 @@ struct DesktopPickerView: View {
         selection: DesktopPickerRowID?, flowMetrics: (tileWidth: CGFloat, columns: Int, width: CGFloat)?
     ) -> some View {
         VStack(alignment: .leading, spacing: Layout.appGroupTitleSpacing) {
-            if group.hasDivider {
+            if group.hasDivider, flowMetrics == nil {
                 HStack(spacing: 6) {
                     Text(group.title ?? String(localized: "未登録"))
                         .font(.caption2.weight(.semibold))
@@ -527,6 +517,34 @@ struct DesktopPickerView: View {
                     model.appGroupDropFrames[key] = $0
                 }
                 .onDisappear { model.appGroupDropFrames[key] = nil }
+            } else if let flowMetrics {
+                // 横並び時の未所属・未登録。グループ枠と縦位置を揃えつつ、点線枠で未登録であることを控えめに示す
+                let gridCols = Array(
+                    repeating: GridItem(.fixed(flowMetrics.tileWidth), spacing: Layout.tileSpacing),
+                    count: flowMetrics.columns
+                )
+                VStack(alignment: .leading, spacing: Layout.appGroupTitleSpacing) {
+                    Text(group.hasDivider ? (group.title ?? String(localized: "未登録")) : "")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .frame(height: Layout.appGroupTitleHeight, alignment: .leading)
+                    LazyVGrid(columns: gridCols, spacing: Layout.tileSpacing) {
+                        rows(group.windows, in: section, selection: selection)
+                    }
+                }
+                .padding(Layout.appGroupInset)
+                .frame(width: flowMetrics.width, alignment: .leading)
+                .overlay {
+                    if group.hasDivider {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(
+                                Color.primary.opacity(0.12),
+                                style: StrokeStyle(lineWidth: 1, dash: [4, 3])
+                            )
+                            .allowsHitTesting(false)
+                    }
+                }
             } else {
                 windowItems(group.windows, in: section, selection: selection)
             }

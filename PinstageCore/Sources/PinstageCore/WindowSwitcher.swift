@@ -332,7 +332,7 @@ public enum WindowSwitcherLayout {
         for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize, blocks: [AppGroupBlock],
         columns: Int, availableWidth: CGFloat
     ) -> CGFloat {
-        // アイコン・サムネイルで横幅が与えられたときは、グループ枠を中身に合わせた幅で横に並べて折り返す
+        // アイコン・サムネイルで横幅が与えられたときは、グループ枠・未所属・未登録を中身に合わせた幅で横に並べて折り返す
         if appearance != .list, availableWidth > 0 {
             let count = max(1, columns)
             let tileW = max(40, ((availableWidth - CGFloat(count - 1) * tileSpacing) / CGFloat(count)).rounded(.down))
@@ -351,23 +351,15 @@ public enum WindowSwitcherLayout {
                 hasFlowRow = false
             }
             for block in blocks {
-                if block.isFramedGroup {
-                    let metrics = appGroupMetrics(count: block.count, tileWidth: tileW, availableWidth: availableWidth)
-                    let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: metrics.columns)
-                    let cardHeight = 2 * appGroupInset + appGroupTitleHeight + appGroupTitleSpacing + inner
-                    if hasFlowRow && rowWidth + appGroupSpacing + metrics.width > availableWidth + 0.5 {
-                        flushFlowRow()
-                    }
-                    rowWidth = hasFlowRow ? rowWidth + appGroupSpacing + metrics.width : metrics.width
-                    rowHeight = max(rowHeight, cardHeight)
-                    hasFlowRow = true
-                } else {
+                let metrics = appGroupMetrics(count: block.count, tileWidth: tileW, availableWidth: availableWidth)
+                let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: metrics.columns)
+                let cardHeight = 2 * appGroupInset + appGroupTitleHeight + appGroupTitleSpacing + inner
+                if hasFlowRow && rowWidth + appGroupSpacing + metrics.width > availableWidth + 0.5 {
                     flushFlowRow()
-                    if hasOutput { total += appGroupSpacing }
-                    if block.hasDivider { total += unregisteredDividerHeight + appGroupTitleSpacing }
-                    total += bodyHeight(for: appearance, size: size, count: block.count, columns: columns)
-                    hasOutput = true
                 }
+                rowWidth = hasFlowRow ? rowWidth + appGroupSpacing + metrics.width : metrics.width
+                rowHeight = max(rowHeight, cardHeight)
+                hasFlowRow = true
             }
             flushFlowRow()
             return total
