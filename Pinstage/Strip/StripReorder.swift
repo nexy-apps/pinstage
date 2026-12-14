@@ -35,25 +35,28 @@ final class GroupReorderState {
     var dropIndex: Int?
 
     func targetDropIndex(for point: CGPoint, dragging id: UUID, visibleGroupIDs: [UUID], horizontal: Bool) -> Int? {
-        guard let from = visibleGroupIDs.firstIndex(of: id) else { return nil }
         let position = horizontal ? point.x : point.y
-        var index = visibleGroupIDs.count
-        for (offset, groupID) in visibleGroupIDs.enumerated() {
-            guard let frame = frames[groupID] else { continue }
-            let mid = horizontal ? frame.midX : frame.midY
-            if position < mid {
-                index = offset
-                break
-            }
+        let measured = visibleGroupIDs.enumerated().compactMap { offset, id -> (index: Int, midpoint: CGFloat)? in
+            guard let frame = frames[id] else { return nil }
+            return (offset, horizontal ? frame.midX : frame.midY)
         }
-        return (index == from || index == from + 1) ? nil : index
+        guard !measured.isEmpty else { return nil }
+        let index = measured.first(where: { position < $0.midpoint })?.index ?? visibleGroupIDs.count
+        if let from = visibleGroupIDs.firstIndex(of: id), index == from || index == from + 1 {
+            return nil
+        }
+        return index
     }
 
-    func update(dragging id: UUID, offset: CGSize, point: CGPoint, visibleGroupIDs: [UUID], horizontal: Bool) {
+    func setDropIndex(_ index: Int?) {
+        if dropIndex != index { dropIndex = index }
+    }
+
+    func update(dragging id: UUID, offset: CGSize, point: CGPoint, visibleGroupIDs: [UUID], horizontal: Bool, allowsDrop: Bool) {
         if draggedGroupID != id { draggedGroupID = id }
         if dragOffset != offset { dragOffset = offset }
-        let next = targetDropIndex(for: point, dragging: id, visibleGroupIDs: visibleGroupIDs, horizontal: horizontal)
-        if dropIndex != next { dropIndex = next }
+        let next = allowsDrop ? targetDropIndex(for: point, dragging: id, visibleGroupIDs: visibleGroupIDs, horizontal: horizontal) : nil
+        setDropIndex(next)
     }
 
     func finish() -> Int? {
@@ -289,7 +292,7 @@ struct ReorderDrag: ViewModifier {
 
     /// ウインドウバーから、この幅まではみ出しても並べ替えを続ける（pt）。
     /// 細い帯（アイコン 1 列）では、上下に動かしているつもりでも横に少しはみ出しやすく、はみ出すと線が消えて、離すとステージに出てしまうため
-    private static let outsideTolerance: CGFloat = 24
+    static let outsideTolerance: CGFloat = 24
 
     /// ポインタがウインドウバーの中（並べ替える範囲）にあるか。並ぶ向きと直角の側に、少しはみ出してもよい
     private func isPointerInStrip(_ pointer: CGPoint) -> Bool {
@@ -401,7 +404,9 @@ struct ReorderDrag: ViewModifier {
         } else if let appGroup {
             withAnimation(.snappy(duration: 0.2)) { onDropOnAppGroup?(appGroup) }
         } else if let destination, let windowDrag {
-            withAnimation(.snappy(duration: 0.2)) { windowDrag.onDropOnOtherStrip(destination.strip, destination.position) }
+            withAnimation(.snappy(duration: 0.2)) {
+                windowDrag.onDropOnOtherStrip(destination.strip, destination.position, destination.groupDropIndex)
+            }
         } else if !isPointerInStrip(pointer) {
             onDropOutside?()
         } else if let drop {

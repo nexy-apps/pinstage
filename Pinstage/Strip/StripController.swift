@@ -140,6 +140,14 @@ final class StripController {
         stage.stripSections(on: screen, spaceIDs: spaceState.windowIDs)
     }
 
+    /// このウインドウバーに表示中のアプリグループ ID（表示順）
+    var visibleAppGroupIDs: [UUID] {
+        windowSections.compactMap { section in
+            if case .group(let id) = section.section { return id }
+            return nil
+        }
+    }
+
     /// 「自動で隠す」「常に隠す」のときに、いつ隠すか（キーで出したときは、すぐには隠さない）
     private var autoHide = StripAutoHide()
     /// ドラッグでウインドウセットに出し入れするときの、ウインドウセットの行の位置

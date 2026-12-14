@@ -128,20 +128,29 @@ struct DesktopPickerView: View {
     private func desktopSection(
         _ section: DesktopPickerSection, number: Int?, selection: DesktopPickerRowID?
     ) -> some View {
-        desktopSectionContent(section, number: number, selection: selection)
+        let isDisplayDropTarget = model.isDisplayDropTarget(section.id)
+        return desktopSectionContent(section, number: number, selection: selection)
+            .frame(maxWidth: .infinity, alignment: .leading)
             // いまのデスクトップは、欄ごと色の付いた枠で囲む（並び順は変えないので、どこにあっても一目で分かるように）
             .background {
                 if section.isCurrent {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(Color.accentColor.opacity(0.12))
+                        .fill(Color.accentColor.opacity(isDisplayDropTarget ? 0.22 : 0.12))
                         .overlay {
                             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .strokeBorder(Color.accentColor.opacity(0.7), lineWidth: 1.5)
+                                .strokeBorder(
+                                    Color.accentColor.opacity(isDisplayDropTarget ? 1.0 : 0.7),
+                                    lineWidth: isDisplayDropTarget ? 2.5 : 1.5
+                                )
                         }
                         .padding(-Self.currentOutset)
                         .allowsHitTesting(false)
                 }
             }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DesktopPickerDrop.space)) } action: { frame in
+                model.sectionDropFrames[section.id] = frame
+            }
+            .onDisappear { model.sectionDropFrames[section.id] = nil }
     }
 
     private func desktopSectionContent(
@@ -314,7 +323,10 @@ struct DesktopPickerView: View {
         VStack(spacing: Layout.footerSpacing) {
             Divider()
             HStack(spacing: 8) {
-                if model.isDraggingGroup, let groupDrag = model.groupDrag {
+                if model.isBlockedDesktopDrop {
+                    Image(systemName: "nosign").foregroundStyle(.secondary)
+                    Text("別の仮想デスクトップへは移動できません").lineLimit(1)
+                } else if let groupDrag = model.groupDrag {
                     Image(systemName: "folder").foregroundStyle(Color.accentColor)
                     Text("「\(groupDrag.groupName)」を移動しています")
                     Text("ほかのグループの前後で離すと並び替えます・esc でやめる").foregroundStyle(.secondary).lineLimit(1)
@@ -494,7 +506,7 @@ struct DesktopPickerView: View {
             if group.isFramedGroup, case .group(let groupID) = group.id {
                 let key = DesktopPickerAppGroupKey(section: section.id, groupID: groupID)
                 let isDropHovered = model.drag?.reorderTarget == .appGroup(groupID)
-                let isBeingDragged = model.groupDrag?.groupID == groupID
+                let isBeingDragged = model.groupDrag?.groupID == groupID && model.groupDrag?.sectionID == section.id
                 let title = group.title ?? ""
                 VStack(alignment: .leading, spacing: Layout.appGroupTitleSpacing) {
                     HStack(spacing: 4) {
@@ -519,7 +531,7 @@ struct DesktopPickerView: View {
                         onBegan: { value in
                             model.noteMouseDown()
                             model.beginGroupDrag(
-                                groupID, name: title, in: section.id,
+                                groupID, name: title, items: group.windows, in: section.id,
                                 visibleGroupIDs: visibleGroupIDs, at: value.location
                             )
                         },
@@ -594,7 +606,7 @@ struct DesktopPickerView: View {
     private func groupReorderOverlay(
         for groupID: UUID, in sectionID: DesktopPickerSection.ID, visibleGroupIDs: [UUID]
     ) -> some View {
-        if let drag = model.groupDrag, drag.sectionID == sectionID, let drop = drag.dropIndex,
+        if let drag = model.groupDrag, drag.targetSectionID == sectionID, let drop = drag.dropIndex,
            let idx = visibleGroupIDs.firstIndex(of: groupID) {
             let showLeading = drop == idx
             let showTrailing = idx == visibleGroupIDs.count - 1 && drop == visibleGroupIDs.count
@@ -649,7 +661,7 @@ struct DesktopPickerView: View {
                 thumbnail: model.appearance == .thumbnails ? model.thumbnails.images[window.id] : nil,
                 selected: selection == row,
                 drag: DesktopPickerDragActions(
-                    began: { model.beginDrag(window, at: $0) },
+                    began: { model.beginDrag(window, in: section, at: $0) },
                     moved: { model.moveDrag(to: $0) },
                     ended: { model.endDrag(at: $0) },
                     cancelled: { model.cancelDrag() }
@@ -1305,21 +1317,32 @@ private struct DesktopPickerDragPreview: View {
     var body: some View {
         if let drag = model.drag {
             DesktopPickerDragStack(items: drag.items)
+                .opacity(drag.isBlockedDesktopDrop ? 0.5 : 1)
                 .offset(x: drag.location.x + 6, y: drag.location.y + 6)
                 .allowsHitTesting(false)
         } else if let groupDrag = model.groupDrag {
-            Label(groupDrag.groupName, systemImage: "folder")
-                .font(.callout.weight(.semibold))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .strokeBorder(Color.accentColor.opacity(0.8), lineWidth: 1.5)
-                )
-                .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
-                .offset(x: groupDrag.location.x + 6, y: groupDrag.location.y + 6)
-                .allowsHitTesting(false)
+            HStack(spacing: 6) {
+                Label(groupDrag.groupName, systemImage: "folder")
+                    .font(.callout.weight(.semibold))
+                if groupDrag.items.count > 1 {
+                    Text("\(groupDrag.items.count)")
+                        .font(.caption.weight(.bold).monospacedDigit())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 6)
+                        .background(Capsule().fill(Color.accentColor))
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .strokeBorder(Color.accentColor.opacity(0.8), lineWidth: 1.5)
+            )
+            .shadow(color: .black.opacity(0.25), radius: 8, y: 3)
+            .opacity(groupDrag.isBlockedDesktopDrop ? 0.5 : 1)
+            .offset(x: groupDrag.location.x + 6, y: groupDrag.location.y + 6)
+            .allowsHitTesting(false)
         }
     }
 }

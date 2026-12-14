@@ -83,11 +83,14 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
     }
 
     /// 表示中のグループ一覧上のドロップ位置に合わせてグループを移動する（未表示のグループの順番は保つ）。
+    /// 移動するグループが visibleGroupIDs に含まれていない場合（別ディスプレイのバーからの移動など）も、指定位置へ挿入する。
     public mutating func moveGroup(_ id: UUID, toDropIndex dropIndex: Int, visibleGroupIDs: [UUID]) {
-        guard let fromVisible = visibleGroupIDs.firstIndex(of: id),
-              (0...visibleGroupIDs.count).contains(dropIndex),
-              dropIndex != fromVisible, dropIndex != fromVisible + 1,
+        guard (0...visibleGroupIDs.count).contains(dropIndex),
               let sourceIndex = groups.firstIndex(where: { $0.id == id }) else { return }
+        if let fromVisible = visibleGroupIDs.firstIndex(of: id),
+           dropIndex == fromVisible || dropIndex == fromVisible + 1 {
+            return
+        }
         let moved = groups.remove(at: sourceIndex)
         if dropIndex < visibleGroupIDs.count {
             let targetID = visibleGroupIDs[dropIndex]
