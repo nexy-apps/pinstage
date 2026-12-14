@@ -77,6 +77,11 @@ final class StageController {
             onStripSettingsChanged?(oldValue)
         }
     }
+    var stripAppOrder: StripAppOrder {
+        didSet {
+            if stripAppOrder != oldValue { stripAppOrder.save(to: defaults) }
+        }
+    }
     /// ショートカットの切り替え画面の設定
     var windowSwitcherSettings: WindowSwitcherSettings {
         didSet {
@@ -129,6 +134,7 @@ final class StageController {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         stripSettings = StripSettings(defaults: defaults)
+        stripAppOrder = StripAppOrder(defaults: defaults)
         windowSwitcherSettings = WindowSwitcherSettings(defaults: defaults)
         singleWindowSize = SingleWindowSize(defaults: defaults)
         confirmsGroupDissolution = GroupDissolutionSetting.confirms(in: defaults)
@@ -388,6 +394,10 @@ final class StageController {
             result = result.filter { windowDisplays[$0.id].map { $0 == key } ?? true }
         }
         return result
+    }
+
+    func stripSections(on screen: NSScreen, spaceIDs: Set<AXUIElement>) -> [(section: StripAppOrder.Section, windows: [WindowItem])] {
+        stripAppOrder.sections(for: spaceWindows(on: screen, spaceIDs: spaceIDs), app: \.bundleID)
     }
 
     // MARK: - ディスプレイ
@@ -762,7 +772,7 @@ final class StageController {
         guard let screen = Self.screenUnderPointer else { return }
         let front = stage(on: screen).selection.members.last
         // ウインドウバーに並べている順番（いまのデスクトップの、このディスプレイのウインドウ）で切り替える
-        let candidates = spaceWindows(on: screen, spaceIDs: currentSpaceIDs)
+        let candidates = stripSections(on: screen, spaceIDs: currentSpaceIDs).flatMap(\.windows)
         let current = front.flatMap { id in candidates.firstIndex { $0.id == id } }
         guard let index = Cycling.index(after: current, count: candidates.count, forward: forward) else { return }
         showOnly(candidates[index], on: screen)

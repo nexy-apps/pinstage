@@ -133,7 +133,11 @@ final class StripController {
     /// このウインドウバーに並べるウインドウ（このデスクトップ・このディスプレイのウインドウ。数で区切らない）。
     /// ほかのデスクトップに切り替えている間も、このデスクトップの一覧のまま
     var rows: [WindowItem] {
-        stage.spaceWindows(on: screen, spaceIDs: spaceState.windowIDs)
+        windowSections.flatMap(\.windows)
+    }
+
+    var windowSections: [(section: StripAppOrder.Section, windows: [WindowItem])] {
+        stage.stripSections(on: screen, spaceIDs: spaceState.windowIDs)
     }
 
     /// 「自動で隠す」「常に隠す」のときに、いつ隠すか（キーで出したときは、すぐには隠さない）

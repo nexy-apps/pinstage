@@ -1,0 +1,119 @@
+import Foundation
+
+/// ウインドウバーに固定するアプリの順番。ウインドウの一覧とは別に保存する。
+public struct StripAppOrder: Codable, Equatable, Sendable {
+    public struct Group: Codable, Equatable, Identifiable, Sendable {
+        public var id = UUID()
+        public var name: String
+        public var apps: [String] = []
+    }
+
+    public enum Section: Hashable, Sendable {
+        case group(UUID)
+        case ungrouped
+        case unregistered
+    }
+
+    public enum Position: Equatable, Sendable {
+        case first, last, before(String), after(String)
+    }
+
+    public private(set) var groups: [Group] = []
+    public private(set) var ungrouped: [String] = []
+    private static let key = "strip.appOrder"
+
+    public init() {}
+
+    public init(defaults: UserDefaults) {
+        self = defaults.data(forKey: Self.key)
+            .flatMap { try? JSONDecoder().decode(Self.self, from: $0) } ?? Self()
+    }
+
+    public func save(to defaults: UserDefaults) {
+        if let data = try? JSONEncoder().encode(self) { defaults.set(data, forKey: Self.key) }
+    }
+
+    public func section(of app: String) -> Section {
+        if let group = groups.first(where: { $0.apps.contains(app) }) { return .group(group.id) }
+        return ungrouped.contains(app) ? .ungrouped : .unregistered
+    }
+
+    public func apps(in section: Section) -> [String] {
+        switch section {
+        case .group(let id): groups.first { $0.id == id }?.apps ?? []
+        case .ungrouped: ungrouped
+        case .unregistered: []
+        }
+    }
+
+    @discardableResult
+    public mutating func addGroup(name: String) -> UUID {
+        let group = Group(name: name)
+        groups.append(group)
+        return group.id
+    }
+
+    public mutating func renameGroup(_ id: UUID, to name: String) {
+        guard let index = groups.firstIndex(where: { $0.id == id }) else { return }
+        groups[index].name = name
+    }
+
+    public mutating func moveGroup(_ id: UUID, by offset: Int) {
+        guard let index = groups.firstIndex(where: { $0.id == id }), groups.indices.contains(index + offset) else { return }
+        let group = groups.remove(at: index)
+        groups.insert(group, at: index + offset)
+    }
+
+    public mutating func removeGroup(_ id: UUID) {
+        guard let index = groups.firstIndex(where: { $0.id == id }) else { return }
+        ungrouped.append(contentsOf: groups.remove(at: index).apps)
+    }
+
+    public mutating func remove(_ app: String) {
+        ungrouped.removeAll { $0 == app }
+        for index in groups.indices { groups[index].apps.removeAll { $0 == app } }
+    }
+
+    public mutating func move(_ app: String, to section: Section, at position: Position) {
+        guard !app.isEmpty, section != .unregistered else { return }
+        if case .group(let id) = section, !groups.contains(where: { $0.id == id }) { return }
+        var destination = apps(in: section).filter { $0 != app }
+        let index: Int
+        switch position {
+        case .first: index = 0
+        case .last: index = destination.count
+        case .before(let anchor):
+            guard let found = destination.firstIndex(of: anchor) else { return }
+            index = found
+        case .after(let anchor):
+            guard let found = destination.firstIndex(of: anchor) else { return }
+            index = found + 1
+        }
+        destination.insert(app, at: index)
+        remove(app)
+        switch section {
+        case .group(let id):
+            if let index = groups.firstIndex(where: { $0.id == id }) { groups[index].apps = destination }
+        case .ungrouped: ungrouped = destination
+        case .unregistered: break
+        }
+    }
+
+    /// 表示されるウインドウだけを、各アプリ内の順番を保って並べる。空のまとまりは返さない。
+    public func sections<Window>(for windows: [Window], app: (Window) -> String?) -> [(section: Section, windows: [Window])] {
+        let registered = Set(groups.flatMap(\.apps) + ungrouped)
+        guard !registered.isEmpty else { return windows.isEmpty ? [] : [(.unregistered, windows)] }
+        var byApp: [String: [Window]] = [:]
+        var unordered: [Window] = []
+        for window in windows {
+            if let id = app(window), registered.contains(id) {
+                byApp[id, default: []].append(window)
+            } else {
+                unordered.append(window)
+            }
+        }
+        let ordered = groups.map { (Section.group($0.id), $0.apps) } + [(.ungrouped, ungrouped)]
+        return (ordered.map { section, apps in (section, apps.flatMap { byApp[$0] ?? [] }) }
+            + [(.unregistered, unordered)]).filter { !$0.1.isEmpty }
+    }
+}
