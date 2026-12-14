@@ -75,7 +75,13 @@ struct WindowSection: View {
                                     rows: rows, rowHeight: max(22, height - 6), itemWidth: itemWidth, spacing: spacing
                                 )
                             } else {
-                                if section.range.lowerBound > 0 { sectionDivider(section, horizontal: true) }
+                                if section.range.lowerBound > 0 {
+                                    if section.id == .ungrouped {
+                                        groupBoundarySpacer(section, horizontal: true)
+                                    } else {
+                                        sectionDivider(section, horizontal: true)
+                                    }
+                                }
                                 HStack(spacing: 0) {
                                     rowViews(rows, in: section.range, rowHeight: height, width: itemWidth,
                                              arrangement: .horizontal, spacing: spacing)
@@ -142,7 +148,13 @@ struct WindowSection: View {
                                 rowHeight: rowHeight, arrangement: arrangement, spacing: spacing
                             )
                         } else {
-                            if section.range.lowerBound > 0 { sectionDivider(section, horizontal: false) }
+                            if section.range.lowerBound > 0 {
+                                if section.id == .ungrouped {
+                                    groupBoundarySpacer(section, horizontal: false)
+                                } else {
+                                    sectionDivider(section, horizontal: false)
+                                }
+                            }
                             sectionRows(rows, in: section.range, tiles: tiles, gridColumns: grid.columns,
                                         rowHeight: rowHeight, arrangement: arrangement, spacing: spacing)
                         }
