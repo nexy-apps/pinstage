@@ -3,6 +3,7 @@ import PinstageCore
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// 「アプリの並び順」のタブ: 全デスクトップ共通のアプリグループとアプリの固定順を編集する
 struct StripAppOrderSettings: View {
     @Bindable var stage: StageController
     @State private var section: StripAppOrder.Section
@@ -25,91 +26,95 @@ struct StripAppOrderSettings: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SettingsNote("すべてのデスクトップで共通の並び順です。")
-            HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 6) {
-                    List(selection: $section) {
-                        ForEach(order.groups) { group in
-                            Label(group.name, systemImage: "folder").tag(StripAppOrder.Section.group(group.id))
-                        }
-                        Text("グループ未所属").tag(StripAppOrder.Section.ungrouped)
-                    }
-                    HStack {
-                        Button { editName() } label: { Image(systemName: "plus") }
-                            .help("アプリグループを追加")
-                            .accessibilityLabel("アプリグループを追加")
-                        Menu {
-                            Button("名前を変更…") {
-                                if let index = groupIndex { editName(of: order.groups[index]) }
+        SettingsPane {
+            Section("アプリの並び順") {
+                VStack(alignment: .leading, spacing: 8) {
+                    SettingsNote("すべてのデスクトップで共通の並び順です。")
+                    HStack(spacing: 0) {
+                        VStack(alignment: .leading, spacing: 6) {
+                            List(selection: $section) {
+                                ForEach(order.groups) { group in
+                                    Label(group.name, systemImage: "folder").tag(StripAppOrder.Section.group(group.id))
+                                }
+                                Text("グループ未所属").tag(StripAppOrder.Section.ungrouped)
                             }
-                            Button("アプリグループを削除", role: .destructive) {
-                                if let index = groupIndex {
-                                    let id = order.groups[index].id
-                                    section = .ungrouped
-                                    stage.stripAppOrder.removeGroup(id)
+                            HStack {
+                                Button { editName() } label: { Image(systemName: "plus") }
+                                    .help("アプリグループを追加")
+                                    .accessibilityLabel("アプリグループを追加")
+                                Menu {
+                                    Button("名前を変更…") {
+                                        if let index = groupIndex { editName(of: order.groups[index]) }
+                                    }
+                                    Button("アプリグループを削除", role: .destructive) {
+                                        if let index = groupIndex {
+                                            let id = order.groups[index].id
+                                            section = .ungrouped
+                                            stage.stripAppOrder.removeGroup(id)
+                                        }
+                                    }
+                                } label: { Image(systemName: "ellipsis.circle") }
+                                .menuStyle(.borderlessButton)
+                                .fixedSize()
+                                .accessibilityLabel("アプリグループを編集")
+                                .disabled(groupIndex == nil)
+                                Spacer()
+                                reorderButtons(index: groupIndex, count: order.groups.count) { offset in
+                                    if case .group(let id) = section { stage.stripAppOrder.moveGroup(id, by: offset) }
                                 }
                             }
-                        } label: { Image(systemName: "ellipsis.circle") }
-                        .menuStyle(.borderlessButton)
-                        .fixedSize()
-                        .accessibilityLabel("アプリグループを編集")
-                        .disabled(groupIndex == nil)
-                        Spacer()
-                        reorderButtons(index: groupIndex, count: order.groups.count) { offset in
-                            if case .group(let id) = section { stage.stripAppOrder.moveGroup(id, by: offset) }
+                            .padding([.horizontal, .bottom], 6)
                         }
-                    }
-                    .padding([.horizontal, .bottom], 6)
-                }
-                .frame(width: 163)
-                Divider()
-                VStack(alignment: .leading, spacing: 6) {
-                    List(selection: $selectedApp) {
-                        ForEach(apps, id: \.self) { app in
+                        .frame(width: 195)
+                        Divider()
+                        VStack(alignment: .leading, spacing: 6) {
+                            List(selection: $selectedApp) {
+                                ForEach(apps, id: \.self) { app in
+                                    HStack {
+                                        MemberIcon(bundleID: app, size: 18)
+                                        Text(AppIcons.name(for: app)).lineLimit(1)
+                                    }
+                                    .tag(app)
+                                }
+                            }
+                            .overlay {
+                                if apps.isEmpty { SettingsNote("アプリを追加すると、ここに並びます。").allowsHitTesting(false) }
+                            }
                             HStack {
-                                MemberIcon(bundleID: app, size: 18)
-                                Text(AppIcons.name(for: app)).lineLimit(1)
+                                Button("アプリを追加…") { addingApps = true }
+                                Menu {
+                                    ForEach(order.groups.filter { .group($0.id) != section }) { group in
+                                        Button(group.name) { moveSelected(to: .group(group.id)) }
+                                    }
+                                    if section != .ungrouped {
+                                        Button("グループ未所属") { moveSelected(to: .ungrouped) }
+                                    }
+                                    Divider()
+                                    Button("並び順の固定を解除", role: .destructive) {
+                                        if let selectedApp { stage.stripAppOrder.remove(selectedApp) }
+                                        selectedApp = nil
+                                    }
+                                } label: { Image(systemName: "ellipsis.circle") }
+                                .menuStyle(.borderlessButton)
+                                .fixedSize()
+                                .accessibilityLabel("アプリを編集")
+                                .disabled(selectedApp == nil)
+                                Spacer()
+                                reorderButtons(index: selectedApp.flatMap { apps.firstIndex(of: $0) }, count: apps.count) { offset in
+                                    guard let selectedApp, let index = apps.firstIndex(of: selectedApp) else { return }
+                                    let anchor = apps[index + offset]
+                                    stage.stripAppOrder.move(selectedApp, to: section, at: offset < 0 ? .before(anchor) : .after(anchor))
+                                }
                             }
-                            .tag(app)
+                            .padding([.horizontal, .bottom], 6)
                         }
                     }
-                    .overlay {
-                        if apps.isEmpty { SettingsNote("アプリを追加すると、ここに並びます。").allowsHitTesting(false) }
-                    }
-                    HStack {
-                        Button("アプリを追加…") { addingApps = true }
-                        Menu {
-                            ForEach(order.groups.filter { .group($0.id) != section }) { group in
-                                Button(group.name) { moveSelected(to: .group(group.id)) }
-                            }
-                            if section != .ungrouped {
-                                Button("グループ未所属") { moveSelected(to: .ungrouped) }
-                            }
-                            Divider()
-                            Button("並び順の固定を解除", role: .destructive) {
-                                if let selectedApp { stage.stripAppOrder.remove(selectedApp) }
-                                selectedApp = nil
-                            }
-                        } label: { Image(systemName: "ellipsis.circle") }
-                        .menuStyle(.borderlessButton)
-                        .fixedSize()
-                        .accessibilityLabel("アプリを編集")
-                        .disabled(selectedApp == nil)
-                        Spacer()
-                        reorderButtons(index: selectedApp.flatMap { apps.firstIndex(of: $0) }, count: apps.count) { offset in
-                            guard let selectedApp, let index = apps.firstIndex(of: selectedApp) else { return }
-                            let anchor = apps[index + offset]
-                            stage.stripAppOrder.move(selectedApp, to: section, at: offset < 0 ? .before(anchor) : .after(anchor))
-                        }
-                    }
-                    .padding([.horizontal, .bottom], 6)
+                    .frame(height: 280)
+                    .background(.background, in: RoundedRectangle(cornerRadius: 7))
+                    .clipShape(.rect(cornerRadius: 7))
+                    .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(.quaternary).allowsHitTesting(false) }
                 }
             }
-            .frame(height: 192)
-            .background(.background, in: RoundedRectangle(cornerRadius: 7))
-            .clipShape(.rect(cornerRadius: 7))
-            .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(.quaternary).allowsHitTesting(false) }
         }
         .onChange(of: section) { selectedApp = nil }
         .sheet(isPresented: $addingApps) {

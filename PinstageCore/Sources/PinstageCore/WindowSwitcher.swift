@@ -173,6 +173,47 @@ public enum WindowSwitcherLayout {
     public static let dropBarHeight: CGFloat = 34
     /// いちばん低い高さ（ウインドウが少なくても、見出しと案内が窮屈にならないように）
     public static let minimumOverviewHeight: CGFloat = 220
+    /// アプリグループの枠（ウインドウバーと同じく、グループ化したアプリを角丸の枠と見出しでまとめる）
+    public static let appGroupInset: CGFloat = 6
+    public static let appGroupTitleHeight: CGFloat = 16
+    public static let appGroupTitleSpacing: CGFloat = 4
+    public static let appGroupSpacing: CGFloat = 8
+    public static let unregisteredDividerHeight: CGFloat = 14
+    /// 横並びで同じ行に未登録を置くときの、縦の点線仕切りの幅
+    public static let unregisteredSeparatorWidth: CGFloat = 14
+
+    /// 1 つのデスクトップ内のアプリグループ／未所属／未登録のまとまり（高さ計算用）
+    public struct AppGroupBlock: Equatable, Sendable {
+        public let count: Int
+        public let isFramedGroup: Bool
+        public let hasDivider: Bool
+
+        public init(count: Int, isFramedGroup: Bool, hasDivider: Bool = false) {
+            self.count = count
+            self.isFramedGroup = isFramedGroup
+            self.hasDivider = hasDivider
+        }
+    }
+
+    /// アイコン・サムネイル表示で、未登録ブロックを同じ行に横並びするか、次の行へ折り返すかの配置結果
+    public struct FlowPlacement: Equatable, Sendable {
+        public let tileWidth: CGFloat
+        /// 各ブロックが同じ行の続きに収まるか（true なら左に縦点線、false なら改行して上に横点線）
+        public let inlineUnregistered: Bool
+        /// 未登録ブロックより前にグループ枠（見出し付き）があるか（横並び時にアイコン高さを揃えるため）
+        public let alignsToGroupHeader: Bool
+        /// 各ブロックの列数と幅
+        public let blockMetrics: [(columns: Int, width: CGFloat)]
+
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.tileWidth == rhs.tileWidth
+                && lhs.inlineUnregistered == rhs.inlineUnregistered
+                && lhs.alignsToGroupHeader == rhs.alignsToGroupHeader
+                && lhs.blockMetrics.count == rhs.blockMetrics.count
+                && zip(lhs.blockMetrics, rhs.blockMetrics).allSatisfy { $0.columns == $1.columns && $0.width == $1.width }
+        }
+    }
+
     /// デスクトップの欄の最下部に並べるグループ: ウインドウとの間・「グループ」の小見出しの高さと、その下の間
     public static let windowSetBlockSpacing: CGFloat = 10
     public static let windowSetTitleHeight: CGFloat = 16
@@ -234,6 +275,84 @@ public enum WindowSwitcherLayout {
         }
     }
 
+    /// パネルの中でウインドウを並べられる横幅
+    public static func usableWidth(panelWidth: CGFloat, showsDisplayGroups: Bool = false) -> CGFloat {
+        max(0, panelWidth - 2 * (inset + (showsDisplayGroups ? displayGroupInset : 0)))
+    }
+
+    /// 格子のタイル 1 つ分の幅（グループ枠内でも通常グリッドと同じ幅に揃える）
+    public static func tileWidth(
+        for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize = .medium,
+        panelWidth: CGFloat, showsDisplayGroups: Bool = false, columns: Int
+    ) -> CGFloat {
+        let usable = usableWidth(panelWidth: panelWidth, showsDisplayGroups: showsDisplayGroups)
+        let count = max(1, columns)
+        let width = ((usable - CGFloat(count - 1) * tileSpacing) / CGFloat(count)).rounded(.down)
+        return max(40, width)
+    }
+
+    /// アイコン・サムネイル表示で、1 つのアプリグループ枠に横に並べる列数と枠の幅
+    public static func appGroupMetrics(
+        count: Int, tileWidth: CGFloat, availableWidth: CGFloat, framed: Bool = true
+    ) -> (columns: Int, width: CGFloat) {
+        let padding = framed ? 2 * appGroupInset : 0
+        let maxInner = max(tileWidth, availableWidth - padding)
+        let maxColumns = max(1, Int((maxInner + tileSpacing) / (tileWidth + tileSpacing)))
+        let cols = min(max(1, count), maxColumns)
+        let width = min(availableWidth, CGFloat(cols) * tileWidth + CGFloat(cols - 1) * tileSpacing + padding)
+        return (cols, max(width, tileWidth + padding))
+    }
+
+    /// アイコン・サムネイル表示のフロー配置（未登録ブロックが同じ行に収まるか、改行されるかをビューと高さ計算で共有する）
+    public static func flowPlacement(
+        blocks: [AppGroupBlock], columns: Int, availableWidth: CGFloat
+    ) -> FlowPlacement {
+        let count = max(1, columns)
+        let tileW = max(40, ((availableWidth - CGFloat(count - 1) * tileSpacing) / CGFloat(count)).rounded(.down))
+        let hasFramed = blocks.contains(where: \.isFramedGroup)
+        var rowWidth: CGFloat = 0
+        var hasInRow = false
+        var rowHasFramed = false
+        var inlineUnregistered = false
+        var alignsToGroupHeader = false
+        var metrics: [(columns: Int, width: CGFloat)] = []
+
+        for block in blocks {
+            let m = appGroupMetrics(count: block.count, tileWidth: tileW, availableWidth: availableWidth, framed: block.isFramedGroup)
+            if block.hasDivider {
+                let needed = unregisteredSeparatorWidth + appGroupSpacing + m.width
+                if hasInRow && rowWidth + appGroupSpacing + needed <= availableWidth + 0.5 {
+                    inlineUnregistered = true
+                    alignsToGroupHeader = rowHasFramed
+                    rowWidth += appGroupSpacing + needed
+                } else {
+                    inlineUnregistered = false
+                    alignsToGroupHeader = false
+                    rowWidth = m.width
+                    rowHasFramed = false
+                }
+                hasInRow = true
+                metrics.append(m)
+            } else {
+                if hasInRow && rowWidth + appGroupSpacing + m.width > availableWidth + 0.5 {
+                    rowWidth = 0
+                    hasInRow = false
+                    rowHasFramed = false
+                }
+                rowWidth = hasInRow ? rowWidth + appGroupSpacing + m.width : m.width
+                hasInRow = true
+                if block.isFramedGroup { rowHasFramed = true }
+                metrics.append(m)
+            }
+        }
+        return FlowPlacement(
+            tileWidth: tileW,
+            inlineUnregistered: inlineUnregistered,
+            alignsToGroupHeader: hasFramed && alignsToGroupHeader,
+            blockMetrics: metrics
+        )
+    }
+
     /// 切り替え画面の高さ。中身（見出し・各デスクトップの見出しと行・下の名前・案内）に合わせ、
     /// いちばん低い高さと、上限（画面の高さの割合）の間に収める（多いときはスクロール）
     /// - Parameters:
@@ -248,16 +367,26 @@ public enum WindowSwitcherLayout {
     ///   - windowSetCounts: デスクトップごとの、欄の最下部に並べるグループの数（sectionCounts と同じ順。なければ 0）
     ///   - windowSetColumns: グループの格子の列の数
     ///   - appSetSections: デスクトップごとの、欄の最下部にアプリの一覧を並べるか（sectionCounts と同じ順。なければ並べない）
+    ///   - appGroupBlocks: デスクトップごとのアプリグループ・未所属・未登録のまとまり
+    ///   - availableWidth: アイコン・サムネイルでグループ枠を横に並べて折り返すときの横幅（0 なら縦積み）
     public static func overviewHeight(
         for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize = .medium, sectionCounts: [Int], titledSections: Bool,
         columns: Int, maximumHeight: CGFloat, displayGroupCount: Int = 0, showsNotice: Bool = false, showsFooter: Bool = true,
-        showsDropBar: Bool = false, windowSetCounts: [Int] = [], windowSetColumns: Int = 1, appSetSections: [Bool] = []
+        showsDropBar: Bool = false, windowSetCounts: [Int] = [], windowSetColumns: Int = 1, appSetSections: [Bool] = [],
+        appGroupBlocks: [[AppGroupBlock]] = [], availableWidth: CGFloat = 0
     ) -> CGFloat {
         var content = CGFloat(displayGroupCount) * (2 * displayGroupInset + displayTitleHeight + displayTitleSpacing)
         for (index, count) in sectionCounts.enumerated() {
             if index > 0 { content += sectionSpacing }
             if titledSections { content += sectionTitleHeight + sectionTitleSpacing }
-            content += bodyHeight(for: appearance, size: size, count: count, columns: columns)
+            let blocks = appGroupBlocks.indices.contains(index) ? appGroupBlocks[index] : []
+            if !blocks.isEmpty {
+                content += groupedBodyHeight(
+                    for: appearance, size: size, blocks: blocks, columns: columns, availableWidth: availableWidth
+                )
+            } else {
+                content += bodyHeight(for: appearance, size: size, count: count, columns: columns)
+            }
             let windowSetCount = windowSetCounts.indices.contains(index) ? windowSetCounts[index] : 0
             content += windowSetsHeight(size: size, count: windowSetCount, columns: windowSetColumns)
             content += appSetsHeight(size: size, shows: appSetSections.indices.contains(index) && appSetSections[index])
@@ -268,6 +397,75 @@ public enum WindowSwitcherLayout {
         if showsDropBar { height += blockSpacing + dropBarHeight }
         height += blockSpacing + hintsHeight
         return min(max(height.rounded(.up), minimumOverviewHeight), max(minimumOverviewHeight, maximumHeight))
+    }
+
+    /// アプリグループ枠・区切りを含む 1 つのデスクトップの中身の高さ
+    private static func groupedBodyHeight(
+        for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize, blocks: [AppGroupBlock],
+        columns: Int, availableWidth: CGFloat
+    ) -> CGFloat {
+        // アイコン・サムネイルで横幅が与えられたときは、グループ枠・未所属・未登録を中身に合わせた幅で横に並べて折り返す
+        if appearance != .list, availableWidth > 0 {
+            let placement = flowPlacement(blocks: blocks, columns: columns, availableWidth: availableWidth)
+            var total: CGFloat = 0
+            var rowWidth: CGFloat = 0
+            var rowHeight: CGFloat = 0
+            var hasFlowRow = false
+            var hasOutput = false
+            func flushFlowRow() {
+                guard hasFlowRow else { return }
+                if hasOutput { total += appGroupSpacing }
+                total += rowHeight
+                hasOutput = true
+                rowWidth = 0
+                rowHeight = 0
+                hasFlowRow = false
+            }
+            for (index, block) in blocks.enumerated() {
+                let metrics = placement.blockMetrics[index]
+                if block.hasDivider {
+                    if placement.inlineUnregistered {
+                        let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: metrics.columns)
+                        let headerOffset = placement.alignsToGroupHeader ? (appGroupInset + appGroupTitleHeight + appGroupTitleSpacing) : 0
+                        let h = headerOffset + inner + (placement.alignsToGroupHeader ? appGroupInset : 0)
+                        rowWidth += appGroupSpacing + unregisteredSeparatorWidth + appGroupSpacing + metrics.width
+                        rowHeight = max(rowHeight, h)
+                    } else {
+                        flushFlowRow()
+                        if hasOutput { total += appGroupSpacing }
+                        total += unregisteredDividerHeight + appGroupTitleSpacing
+                        total += bodyHeight(for: appearance, size: size, count: block.count, columns: columns)
+                        hasOutput = true
+                    }
+                } else {
+                    let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: metrics.columns)
+                    let cardHeight = block.isFramedGroup
+                        ? 2 * appGroupInset + appGroupTitleHeight + appGroupTitleSpacing + inner
+                        : inner
+                    if hasFlowRow && rowWidth + appGroupSpacing + metrics.width > availableWidth + 0.5 {
+                        flushFlowRow()
+                    }
+                    rowWidth = hasFlowRow ? rowWidth + appGroupSpacing + metrics.width : metrics.width
+                    rowHeight = max(rowHeight, cardHeight)
+                    hasFlowRow = true
+                }
+            }
+            flushFlowRow()
+            return total
+        }
+
+        var total: CGFloat = 0
+        for (index, block) in blocks.enumerated() {
+            if index > 0 { total += appGroupSpacing }
+            if block.hasDivider { total += unregisteredDividerHeight + appGroupTitleSpacing }
+            let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: columns)
+            if block.isFramedGroup {
+                total += 2 * appGroupInset + appGroupTitleHeight + appGroupTitleSpacing + inner
+            } else {
+                total += inner
+            }
+        }
+        return total
     }
 
     /// 1 つのデスクトップの中身の高さ（見出しを除く）

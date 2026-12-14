@@ -295,4 +295,48 @@ struct WindowSwitcherTests {
         #expect(!hints.trailing.contains(.keyList))
         #expect(entries.last == .keyList)
     }
+
+    @Test("アプリグループ枠や未登録区切りがある欄は、枠・見出し・区切りの分だけ高くなる")
+    func appGroupBlocksHeight() {
+        typealias Layout = WindowSwitcherLayout
+        let flat = Layout.overviewHeight(
+            for: .list, sectionCounts: [3], titledSections: true, columns: 1, maximumHeight: 2000
+        )
+        let grouped = Layout.overviewHeight(
+            for: .list, sectionCounts: [3], titledSections: true, columns: 1, maximumHeight: 2000,
+            appGroupBlocks: [[
+                .init(count: 2, isFramedGroup: true, hasDivider: false),
+                .init(count: 1, isFramedGroup: false, hasDivider: true),
+            ]]
+        )
+        let expectedDelta =
+            2 * Layout.appGroupInset + Layout.appGroupTitleHeight + Layout.appGroupTitleSpacing
+            + Layout.appGroupSpacing + Layout.unregisteredDividerHeight + Layout.appGroupTitleSpacing
+            - Layout.listRowSpacing
+        #expect(grouped == flat + expectedDelta)
+
+        // アイコン表示では、未登録も含めて横幅に収まる間は同じ行に横並びになり、収まりきらないときだけ改行される
+        let withUnregisteredBlocks: [[Layout.AppGroupBlock]] = [[
+            .init(count: 2, isFramedGroup: true, hasDivider: false),
+            .init(count: 1, isFramedGroup: true, hasDivider: false),
+            .init(count: 4, isFramedGroup: true, hasDivider: false),
+            .init(count: 1, isFramedGroup: false, hasDivider: true),
+        ]]
+        let oneRow = Layout.overviewHeight(
+            for: .icons, size: .small, sectionCounts: [8], titledSections: true, columns: 10, maximumHeight: 2000,
+            appGroupBlocks: withUnregisteredBlocks, availableWidth: 1120
+        )
+        let wrapped = Layout.overviewHeight(
+            for: .icons, size: .small, sectionCounts: [8], titledSections: true, columns: 8, maximumHeight: 2000,
+            appGroupBlocks: withUnregisteredBlocks, availableWidth: 820
+        )
+        #expect(oneRow < wrapped)
+
+        let inlinePlacement = Layout.flowPlacement(blocks: withUnregisteredBlocks[0], columns: 10, availableWidth: 1120)
+        #expect(inlinePlacement.inlineUnregistered)
+        #expect(inlinePlacement.alignsToGroupHeader)
+        let wrappedPlacement = Layout.flowPlacement(blocks: withUnregisteredBlocks[0], columns: 8, availableWidth: 820)
+        #expect(!wrappedPlacement.inlineUnregistered)
+        #expect(!wrappedPlacement.alignsToGroupHeader)
+    }
 }

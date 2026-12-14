@@ -6,6 +6,7 @@ import SwiftUI
 enum SettingsTab: Int {
     case general
     case strip
+    case appOrder
     case switcher
     case layouts
     case shortcuts
@@ -51,6 +52,7 @@ final class SettingsWindowController {
         let general = GeneralSettingsView(stage: stage, thumbnails: thumbnails, launchAtLogin: launchAtLogin, updates: updates)
         tabs.addTabViewItem(makeTab("一般", symbol: "gearshape", view: general))
         tabs.addTabViewItem(makeTab("ウインドウバー", symbol: "sidebar.left", view: StripSettingsView(stage: stage, thumbnails: thumbnails)))
+        tabs.addTabViewItem(makeTab("アプリの並び順", symbol: "list.bullet.indent", view: StripAppOrderSettings(stage: stage)))
         tabs.addTabViewItem(makeTab(WindowSwitcherSettings.title, symbol: "square.grid.3x2",
                                     view: SwitcherSettingsView(stage: stage, thumbnails: thumbnails, shortcuts: shortcuts, recorder: recorder)))
         tabs.addTabViewItem(makeTab("並べ方の型", symbol: "rectangle.split.3x1", view: LayoutsSettingsView(stage: stage, editor: editor)))

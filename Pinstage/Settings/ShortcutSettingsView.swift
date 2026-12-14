@@ -42,7 +42,7 @@ struct ShortcutSettingsView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .frame(width: 520)
+            .frame(width: SettingsPane<EmptyView>.width)
             .background(Color(nsColor: .windowBackgroundColor))
         }
     }

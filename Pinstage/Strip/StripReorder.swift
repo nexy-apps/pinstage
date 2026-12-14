@@ -2,6 +2,69 @@ import AppKit
 import PinstageCore
 import SwiftUI
 
+/// ドラッグでアプリグループへ入れるときの、グループ見出しとドロップ帯の位置。
+@Observable
+final class AppGroupDropTargets {
+    /// スクロール内のグループ見出しごとの枠（座標は WindowSetDropTargets.space）
+    var frames: [UUID: CGRect] = [:]
+    /// ウインドウ一覧の見えている範囲（スクロールで隠れた見出しには落とさない）
+    var viewport: CGRect = .null
+    /// ドラッグ中だけ表示する、未表示グループ用ドロップ帯の枠（スクロール外）
+    var trayFrames: [UUID: CGRect] = [:]
+    /// いま重ねているアプリグループ（光らせる）
+    var hovered: UUID?
+
+    /// その位置にあるアプリグループ（ドロップ帯を優先し、見出しは見えている範囲だけ）
+    func group(at point: CGPoint) -> UUID? {
+        if let tray = trayFrames.first(where: { $0.value.contains(point) })?.key { return tray }
+        guard viewport.isNull || viewport.contains(point) else { return nil }
+        return frames.first { $0.value.contains(point) }?.key
+    }
+}
+
+/// ドラッグでアプリグループごと並べ替えるときの状態。
+@Observable
+final class GroupReorderState {
+    /// 各グループ枠の位置（座標は ReorderState.windowSpace。offset の外側で測る）
+    @ObservationIgnored var frames: [UUID: CGRect] = [:]
+    /// いまドラッグしているグループの ID
+    var draggedGroupID: UUID?
+    /// ドラッグしているグループのずらし量
+    var dragOffset: CGSize = .zero
+    /// 表示中のグループ一覧上の挿入位置（0...visibleGroupIDs.count。動かない位置は nil）
+    var dropIndex: Int?
+
+    func targetDropIndex(for point: CGPoint, dragging id: UUID, visibleGroupIDs: [UUID], horizontal: Bool) -> Int? {
+        guard let from = visibleGroupIDs.firstIndex(of: id) else { return nil }
+        let position = horizontal ? point.x : point.y
+        var index = visibleGroupIDs.count
+        for (offset, groupID) in visibleGroupIDs.enumerated() {
+            guard let frame = frames[groupID] else { continue }
+            let mid = horizontal ? frame.midX : frame.midY
+            if position < mid {
+                index = offset
+                break
+            }
+        }
+        return (index == from || index == from + 1) ? nil : index
+    }
+
+    func update(dragging id: UUID, offset: CGSize, point: CGPoint, visibleGroupIDs: [UUID], horizontal: Bool) {
+        if draggedGroupID != id { draggedGroupID = id }
+        if dragOffset != offset { dragOffset = offset }
+        let next = targetDropIndex(for: point, dragging: id, visibleGroupIDs: visibleGroupIDs, horizontal: horizontal)
+        if dropIndex != next { dropIndex = next }
+    }
+
+    func finish() -> Int? {
+        let drop = dropIndex
+        draggedGroupID = nil
+        dragOffset = .zero
+        dropIndex = nil
+        return drop
+    }
+}
+
 /// 一覧の並べ替えの途中の状態（行の枠と、どこへ落とそうとしているか）
 @Observable
 final class ReorderState {
@@ -37,11 +100,11 @@ final class ReorderState {
         draggedIndex == index || followers.contains(index)
     }
 
-    func drag(_ index: Int, with cluster: ClosedRange<Int>?, offset: CGSize) {
+    func drag(_ index: Int, followers next: Set<Int>, offset: CGSize) {
         if draggedIndex != index { draggedIndex = index }
-        let next = cluster.map { Set($0).subtracting([index]) } ?? []
-        if followers != next { followers = next }
-        if !next.isEmpty, followOffset != offset { followOffset = offset }
+        let adjusted = next.subtracting([index])
+        if followers != adjusted { followers = adjusted }
+        if !adjusted.isEmpty, followOffset != offset { followOffset = offset }
     }
 
     /// 落とす位置を変える（変わったときだけ。ポインタを動かすたびに描き直さないように）
@@ -196,22 +259,32 @@ struct ReorderDrag: ViewModifier {
     /// 同じアプリの行の番号の範囲（同じアプリをまとめているときだけ）。ドラッグしている間は、範囲の行も一緒に動かす
     var cluster: ClosedRange<Int>?
     /// ドロップできるかと、一緒に動く行を同じ判定で決める。
-    var evaluateDrop: ((StripDropTarget) -> (allowed: Bool, followers: ClosedRange<Int>?))?
+    var evaluateDrop: ((StripDropTarget) -> (allowed: Bool, followers: Set<Int>))?
+    /// アプリグループ見出し・ドロップ帯へ重ねている間に一緒に動かす行（複数選択時は選択中の行すべて）
+    var groupDragFollowers: Set<Int> = []
     let reorder: ReorderState
     let strip: StripController
     let onTap: () -> Void
     let onMove: (StripDropTarget) -> Void
     var onDropOutside: (() -> Void)?
-    /// グループの行の上で離した（ウインドウの行だけ。nil ならグループには入れない）
+    /// ウインドウセットの行の上で離した（ウインドウの行だけ。nil ならウインドウセットには入れない）
     var onDropOnWindowSet: ((UUID) -> Void)?
+    /// アプリグループの見出し・ドロップ帯の上で離した（ウインドウの行だけ）
+    var onDropOnAppGroup: ((UUID) -> Void)?
     /// ウインドウの行だけ: バーの外にポインタについて動く見本を出し、別のディスプレイのウインドウバーで離したら、そこへ移す
     var windowDrag: WindowDragInfo?
     @State private var offset: CGSize = .zero
 
-    /// いま重ねているグループ（グループに入れられるときだけ）
+    /// いま重ねているウインドウセット（入れられるときだけ）
     private func hoveredWindowSet(at pointer: CGPoint) -> UUID? {
         guard onDropOnWindowSet != nil, strip.frame.contains(pointer), let point = strip.pointerInContent(at: pointer) else { return nil }
         return strip.windowSetTargets.windowSet(at: point)
+    }
+
+    /// いま重ねているアプリグループ（見出しまたはドロップ帯）
+    private func hoveredAppGroup(at pointer: CGPoint) -> UUID? {
+        guard onDropOnAppGroup != nil, strip.frame.contains(pointer), let point = strip.pointerInContent(at: pointer) else { return nil }
+        return strip.appGroupTargets.group(at: point)
     }
 
     /// ウインドウバーから、この幅まではみ出しても並べ替えを続ける（pt）。
@@ -254,6 +327,7 @@ struct ReorderDrag: ViewModifier {
                         reorder.refreshLocalTarget = {
                             let pointer = NSEvent.mouseLocation
                             guard isPointerInStrip(pointer), hoveredWindowSet(at: pointer) == nil,
+                                  hoveredAppGroup(at: pointer) == nil,
                                   let point = strip.pointerInContent(at: pointer),
                                   let candidate = reorder.dropTarget(atContentPoint: point) else { return }
                             reorder.setTarget(allowedTarget(candidate))
@@ -270,7 +344,7 @@ struct ReorderDrag: ViewModifier {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: { reorder.frames[index] = $0 }
     }
 
-    /// 動かしている間: 行を動かし、重ねているグループ・落とす位置の線を決める
+    /// 動かしている間: 行を動かし、重ねているウインドウセット・アプリグループ・落とす位置の線を決める
     private func dragChanged(_ value: DragGesture.Value) {
         offset = value.translation
         let pointer = NSEvent.mouseLocation
@@ -278,12 +352,19 @@ struct ReorderDrag: ViewModifier {
             strip.windowDragFeedback?.update(from: strip, pointer: pointer, drag: windowDrag)
         }
         let windowSet = hoveredWindowSet(at: pointer)
+        let appGroup = windowSet == nil ? hoveredAppGroup(at: pointer) : nil
         if onDropOnWindowSet != nil { strip.windowSetTargets.hovered = windowSet }
-        var followers = cluster
+        if onDropOnAppGroup != nil { strip.appGroupTargets.hovered = appGroup }
+        var followers = cluster.map(Set.init) ?? []
         if windowSet != nil {
-            // グループの上では、並べ替えの線を出さない
+            // ウインドウセットの上では、並べ替えの線を出さない
             reorder.setDropIndex(nil)
             trace("ウインドウセットの上")
+        } else if appGroup != nil {
+            // アプリグループ見出し・ドロップ帯の上では、並べ替えの線を出さず選択アプリをまとめて動かす
+            reorder.setDropIndex(nil)
+            followers = groupDragFollowers
+            trace("アプリグループの上")
         } else if isPointerInStrip(pointer) {
             let destination = reorder.dropTarget(for: value.location, layout: layout, count: count)
             let evaluation = dropEvaluation(for: destination)
@@ -295,27 +376,30 @@ struct ReorderDrag: ViewModifier {
             reorder.setDropIndex(nil)
             trace("ウインドウバーの外")
         }
-        reorder.drag(index, with: followers, offset: value.translation)
+        reorder.drag(index, followers: followers, offset: value.translation)
     }
 
-    private func dropEvaluation(for destination: StripDropTarget) -> (allowed: Bool, followers: ClosedRange<Int>?) {
-        evaluateDrop?(destination) ?? (!ListReorder.isNoOp(from: index, dropIndex: destination.index), cluster)
+    private func dropEvaluation(for destination: StripDropTarget) -> (allowed: Bool, followers: Set<Int>) {
+        evaluateDrop?(destination) ?? (!ListReorder.isNoOp(from: index, dropIndex: destination.index), cluster.map(Set.init) ?? [])
     }
 
     private func allowedTarget(_ destination: StripDropTarget) -> StripDropTarget? {
         dropEvaluation(for: destination).allowed ? destination : nil
     }
 
-    /// 離した: グループの上なら入れる・別のディスプレイのウインドウバーなら移す・ウインドウバーの外ならステージに足す・線の位置なら並べ替える
+    /// 離した: ウインドウセット・アプリグループの上なら入れる・別のディスプレイのウインドウバーなら移す・ウインドウバーの外ならステージに足す・線の位置なら並べ替える
     private func dragEnded(_ value: DragGesture.Value) {
         let pointer = NSEvent.mouseLocation
         let drop = allowedTarget(reorder.dropTarget(for: value.location, layout: layout, count: count))
         let windowSet = hoveredWindowSet(at: pointer)
+        let appGroup = windowSet == nil ? hoveredAppGroup(at: pointer) : nil
         // 別のディスプレイのウインドウバーの上で離したか（見本を消す前に、行き先と落とす位置を聞く）
         let destination = strip.windowDragFeedback?.destination(from: strip)
         resetDrag()
         if let windowSet {
             onDropOnWindowSet?(windowSet)
+        } else if let appGroup {
+            withAnimation(.snappy(duration: 0.2)) { onDropOnAppGroup?(appGroup) }
         } else if let destination, let windowDrag {
             withAnimation(.snappy(duration: 0.2)) { windowDrag.onDropOnOtherStrip(destination.strip, destination.position) }
         } else if !isPointerInStrip(pointer) {
@@ -330,6 +414,7 @@ struct ReorderDrag: ViewModifier {
         strip.isDragging = false
         reorder.finishDrag()
         if onDropOnWindowSet != nil { strip.windowSetTargets.hovered = nil }
+        if onDropOnAppGroup != nil { strip.appGroupTargets.hovered = nil }
         if windowDrag != nil { strip.windowDragFeedback?.finish(from: strip) }
     }
 }

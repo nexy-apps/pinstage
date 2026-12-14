@@ -60,4 +60,104 @@ struct StripAppOrderTests {
         #expect(order.dropAction(from: 1, to: StripDropTarget(index: 3, boundarySide: .following), visibleApps: visible) == nil)
         #expect(order.dropAction(from: 1, to: StripDropTarget(index: 3, boundarySide: .previous), visibleApps: visible) == .windowInApp)
     }
+
+    @Test("複数アプリを移しても、既存の所属先の順番とほかのアプリの所属を保つ")
+    func groupsAppsInSelectionOrder() {
+        var order = StripAppOrder()
+        let original = order.addGroup(name: "連絡", apps: ["slack", "mail"])
+        order.move("finder", to: .ungrouped, at: .last)
+        let files = order.addGroup(name: "ファイル管理", apps: ["finder", "forklift", "finder"])
+
+        #expect(order.apps(in: .group(files)) == ["finder", "forklift"])
+        #expect(order.ungrouped.isEmpty)
+
+        order.addApps(["forklift", "mail", "finder"], toGroup: files)
+        #expect(order.apps(in: .group(files)) == ["finder", "forklift", "mail"])
+        #expect(order.apps(in: .group(original)) == ["slack"])
+        #expect(order.section(of: "mail") == .group(files))
+    }
+
+    @Test("スイッチャーでデスクトップ別に分けても、固定順とアプリ内の順を保つ")
+    func keepsFixedOrderAcrossDesktopMembership() {
+        var order = StripAppOrder()
+        order.addGroup(name: "空")
+        #expect(!order.hasRegisteredApps)
+        order.addGroup(name: "ファイル管理", apps: ["finder", "forklift"])
+        order.move("terminal", to: .ungrouped, at: .last)
+        #expect(order.hasRegisteredApps)
+
+        let windows = ["notes-1", "forklift-1", "finder-2", "terminal-1", "finder-1", "notes-2"]
+        let byApp: (String) -> String? = { $0.split(separator: "-").first.map(String.init) }
+        let ordered = order.sections(for: windows, app: byApp).flatMap(\.windows)
+        let list = DesktopWindowList(
+            windows: ordered,
+            membership: ["notes-1": [1], "forklift-1": [1, 2], "finder-2": [2],
+                         "terminal-1": [1], "finder-1": [1, 2], "notes-2": [2]],
+            desktops: [1, 2]
+        )
+        #expect(ordered == ["finder-2", "finder-1", "forklift-1", "terminal-1", "notes-1", "notes-2"])
+        #expect(list.byDesktop[1] == ["finder-1", "forklift-1", "terminal-1", "notes-1"])
+        #expect(list.byDesktop[2] == ["finder-2", "finder-1", "forklift-1", "notes-2"])
+    }
+
+    @Test("複数アプリを指定位置へまとめて移し、グループから外すと未所属の固定順に移る")
+    func movesMultipleAppsAndUngroups() {
+        var order = StripAppOrder()
+        let files = order.addGroup(name: "ファイル管理", apps: ["finder", "forklift"])
+        let comm = order.addGroup(name: "連絡", apps: ["mail", "safari"])
+
+        // 未登録と別グループのアプリをまとめて指定位置へ入れる
+        order.move(["notes", "finder", "notes"], to: .group(comm), at: .before("safari"))
+        #expect(order.apps(in: .group(comm)) == ["mail", "notes", "finder", "safari"])
+        #expect(order.apps(in: .group(files)) == ["forklift"])
+
+        // 移動先に基準のアプリ自身が含まれていても壊れない
+        order.move(["mail", "safari"], to: .group(comm), at: .after("mail"))
+        #expect(order.apps(in: .group(comm)) == ["mail", "safari", "notes", "finder"])
+
+        // グループから外すと未所属の固定順へ移り、未登録アプリは登録しない
+        order.ungroup(["notes", "calendar", "forklift"])
+        #expect(order.apps(in: .group(comm)) == ["mail", "safari", "finder"])
+        #expect(order.apps(in: .group(files)).isEmpty)
+        #expect(order.ungrouped == ["notes", "forklift"])
+        #expect(order.section(of: "calendar") == .unregistered)
+    }
+
+    @Test("複数選択に別所属のアプリがあれば、同じグループの端でもドロップ先として扱う")
+    func dropActionAllowsMultiSelectionIntoGroup() {
+        var order = StripAppOrder()
+        let comm = order.addGroup(name: "連絡", apps: ["mail"])
+        let visible = ["mail", "notes", "calendar"] as [String?]
+
+        // 単体なら同じ位置への no-op だが、未登録アプリを含む複数選択なら連絡グループへ入れられる
+        #expect(order.dropAction(from: 0, to: StripDropTarget(index: 0), visibleApps: visible) == nil)
+        #expect(
+            order.dropAction(from: 0, to: StripDropTarget(index: 0), visibleApps: visible, movingApps: ["mail", "notes"])
+            == .app("mail", .group(comm), .before("mail"))
+        )
+    }
+
+    @Test("表示中のグループをドラッグで並べ替えても、未表示グループの相対位置と中身のアプリを保つ")
+    func movesGroupAcrossVisibleDropIndices() {
+        var order = StripAppOrder()
+        let a = order.addGroup(name: "A", apps: ["finder"])
+        let hidden = order.addGroup(name: "非表示", apps: ["xcode"])
+        let b = order.addGroup(name: "B", apps: ["mail"])
+        let c = order.addGroup(name: "C", apps: ["safari"])
+
+        // 末尾の C を先頭（A の前）へ
+        order.moveGroup(c, toDropIndex: 0, visibleGroupIDs: [a, b, c])
+        #expect(order.groups.map(\.id) == [c, a, hidden, b])
+
+        // 動かない位置（同じ場所）は何も変わらない
+        order.moveGroup(a, toDropIndex: 1, visibleGroupIDs: [c, a, b])
+        order.moveGroup(a, toDropIndex: 2, visibleGroupIDs: [c, a, b])
+        #expect(order.groups.map(\.id) == [c, a, hidden, b])
+
+        // 先頭の C を表示中の末尾（B の後ろ）へ
+        order.moveGroup(c, toDropIndex: 3, visibleGroupIDs: [c, a, b])
+        #expect(order.groups.map(\.id) == [a, hidden, b, c])
+        #expect(order.apps(in: .group(c)) == ["safari"])
+        #expect(order.apps(in: .group(hidden)) == ["xcode"])
+    }
 }
