@@ -68,7 +68,7 @@ struct WindowSection: View {
                         .padding(.horizontal, 6)
                 }
             }
-            .modifier(reorderList(rows, layout: .columns))
+            .modifier(reorderList(content, layout: .columns))
             .animation(listAnimation, value: rows.map(\.id))
         }
         .scrollIndicators(.never)
@@ -121,7 +121,7 @@ struct WindowSection: View {
                         emptyMessage
                     }
                 }
-                .modifier(reorderList(rows, layout: ReorderLayout(arrangement)))
+                .modifier(reorderList(content, layout: ReorderLayout(arrangement)))
                 .animation(listAnimation, value: rows.map(\.id))
             }
             .scrollIndicators(.never)
@@ -137,8 +137,11 @@ struct WindowSection: View {
     }
 
     /// 行を並べたビューを、並べ替えられる一覧にする（一覧の座標・落とす位置の線）
-    private func reorderList(_ rows: [WindowItem], layout: ReorderLayout) -> ReorderList {
-        ReorderList(reorder: reorder, space: ReorderState.windowSpace, keys: rows.map(\.appKey), layout: layout, margin: Self.dropMargin)
+    private func reorderList(_ content: WindowStripSections, layout: ReorderLayout) -> ReorderList {
+        let boundaries = Dictionary(uniqueKeysWithValues: content.sections.dropFirst().map { ($0.id, $0.range.lowerBound) })
+        return ReorderList(reorder: reorder, space: ReorderState.windowSpace, keys: content.rows.map(\.appKey),
+                           layout: layout, margin: Self.dropMargin, boundaryIndices: boundaries,
+                           onScroll: { strip.windowDragFeedback?.refreshDropTarget(over: strip) })
     }
 
     private func sectionDivider(_ section: WindowStripSections.Span, horizontal: Bool) -> some View {
@@ -169,6 +172,12 @@ struct WindowSection: View {
             }
         }
         .allowsHitTesting(false)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
+            reorder.boundaryFrames[section.id] = $0
+            reorder.refreshLocalTarget?()
+            strip.windowDragFeedback?.refreshDropTarget(over: strip)
+        }
+        .onDisappear { reorder.boundaryFrames[section.id] = nil }
     }
 
     /// ウインドウの行（アイコンの並びでも、一覧でも同じ行。rowHeight が 0 なら、中身の高さのまま）
@@ -279,21 +288,31 @@ private struct WindowRow: View {
                 // 同じアプリをまとめているとき、ほかのアプリの間へドラッグしている間は、同じアプリの行も一緒に動かす
                 cluster: stage.stripSettings.groupsSameApp ? join.cluster : nil,
                 // 同じアプリをまとめているときは、ほかのアプリのまとまりの中には入れられない
-                canDrop: dropRule,
+                canDrop: { dropAction(for: $0, rows: strip.rows) != nil },
+                clusterForTarget: { target in
+                    switch dropAction(for: target, rows: strip.rows) {
+                    case .app: join.cluster
+                    case .windowInApp: nil
+                    default: stage.stripSettings.groupsSameApp ? join.cluster : nil
+                    }
+                },
                 reorder: reorder,
                 strip: strip,
                 onTap: handleClick,
-                onMove: { stage.moveWindow(from: index, dropIndex: $0, visible: strip.rows.map(\.id)) },
+                onMove: moveWithinStrip,
                 // ウインドウバーの外（ステージ）で離したら、ステージに足す（まとめて動かしているときは、まとまりのウインドウをすべて）
                 onDropOutside: { stage.add(draggedItems, on: StageController.screenUnderPointer ?? strip.screen) },
                 // グループの行の上で離したら、そのグループに足す（同じく、まとまりのウインドウをすべて）
                 onDropOnGroup: { group in draggedItems.forEach { stage.addWindow($0, toGroup: group) } },
                 windowDrag: WindowDragInfo(
                     preview: { StripWindowDragPreview(title: item.displayTitle, icon: item.icon, count: draggedItems.count) },
-                    canDropOnOtherStrip: otherStripDropRule,
+                    canDropOnOtherStrip: canDropOnOtherStrip,
                     // 別のディスプレイのウインドウバーで離したら、そのディスプレイへ移して、持ってきたウインドウだけを出す（足さない）
                     onDropOnOtherStrip: { target, dropIndex in
-                        stage.move(draggedItems, to: target.screen, dropIndex: dropIndex, visible: target.rows.map(\.id))
+                        let rows = target.rows
+                        let destination = dropIndex.map { insertionInOtherStrip(at: $0, rows: rows) }
+                        stage.move(draggedItems, to: target.screen, dropIndex: destination?.index,
+                                   visible: destination?.rows.map(\.id) ?? [])
                     }
                 )
             ))
@@ -441,20 +460,56 @@ private struct WindowRow: View {
         return cluster.compactMap { rows.indices.contains($0) ? rows[$0] : nil }
     }
 
-    /// 落とせる位置の決まり（同じアプリをまとめているときだけ。ほかはどこでも落とせる）。
-    /// まとまりはまとめて動かすので、自分のまとまりの中・すぐ前後と、ほかのアプリのまとまりの中には落とせない（決まりは PinstageCore の ListReorder.canDrop）
-    private var dropRule: ((Int) -> Bool)? {
-        guard stage.stripSettings.groupsSameApp else { return nil }
-        let cluster = join.cluster
-        return { [reorder] drop in ListReorder.canDrop(at: drop, keys: reorder.keys, cluster: cluster) }
+    private func dropAction(for target: StripDropTarget, rows: [WindowItem]) -> StripAppOrder.DropAction? {
+        guard let source = rows.firstIndex(where: { $0.id == item.id }),
+              let action = stage.stripAppOrder.dropAction(from: source, to: target, visibleApps: rows.map(\.bundleID)) else { return nil }
+        if action == .window, stage.stripSettings.groupsSameApp,
+           !ListReorder.canDrop(at: target.index, keys: rows.map(\.appKey), cluster: join.cluster) { return nil }
+        return action
     }
 
-    /// 別のディスプレイのウインドウバーに落とせる位置の決まり（同じアプリをまとめているときだけ。ほかはどこでも落とせる）。
-    /// 行き先に同じアプリがあれば、そのまとまりの中か、すぐ前後だけ。なければ、ほかのアプリのまとまりの中には落とせない（決まりは PinstageCore の ListReorder.canInsert）
-    private var otherStripDropRule: (([String], Int) -> Bool)? {
-        guard stage.stripSettings.groupsSameApp else { return nil }
-        let key = item.appKey
-        return { keys, drop in ListReorder.canInsert(at: drop, keys: keys, key: key) }
+    private func moveWithinStrip(to target: StripDropTarget) {
+        let rows = strip.rows
+        let action = dropAction(for: target, rows: rows)
+        switch action {
+        case .app(let id, let section, let position):
+            stage.stripAppOrder.move(id, to: section, at: position)
+        case .window, .windowInApp:
+            let withinApp = action == .windowInApp
+            let predicate: (WindowItem) -> Bool = withinApp ? { $0.appKey == item.appKey } : { appSection(of: $0) == .unregistered }
+            let subset = rows.filter(predicate)
+            guard let source = subset.firstIndex(where: { $0.id == item.id }) else { return }
+            let drop = rows.prefix(target.index).filter(predicate).count
+            stage.moveWindow(from: source, dropIndex: drop, visible: subset.map(\.id), withinApp: withinApp)
+        case nil: break
+        }
+    }
+
+    private func appSection(of window: WindowItem) -> StripAppOrder.Section {
+        window.bundleID.map(stage.stripAppOrder.section(of:)) ?? .unregistered
+    }
+
+    /// 別のディスプレイでは、ウインドウを移してもアプリの固定順と所属は変えない。
+    private func insertionInOtherStrip(at target: StripDropTarget, rows: [WindowItem]) -> (index: Int, rows: [WindowItem]) {
+        let section = appSection(of: item)
+        let predicate: (WindowItem) -> Bool = section == .unregistered ? { appSection(of: $0) == .unregistered } : { $0.appKey == item.appKey }
+        return (rows.prefix(target.index).filter(predicate).count, rows.filter(predicate))
+    }
+
+    private func canDropOnOtherStrip(_ target: StripDropTarget, in strip: StripController) -> Bool {
+        let rows = strip.rows
+        let anchor = target.boundarySide == .previous || target.index == rows.count ? target.index - 1 : target.index
+        guard rows.indices.contains(anchor) else { return false }
+        let section = appSection(of: item)
+        guard section == appSection(of: rows[anchor]) else { return false }
+        if section != .unregistered {
+            let matches = rows.indices.filter { rows[$0].appKey == item.appKey }
+            guard let first = matches.first, let last = matches.last else { return false }
+            return (first...(last + 1)).contains(target.index)
+        }
+        let insertion = insertionInOtherStrip(at: target, rows: rows)
+        return !stage.stripSettings.groupsSameApp ||
+            ListReorder.canInsert(at: insertion.index, keys: insertion.rows.map(\.appKey), key: item.appKey)
     }
 
     /// クリック（1 回目でそのウインドウだけを出し、2 回目＝ダブルクリックでステージいっぱいに広げる。もう一度ダブルクリックすると元の大きさ。⌘ なら足す・外す）。

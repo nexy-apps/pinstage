@@ -12,7 +12,8 @@ final class ReorderState {
     /// 行の番号ごとの枠（一覧の座標）
     var frames: [Int: CGRect] = [:]
     /// 落とす位置（その番号の行の前。並びが変わらない位置なら nil）
-    var dropIndex: Int?
+    private(set) var target: StripDropTarget?
+    var dropIndex: Int? { target?.index }
     /// ドラッグしている行の番号（ドラッグしていなければ nil）
     var draggedIndex: Int?
     /// ドラッグしている行について一緒に動く行の番号（同じアプリをまとめて動かしている間。ドラッグしている行は含まない）
@@ -26,6 +27,14 @@ final class ReorderState {
     /// 行ごとの鍵（ウインドウならアプリ。同じ鍵のとなり合った行がまとまりになる）。ReorderList が一覧を描くたびに覚える。
     /// 行の数と、落とせる位置の決まりに使う（ドラッグの途中で、行の一覧を作り直さずに済むように）
     @ObservationIgnored var keys: [String] = []
+    @ObservationIgnored var boundaryIndices: [StripAppOrder.Section: Int] = [:]
+    var boundaryFrames: [StripAppOrder.Section: CGRect] = [:]
+    @ObservationIgnored var refreshLocalTarget: (() -> Void)?
+
+    func boundaryFrame(at index: Int) -> CGRect? {
+        guard let key = boundaryIndices.first(where: { $0.value == index })?.key else { return nil }
+        return boundaryFrames[key]
+    }
 
     /// ドラッグで動いている行か（ドラッグしている行と、一緒に動く行）。
     /// 動いている行は、ほかの行より手前に描く。並べる側で、行のいちばん外側に `.zIndex(reorder.isMoving(index) ? 1 : 0)` を付けること
@@ -36,16 +45,18 @@ final class ReorderState {
 
     func drag(_ index: Int, with cluster: ClosedRange<Int>?, offset: CGSize) {
         if draggedIndex != index { draggedIndex = index }
-        if let cluster, cluster.count > 1 {
-            let next = Set(cluster).subtracting([index])
-            if followers != next { followers = next }
-            if followOffset != offset { followOffset = offset }
-        }
+        let next = cluster.map { Set($0).subtracting([index]) } ?? []
+        if followers != next { followers = next }
+        if !next.isEmpty, followOffset != offset { followOffset = offset }
     }
 
     /// 落とす位置を変える（変わったときだけ。ポインタを動かすたびに描き直さないように）
     func setDropIndex(_ index: Int?) {
-        if dropIndex != index { dropIndex = index }
+        setTarget(index.map { StripDropTarget(index: $0) })
+    }
+
+    func setTarget(_ next: StripDropTarget?) {
+        if target != next { target = next }
     }
 
     /// ポインタの位置（一覧の座標）から、落とす位置を決める（線を出すかどうかは、呼ぶ側で決める）
@@ -58,13 +69,23 @@ final class ReorderState {
     }
 
     /// ストリップの中身の座標のポインタから、落とす位置を決める（ほかのウインドウバーから持ってきたとき。一覧をまだ描いていなければ nil）
-    func dropIndex(atContentPoint point: CGPoint) -> Int? {
+    func dropTarget(atContentPoint point: CGPoint) -> StripDropTarget? {
         guard !listFrame.isNull, !keys.isEmpty else { return nil }
-        return dropIndex(for: CGPoint(x: point.x - listFrame.minX, y: point.y - listFrame.minY), layout: layout, count: keys.count)
+        let local = CGPoint(x: point.x - listFrame.minX, y: point.y - listFrame.minY)
+        return dropTarget(for: local, layout: layout, count: keys.count)
+    }
+
+    func dropTarget(for point: CGPoint, layout: ReorderLayout, count: Int) -> StripDropTarget {
+        let index = dropIndex(for: point, layout: layout, count: count)
+        let boundaries = Dictionary(uniqueKeysWithValues: boundaryIndices.compactMap { key, index in
+            boundaryFrames[key].map { (index, $0) }
+        })
+        return StripDragGeometry.dropTarget(at: point, index: index, boundaries: boundaries, horizontal: layout == .columns)
     }
 
     func finishDrag() {
-        dropIndex = nil
+        target = nil
+        refreshLocalTarget = nil
         draggedIndex = nil
         followers = []
         followOffset = .zero
@@ -181,11 +202,12 @@ struct ReorderDrag: ViewModifier {
     /// 同じアプリの行の番号の範囲（同じアプリをまとめているときだけ）。ドラッグしている間は、範囲の行も一緒に動かす
     var cluster: ClosedRange<Int>?
     /// その位置に落とせるか（落とせない位置には線を出さず、離しても動かさない。nil ならどこでも落とせる）
-    var canDrop: ((Int) -> Bool)?
+    var canDrop: ((StripDropTarget) -> Bool)?
+    var clusterForTarget: ((StripDropTarget) -> ClosedRange<Int>?)?
     let reorder: ReorderState
     let strip: StripController
     let onTap: () -> Void
-    let onMove: (Int) -> Void
+    let onMove: (StripDropTarget) -> Void
     var onDropOutside: (() -> Void)?
     /// グループの行の上で離した（ウインドウの行だけ。nil ならグループには入れない）
     var onDropOnGroup: ((UUID) -> Void)?
@@ -233,7 +255,18 @@ struct ReorderDrag: ViewModifier {
                     resetDrag()
                     onTap()
                 },
-                onBegan: { _ in strip.isDragging = true },
+                onBegan: { _ in
+                    strip.isDragging = true
+                    if windowDrag != nil {
+                        reorder.refreshLocalTarget = {
+                            let pointer = NSEvent.mouseLocation
+                            guard isPointerInStrip(pointer), hoveredGroup(at: pointer) == nil,
+                                  let point = strip.pointerInContent(at: pointer),
+                                  let candidate = reorder.dropTarget(atContentPoint: point) else { return }
+                            reorder.setTarget(allowedTarget(candidate))
+                        }
+                    }
+                },
                 onChanged: dragChanged,
                 onEnded: dragEnded,
                 onCancelled: resetDrag
@@ -251,30 +284,35 @@ struct ReorderDrag: ViewModifier {
         if let windowDrag {
             strip.windowDragFeedback?.update(from: strip, pointer: pointer, drag: windowDrag)
         }
-        reorder.drag(index, with: cluster, offset: value.translation)
         let group = hoveredGroup(at: pointer)
         if onDropOnGroup != nil { strip.groupTargets.hovered = group }
+        var followers = cluster
         if group != nil {
             // グループの上では、並べ替えの線を出さない
             reorder.setDropIndex(nil)
             trace("グループの上")
         } else if isPointerInStrip(pointer) {
-            let target = reorder.dropIndex(for: value.location, layout: layout, count: count)
-            // 落とせない位置（同じアプリをまとめているときの、まとまりの中）は、線を出さない
-            let allowed = canDrop?(target) ?? true
-            let isNoOp = ListReorder.isNoOp(from: index, dropIndex: target)
-            reorder.setDropIndex(!allowed || isNoOp ? nil : target)
-            trace(!allowed ? "落とせない位置 \(target)" : isNoOp ? "動かない位置 \(target)" : "線 \(target)")
+            let destination = reorder.dropTarget(for: value.location, layout: layout, count: count)
+            let target = allowedTarget(destination)
+            reorder.setTarget(target)
+            if let clusterForTarget { followers = clusterForTarget(destination) }
+            trace(target == nil ? "落とせない位置 \(destination.index)" : "線 \(destination.index)")
         } else {
             reorder.setDropIndex(nil)
             trace("ウインドウバーの外")
         }
+        reorder.drag(index, with: followers, offset: value.translation)
+    }
+
+    private func allowedTarget(_ destination: StripDropTarget) -> StripDropTarget? {
+        let allowed = canDrop?(destination) ?? !ListReorder.isNoOp(from: index, dropIndex: destination.index)
+        return allowed ? destination : nil
     }
 
     /// 離した: グループの上なら入れる・別のディスプレイのウインドウバーなら移す・ウインドウバーの外ならステージに足す・線の位置なら並べ替える
     private func dragEnded(_ value: DragGesture.Value) {
         let pointer = NSEvent.mouseLocation
-        let drop = reorder.dropIndex
+        let drop = allowedTarget(reorder.dropTarget(for: value.location, layout: layout, count: count))
         let group = hoveredGroup(at: pointer)
         // 別のディスプレイのウインドウバーの上で離したか（見本を消す前に、行き先と落とす位置を聞く）
         let destination = strip.windowDragFeedback?.destination(from: strip)
@@ -309,13 +347,20 @@ struct ReorderList: ViewModifier {
     let layout: ReorderLayout
     /// 一覧の外に、線を引ける隙間（DropLine.margin）
     var margin: CGFloat = 0
+    var boundaryIndices: [StripAppOrder.Section: Int] = [:]
+    var onScroll: (() -> Void)?
 
     func body(content: Content) -> some View {
         content
             .coordinateSpace(.named(space))
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GroupDropTargets.space)) } action: { reorder.listFrame = $0 }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GroupDropTargets.space)) } action: {
+                reorder.listFrame = $0
+                reorder.refreshLocalTarget?()
+                onScroll?()
+            }
             .onChange(of: layout, initial: true) { reorder.layout = layout }
             .onChange(of: keys, initial: true) { reorder.keys = keys }
+            .onChange(of: boundaryIndices, initial: true) { reorder.boundaryIndices = boundaryIndices }
             .overlay(alignment: .topLeading) { DropLine(reorder: reorder, count: keys.count, layout: layout, margin: margin) }
     }
 }
@@ -332,15 +377,27 @@ struct DropLine: View {
     private var drawsVerticalLine: Bool { layout != .rows }
 
     var body: some View {
-        if let drop = reorder.dropIndex {
+        if let target = reorder.target {
             // 一覧の大きさ（線を一覧の内側に収めるのに使う）
             GeometryReader { geometry in
-                if drawsVerticalLine, let frame = gridLine(drop, width: geometry.size.width) {
+                if let side = target.boundarySide, let frame = reorder.boundaryFrame(at: target.index) {
+                    if layout == .columns {
+                        let x = side == .previous ? frame.minX : frame.maxX
+                        Capsule().fill(Color.accentColor)
+                            .frame(width: 3, height: max(0, frame.height - 8))
+                            .offset(x: clamped(x, length: geometry.size.width) - 1.5, y: frame.minY + 4)
+                    } else {
+                        let y = side == .previous ? frame.minY : frame.maxY
+                        Capsule().fill(Color.accentColor)
+                            .frame(height: 3)
+                            .offset(y: clamped(y, length: geometry.size.height) - 1.5)
+                    }
+                } else if drawsVerticalLine, let frame = gridLine(target.index, width: geometry.size.width) {
                     Capsule()
                         .fill(Color.accentColor)
                         .frame(width: 3, height: frame.height)
                         .offset(x: frame.minX - 1.5, y: frame.minY)
-                } else if !drawsVerticalLine, let y = lineY(drop, height: geometry.size.height) {
+                } else if !drawsVerticalLine, let y = lineY(target.index, height: geometry.size.height) {
                     Capsule()
                         .fill(Color.accentColor)
                         .frame(height: 3)

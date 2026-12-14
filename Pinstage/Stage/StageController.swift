@@ -741,10 +741,10 @@ final class StageController {
     /// ウインドウバーのウインドウを並べ替える（ドラッグ。dropIndex はその番号の行の前。並びはアプリを終了するまで残る）
     /// - Parameter visible: ウインドウバーに並べている行（index・dropIndex は、この中での番号）。
     ///   いまのデスクトップのウインドウだけを並べているときも、ほかのデスクトップのウインドウの並びは崩さない
-    func moveWindow(from index: Int, dropIndex: Int, visible: [AXUIElement]) {
+    func moveWindow(from index: Int, dropIndex: Int, visible: [AXUIElement], withinApp: Bool = false) {
         reorderWindows { order, app in
             // 同じアプリをまとめているときは、ほかのアプリの間へ落としたら、同じアプリのウインドウをまとめて動かす
-            stripSettings.groupsSameApp
+            stripSettings.groupsSameApp && !withinApp
                 ? ListReorder.movedSubset(all: order, visible: visible, from: index, dropIndex: dropIndex, clusteringBy: app)
                 : ListReorder.movedSubset(all: order, visible: visible, from: index, dropIndex: dropIndex)
         }

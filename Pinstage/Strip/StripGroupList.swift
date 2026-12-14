@@ -184,7 +184,7 @@ private struct GroupRow: View {
             reorder: reorder,
             strip: strip,
             onTap: { Task { await stage.recall(group, fallback: screen) } },
-            onMove: { move(to: $0) }
+            onMove: { move(to: $0.index) }
         ))
         // ウインドウ・ほかのグループの中身を落とす先としての枠。並べ替えのドラッグのずらしの外側で測る（内側で測ると、ドラッグしている間、枠も一緒に動く）
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GroupDropTargets.space)) } action: { strip.groupTargets.frames[group.id] = $0 }

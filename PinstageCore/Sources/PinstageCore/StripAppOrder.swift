@@ -18,6 +18,11 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
         case first, last, before(String), after(String)
     }
 
+    public enum DropAction: Equatable, Sendable {
+        case window, windowInApp
+        case app(String, Section, Position)
+    }
+
     public private(set) var groups: [Group] = []
     public private(set) var ungrouped: [String] = []
     private static let key = "strip.appOrder"
@@ -97,6 +102,37 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
         case .ungrouped: ungrouped = destination
         case .unregistered: break
         }
+    }
+
+    /// ドラッグ中に指定した所属と位置を、ウインドウ順かアプリ順の変更にする。
+    public func dropAction(from: Int, to target: StripDropTarget, visibleApps: [String?]) -> DropAction? {
+        let index = target.index
+        guard visibleApps.indices.contains(from), (0...visibleApps.count).contains(index) else { return nil }
+        let app = visibleApps[from]
+        let source = app.map(section(of:)) ?? .unregistered
+        let before = index > 0 ? visibleApps[index - 1] : nil
+        let after = index < visibleApps.count ? visibleApps[index] : nil
+        let anchor = target.boundarySide == .previous || index == visibleApps.count ? before : after
+        let destination = anchor.map(section(of:)) ?? .unregistered
+        let noOp = ListReorder.isNoOp(from: from, dropIndex: index)
+        if destination == .unregistered {
+            return source == .unregistered && !noOp ? .window : nil
+        }
+        guard let app else { return nil }
+        if source == destination && (before == app || after == app) {
+            return noOp ? nil : .windowInApp
+        }
+        // 他のアプリのウインドウが続く位置に、別のアプリを挟まない。
+        if let before, before == after { return nil }
+        let position: Position
+        switch target.boundarySide {
+        case .previous: position = .last
+        case .following: position = .first
+        case nil:
+            guard let anchor, !noOp else { return nil }
+            position = index < visibleApps.count ? .before(anchor) : .after(anchor)
+        }
+        return .app(app, destination, position)
     }
 
     /// 表示されるウインドウだけを、各アプリ内の順番を保って並べる。空のまとまりは返さない。

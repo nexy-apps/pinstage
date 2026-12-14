@@ -4,6 +4,19 @@ import Testing
 
 @Suite("ウインドウバーからのドラッグ")
 struct StripDragGeometryTests {
+    @Test("同じ境目の両側を、縦と横で判定する")
+    func boundarySides() {
+        let frame = CGRect(x: 30, y: 65, width: 12, height: 12)
+        for horizontal in [true, false] {
+            let before = horizontal ? CGPoint(x: 33, y: 70) : CGPoint(x: 36, y: 68)
+            let after = horizontal ? CGPoint(x: 40, y: 70) : CGPoint(x: 36, y: 75)
+            #expect(StripDragGeometry.dropTarget(at: before, index: 1, boundaries: [2: frame], horizontal: horizontal)
+                == StripDropTarget(index: 2, boundarySide: .previous))
+            #expect(StripDragGeometry.dropTarget(at: after, index: 3, boundaries: [2: frame], horizontal: horizontal)
+                == StripDropTarget(index: 2, boundarySide: .following))
+        }
+    }
+
     @Test("同じディスプレイでは少しはみ出しても並べ替え、境界の先では隣のディスプレイへの移動になる")
     func reorderToleranceDoesNotCrossDisplays() {
         let display = CGRect(x: 0, y: 0, width: 1600, height: 1000)

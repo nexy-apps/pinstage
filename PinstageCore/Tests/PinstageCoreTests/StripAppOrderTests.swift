@@ -41,4 +41,23 @@ struct StripAppOrderTests {
         restored.removeGroup(id)
         #expect(restored.ungrouped == ["safari", "t3", "kickoff", "orca"])
     }
+
+    @Test func boundarySidesCanHaveDifferentMembershipAtTheSameIndex() {
+        var order = StripAppOrder()
+        let files = StripAppOrder.Section.group(order.addGroup(name: "ファイル管理"))
+        let dev = StripAppOrder.Section.group(order.addGroup(name: "開発"))
+        order.move("finder", to: files, at: .last)
+        order.move("kickoff", to: dev, at: .last)
+        order.move("orca", to: dev, at: .last)
+        let visible = ["finder", "kickoff", "kickoff", "safari"] as [String?]
+        #expect(order.dropAction(from: 3, to: StripDropTarget(index: 1, boundarySide: .previous), visibleApps: visible)
+            == .app("safari", files, .last))
+        #expect(order.dropAction(from: 3, to: StripDropTarget(index: 1, boundarySide: .following), visibleApps: visible)
+            == .app("safari", dev, .first))
+        #expect(order.dropAction(from: 3, to: StripDropTarget(index: 3, boundarySide: .previous), visibleApps: visible)
+            == .app("safari", dev, .last))
+        #expect(order.dropAction(from: 3, to: StripDropTarget(index: 2), visibleApps: visible) == nil)
+        #expect(order.dropAction(from: 1, to: StripDropTarget(index: 3, boundarySide: .following), visibleApps: visible) == nil)
+        #expect(order.dropAction(from: 1, to: StripDropTarget(index: 3, boundarySide: .previous), visibleApps: visible) == .windowInApp)
+    }
 }
