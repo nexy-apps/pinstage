@@ -334,7 +334,7 @@ private struct WindowRow: View {
                 if isOnStage {
                     Button("ステージから外す") { stage.remove(item, on: strip.screen) }
                     // 複数を ⌘＋クリックで選んだあと、そのまま右クリックで保存できるように
-                    Button("ステージをグループとして保存") { stage.saveStageAsGroup(on: strip.screen) }
+                    Button("ウインドウセットとして保存…") { stage.promptAndSaveStageAsGroup(on: strip.screen) }
                     Divider()
                 }
                 Button("ウインドウを閉じる") { stage.close(item) }
@@ -358,7 +358,7 @@ private struct WindowRow: View {
 
     /// ポインタを乗せたときの説明（名前は行に収まらないことがあるので、ここにすべて出す。アプリの名前も添える）
     private var helpText: String {
-        var operations = String(localized: "クリックで出す・ダブルクリックで画面いっぱいに広げる（もう一度ダブルクリックで元の大きさ）・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・グループの上へドラッグでグループに入れる")
+        var operations = String(localized: "クリックで出す・ダブルクリックで画面いっぱいに広げる（もう一度ダブルクリックで元の大きさ）・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・ウインドウセットの上へドラッグでウインドウセットに入れる")
         if let desktopName { operations = String(localized: "\(desktopName.title)のウインドウです（クリックで、そのデスクトップへ移って出す）") + "\n" + operations }
         if isOnAllDesktops { operations = String(localized: "すべてのデスクトップに割り当てたウインドウです（どのデスクトップのウインドウバーにも並びます）") + "\n" + operations }
         if item.isMinimized { operations = String(localized: "しまってあるウインドウです") + "\n" + operations }

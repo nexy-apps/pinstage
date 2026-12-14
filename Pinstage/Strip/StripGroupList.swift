@@ -83,7 +83,7 @@ struct GroupSection: View {
             if !isIconOnly {
                 // 見出しの右の ＋ で、グループを作る（ステージを保存・見えている画面を記録）
                 HStack(spacing: 0) {
-                    SectionHeader(title: "グループ", count: visible.count)
+                    SectionHeader(title: "ウインドウセット", count: visible.count)
                         .contentShape(Rectangle())
                         .desktopListContextMenu(stage: stage)
                     GroupAddButton(stage: stage, screen: strip.screen)
@@ -95,8 +95,8 @@ struct GroupSection: View {
             }
             if visible.isEmpty, !isIconOnly {
                 Text(stage.library.groups.isEmpty
-                    ? String(localized: "ステージに出したウインドウを、見出しの ＋ から「ステージをグループとして保存」すると、ここに並びます")
-                    : String(localized: "このデスクトップのグループはありません。ここで ＋ から保存すると、このデスクトップのグループになります"))
+                    ? String(localized: "ステージに出したウインドウを、見出しの ＋ から「セットとして保存…」で保存すると、ここに並びます")
+                    : String(localized: "このデスクトップのウインドウセットはありません。ここで ＋ から保存すると、このデスクトップのウインドウセットになります"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -195,7 +195,7 @@ private struct GroupRow: View {
         .contextMenu {
             Button("編集…") { actions.editGroup(group) }
             Button("名前を変更…") {
-                if let name = TextPrompt.ask(title: "グループの名前", defaultValue: group.name) {
+                if let name = TextPrompt.ask(title: "ウインドウセットの名前", defaultValue: group.name) {
                     stage.renameGroup(group.id, to: name)
                 }
             }
@@ -381,7 +381,7 @@ private struct GroupRow: View {
         }
         var header = [String(localized: "\(group.name)・\(stage.layoutTitle(group.layout))")]
         if let badge = status.badge {
-            let here = status.desktopID.flatMap(stage.desktopName(forDesktopID:)) ?? String(localized: "このグループのデスクトップ")
+            let here = status.desktopID.flatMap(stage.desktopName(forDesktopID:)) ?? String(localized: "このウインドウセットのデスクトップ")
             header.append(String(localized: "メンバーが別のデスクトップに分かれています（\(here)にいるのは \(badge)）。右クリックか印から、別のデスクトップのメンバーを外せます"))
         }
         return (header + lines).joined(separator: "\n")

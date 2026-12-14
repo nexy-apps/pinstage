@@ -209,7 +209,7 @@ struct DesktopPickerView: View {
         let running = model.stage.runningBundleIDs
         let spacing = Layout.tileSpacing
         return VStack(alignment: .leading, spacing: Layout.groupTitleSpacing) {
-            Label { Text("グループ") } icon: { Image(systemName: "square.stack.3d.up") }
+            Label { Text("ウインドウセット") } icon: { Image(systemName: "square.stack.3d.up") }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .frame(height: Layout.groupTitleHeight)
@@ -323,7 +323,7 @@ struct DesktopPickerView: View {
                 if model.isDragging {
                     Image(systemName: "hand.draw").foregroundStyle(Color.accentColor)
                     Text("\(model.drag?.items.count ?? 0) 個を運んでいます")
-                    Text("ステージに落とすと ✓ を付ける・グループに落とすと足す・esc でやめる").foregroundStyle(.secondary).lineLimit(1)
+                    Text("ステージに落とすと ✓ を付ける・ウインドウセットに落とすと足す・esc でやめる").foregroundStyle(.secondary).lineLimit(1)
                 } else if let notice = model.dragNotice {
                     Image(systemName: "info.circle").foregroundStyle(.secondary)
                     Text(notice).lineLimit(1)
@@ -571,11 +571,11 @@ private struct DesktopPickerControls: View {
             // 各デスクトップの欄にグループを並べるか（設定の「グループを表示」と同じ）
             Toggle(isOn: Binding(get: { model.showsGroups }, set: { model.setShowsGroups($0) })) {
                 Image(systemName: "square.stack.3d.up")
-                    .accessibilityLabel(Text("グループを表示"))
+                    .accessibilityLabel(Text("ウインドウセットを表示"))
             }
             .toggleStyle(.button)
             .fixedSize()
-            .help(model.showsGroups ? String(localized: "グループを隠す") : String(localized: "グループを表示"))
+            .help(model.showsGroups ? String(localized: "ウインドウセットを隠す") : String(localized: "ウインドウセットを表示"))
             Picker("見た目", selection: Binding(get: { model.preferredAppearance }, set: { model.setAppearance($0) })) {
                 ForEach(Array(WindowSwitcherSettings.Appearance.allCases.enumerated()), id: \.element) { index, appearance in
                     Image(systemName: appearance.symbolName)

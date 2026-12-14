@@ -10,7 +10,7 @@ import PinstageCore
 /// 「ショートカット」アプリで選べるグループ
 nonisolated struct GroupEntity: AppEntity {
     // 見出しの「グループ」（英語は Groups）と訳し分けるため、1 つを指すキーにする（DisplayNames の singleGroupWord と同じ）
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("グループ（1 つ）", defaultValue: "グループ"))
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("ウインドウセット（1 つ）", defaultValue: "ウインドウセット"))
     static let defaultQuery = GroupEntityQuery()
 
     let id: UUID
@@ -72,10 +72,10 @@ nonisolated struct AppSetEntityQuery: EntityQuery {
 
 /// グループを呼び出す
 struct RecallGroupIntent: AppIntent {
-    static let title: LocalizedStringResource = "グループを呼び出す"
-    static let description = IntentDescription("Pinstage のグループのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。")
+    static let title: LocalizedStringResource = "ウインドウセットを呼び出す"
+    static let description = IntentDescription("Pinstage のウインドウセットのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。")
 
-    @Parameter(title: LocalizedStringResource("グループ（1 つ）", defaultValue: "グループ"))
+    @Parameter(title: LocalizedStringResource("ウインドウセット（1 つ）", defaultValue: "ウインドウセット"))
     var group: GroupEntity
 
     static var parameterSummary: some ParameterSummary {
@@ -132,7 +132,7 @@ nonisolated enum StripVisibilityOption: String, AppEnum {
 
 struct SetStripIntent: AppIntent {
     static let title: LocalizedStringResource = "ウインドウバーを出す・隠す"
-    static let description = IntentDescription("Pinstage のウインドウバー（画面の端の、ウインドウとグループの一覧）を出す・隠す・切り替えます。出し方が「常に出す」のときは、いつも出しているので変わりません。")
+    static let description = IntentDescription("Pinstage のウインドウバー（画面の端の、ウインドウとウインドウセットの一覧）を出す・隠す・切り替えます。出し方が「常に出す」のときは、いつも出しているので変わりません。")
 
     @Parameter(title: "操作", default: .toggle)
     var action: StripVisibilityOption
@@ -150,10 +150,10 @@ struct SetStripIntent: AppIntent {
 
 /// ステージをグループとして保存する
 struct SaveStageAsGroupIntent: AppIntent {
-    static let title: LocalizedStringResource = "ステージをグループとして保存"
-    static let description = IntentDescription("ポインタのあるディスプレイのステージに出ているウインドウを、グループとして保存します。")
+    static let title: LocalizedStringResource = "ウインドウセットとして保存"
+    static let description = IntentDescription("ポインタのあるディスプレイのステージに出ているウインドウを、ウインドウセットとして保存します。")
 
-    @Parameter(title: "名前", description: "空のときは「グループ 1」のような仮の名前にします。")
+    @Parameter(title: "名前", description: "空のときは「ウインドウセット 1」のような仮の名前にします。")
     var name: String?
 
     static var parameterSummary: some ParameterSummary {
@@ -169,7 +169,7 @@ struct SaveStageAsGroupIntent: AppIntent {
 
 /// 検索の欄を出す
 struct OpenSearchIntent: AppIntent {
-    static let title: LocalizedStringResource = "ウインドウ・グループを検索"
+    static let title: LocalizedStringResource = "ウインドウ・ウインドウセットを検索"
     static let description = IntentDescription("Pinstage の検索の欄を出します。")
 
     @MainActor
@@ -186,10 +186,10 @@ nonisolated struct PinstageShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: RecallGroupIntent(),
             phrases: [
-                "\(.applicationName) でグループを呼び出す",
+                "\(.applicationName) でウインドウセットを呼び出す",
                 "\(.applicationName) で \(\.$group) を呼び出す",
             ],
-            shortTitle: "グループを呼び出す",
+            shortTitle: "ウインドウセットを呼び出す",
             systemImageName: "square.stack.3d.up"
         )
         AppShortcut(

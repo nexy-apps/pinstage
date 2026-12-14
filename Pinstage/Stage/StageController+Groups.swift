@@ -72,6 +72,13 @@ extension StageController {
         return editLibrary { $0.addGroup(name: name, defaultPrefix: .group, content: content) }
     }
 
+    /// 保存メニューでだけ名前を尋ねる。空欄はショートカットと同じ仮の名前にする。
+    func promptAndSaveStageAsGroup(on screen: NSScreen) {
+        guard !stage(on: screen).selection.isEmpty,
+              let name = TextPrompt.ask(title: "ウインドウセットの名前", defaultValue: "") else { return }
+        saveStageAsGroup(on: screen, name: name)
+    }
+
     /// 見えている画面を、位置・大きさ・重なりの順番ごとグループとして記録する（ステージも、その組み合わせにする）
     func recordScreenAsGroup(on screen: NSScreen) {
         guard let content = recordedContent(on: screen) else { return }
@@ -340,17 +347,17 @@ enum GroupDissolutionText {
     /// 題名（1 つ:「グループ「作業」を解消しますか？」。2 つ以上:「3 つのグループを解消しますか？」）
     static func title(for groups: [StageGroup]) -> String {
         if groups.count == 1 {
-            return String(localized: "グループ「\(groups[0].name)」を解消しますか？")
+            return String(localized: "ウインドウセット「\(groups[0].name)」を解消しますか？")
         }
-        return String(localized: "\(groups.count) つのグループを解消しますか？")
+        return String(localized: "\(groups.count) つのウインドウセットを解消しますか？")
     }
 
     /// 説明（2 つ以上のときは、解消するグループの名前を並べる）
     static func message(for groups: [StageGroup]) -> String {
         if groups.count <= 1 {
-            return String(localized: "外すと、グループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。")
+            return String(localized: "外すと、ウインドウセットのウインドウが 1 つ以下になるので、ウインドウセットを解消します。ウインドウは閉じません。")
         }
-        return String(localized: "外すと、次のグループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。")
+        return String(localized: "外すと、次のウインドウセットのウインドウが 1 つ以下になるので、ウインドウセットを解消します。ウインドウは閉じません。")
             + "\n\n" + names(groups)
     }
 

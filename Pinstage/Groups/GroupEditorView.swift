@@ -31,7 +31,7 @@ struct GroupEditorView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            TextField("グループの名前", text: $group.name)
+            TextField("ウインドウセットの名前", text: $group.name)
                 .textFieldStyle(.roundedBorder)
                 .frame(maxWidth: 280)
 
@@ -82,7 +82,7 @@ struct GroupEditorView: View {
                             Image(systemName: "minus.circle.fill").foregroundStyle(.secondary)
                         }
                         .buttonStyle(.plain)
-                        .help("グループから外す")
+                        .help("ウインドウセットから外す")
                     }
                 }
                 .onMove { source, destination in
@@ -176,6 +176,6 @@ final class GroupEditorWindowController {
             },
             onCancel: { [weak self] in self?.window.close() }
         )
-        window.present(title: "グループを編集", rootView: view)
+        window.present(title: "ウインドウセットを編集", rootView: view)
     }
 }

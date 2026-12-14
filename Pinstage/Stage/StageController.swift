@@ -942,7 +942,7 @@ final class StageController {
         } catch {
             // 読めないファイルは脇へ移して、空から始める（次の保存で上書きして失わないように）
             let moved = store.moveAsideUnreadable()
-            log.error("グループを読み込めませんでした: \(error.localizedDescription, privacy: .public)。移した先: \(moved?.path ?? "なし", privacy: .public)")
+            log.error("ウインドウセットを読み込めませんでした: \(error.localizedDescription, privacy: .public)。移した先: \(moved?.path ?? "なし", privacy: .public)")
             library = StageLibrary()
         }
     }
@@ -951,7 +951,7 @@ final class StageController {
         do {
             try store.save(library)
         } catch {
-            log.error("グループを保存できませんでした: \(error.localizedDescription, privacy: .public)")
+            log.error("ウインドウセットを保存できませんでした: \(error.localizedDescription, privacy: .public)")
         }
         onLibraryChanged?()
     }

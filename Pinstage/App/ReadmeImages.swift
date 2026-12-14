@@ -203,7 +203,7 @@ enum ReadmeImages {
             let menuOrigin = CGPoint(x: plus.x - 10, y: plus.y - 14)
             let saveItem = Canvas.menuItemCenter(0, origin: menuOrigin)
             func menu(highlighted: Int?) -> (Canvas) -> Void {
-                { $0.menu(["ステージをグループとして保存", "見えている画面を記録"], highlighted: highlighted, origin: menuOrigin) }
+                { $0.menu(["ウインドウセットとして保存", "見えている画面を記録"], highlighted: highlighted, origin: menuOrigin) }
             }
             let developRow = afterSave.center(ofGroup: develop.id)
             let shortcut = "⌃⌥\(sample.stage.library.groups.firstIndex { $0.id == saved.id }.map { $0 + 1 } ?? 3)"

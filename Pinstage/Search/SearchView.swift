@@ -16,7 +16,7 @@ struct SearchView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.title2)
                     .foregroundStyle(.secondary)
-                TextField("ウインドウ・グループを検索", text: Binding(get: { model.query }, set: { model.query = $0 }))
+                TextField("ウインドウ・ウインドウセットを検索", text: Binding(get: { model.query }, set: { model.query = $0 }))
                     .textFieldStyle(.plain)
                     .font(.title2)
                     .focused($isFocused)

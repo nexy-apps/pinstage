@@ -290,7 +290,7 @@ struct ReorderDrag: ViewModifier {
         if group != nil {
             // グループの上では、並べ替えの線を出さない
             reorder.setDropIndex(nil)
-            trace("グループの上")
+            trace("ウインドウセットの上")
         } else if isPointerInStrip(pointer) {
             let destination = reorder.dropTarget(for: value.location, layout: layout, count: count)
             let target = allowedTarget(destination)

@@ -181,7 +181,7 @@
         }
       }
     },
-    "%lld つのグループを解消しますか？" : {
+    "%lld つのウインドウセットを解消しますか？" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -189,13 +189,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ungroup %lld group?"
+                  "value" : "Ungroup %lld window set?"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ungroup %lld groups?"
+                  "value" : "Ungroup %lld window sets?"
                 }
               }
             }
@@ -343,12 +343,12 @@
         }
       }
     },
-    "%lld 番目のグループを呼び出す" : {
+    "%lld 番目のウインドウセットを呼び出す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recall Group %lld"
+            "value" : "Recall Window Set %lld"
           }
         }
       }
@@ -513,22 +513,22 @@
         }
       }
     },
-    "Pinstage のウインドウバー（画面の端の、ウインドウとグループの一覧）を出す・隠す・切り替えます。出し方が「常に出す」のときは、いつも出しているので変わりません。" : {
+    "Pinstage のウインドウバー（画面の端の、ウインドウとウインドウセットの一覧）を出す・隠す・切り替えます。出し方が「常に出す」のときは、いつも出しているので変わりません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows, hides, or toggles the Pinstage Window Bar (the list of windows and groups at the edge of the screen). When the Window Bar is set to “Always show”, it stays shown."
+            "value" : "Shows, hides, or toggles the Pinstage Window Bar (the list of windows and window sets at the edge of the screen). When the Window Bar is set to “Always show”, it stays shown."
           }
         }
       }
     },
-    "Pinstage のグループのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。" : {
+    "Pinstage のウインドウセットのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brings the windows of a Pinstage group to the front in their saved layout. Apps that are closed are opened again."
+            "value" : "Brings the windows of a Pinstage window set to the front in their saved layout. Apps that are closed are opened again."
           }
         }
       }
@@ -975,12 +975,12 @@
         }
       }
     },
-    "「ショートカット」アプリで、Pinstage の操作（グループを呼び出す・アプリ一覧を呼び出す・ウインドウバーを出す／隠す・ステージをグループとして保存・検索）を使えます。「オートメーション」と組み合わせると、時刻・アプリの起動・ディスプレイの接続・集中モードなどをきっかけに、自動で動かせます。Siri・Spotlight からも呼び出せます。" : {
+    "「ショートカット」アプリで、Pinstage の操作（ウインドウセットを呼び出す・アプリ一覧を呼び出す・ウインドウバーを出す／隠す・ウインドウセットとして保存・検索）を使えます。「オートメーション」と組み合わせると、時刻・アプリの起動・ディスプレイの接続・集中モードなどをきっかけに、自動で動かせます。Siri・Spotlight からも呼び出せます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can use Pinstage actions (recall a group, open an app set, show or hide the Window Bar, save the Stage as a group, search) in the Shortcuts app. Combined with Automations, they can run automatically — at a set time, when an app opens, when a display is connected, when a Focus turns on, and more. You can also run them from Siri and Spotlight."
+            "value" : "You can use Pinstage actions (recall a window set, open an app set, show or hide the Window Bar, save the Stage as a window set, search) in the Shortcuts app. Combined with Automations, they can run automatically — at a set time, when an app opens, when a display is connected, when a Focus turns on, and more. You can also run them from Siri and Spotlight."
           }
         }
       }
@@ -1085,12 +1085,12 @@
         }
       }
     },
-    "このグループのデスクトップ" : {
+    "このウインドウセットのデスクトップ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "this group’s desktop"
+            "value" : "this window set’s desktop"
           }
         }
       }
@@ -1145,12 +1145,12 @@
         }
       }
     },
-    "このデスクトップのグループはありません。ここで ＋ から保存すると、このデスクトップのグループになります" : {
+    "このデスクトップのウインドウセットはありません。ここで ＋ から保存すると、このデスクトップのウインドウセットになります" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No groups on this desktop. Groups you save here with ＋ belong to this desktop"
+            "value" : "No window sets on this desktop. Window Sets you save here with ＋ belong to this desktop"
           }
         }
       }
@@ -1685,6 +1685,16 @@
         }
       }
     },
+    "アプリグループを編集" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit App Group"
+          }
+        }
+      }
+    },
     "アプリ一覧" : {
       "localizations" : {
         "en" : {
@@ -1845,12 +1855,12 @@
         }
       }
     },
-    "ウインドウをステージかグループへ運ぶ" : {
+    "ウインドウをステージかウインドウセットへ運ぶ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move windows to the Stage or a group"
+            "value" : "Move windows to the Stage or a window set"
           }
         }
       }
@@ -1925,6 +1935,16 @@
         }
       }
     },
+    "ウインドウセットとして保存…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as Window Set…"
+          }
+        }
+      }
+    },
     "ウインドウバー" : {
       "localizations" : {
         "en" : {
@@ -1975,12 +1995,12 @@
         }
       }
     },
-    "ウインドウバーのグループの、上から数えた番号です（かっこの中は、いまその番号にあるグループ）。グループはウインドウバーでドラッグするか、右クリックして並べ替えられます。" : {
+    "ウインドウバーのウインドウセットの、上から数えた番号です（かっこの中は、いまその番号にあるウインドウセット）。ウインドウセットはウインドウバーでドラッグするか、右クリックして並べ替えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Groups are numbered from the top of the Window Bar (the group currently at that number is shown in parentheses). Reorder groups by dragging them in the Window Bar or by Control-clicking them."
+            "value" : "Window Sets are numbered from the top of the Window Bar (the window set currently at that number is shown in parentheses). Reorder window sets by dragging them in the Window Bar or by Control-clicking them."
           }
         }
       }
@@ -2075,12 +2095,12 @@
         }
       }
     },
-    "ウインドウ・グループを検索" : {
+    "ウインドウ・ウインドウセットを検索" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Search Windows and Groups"
+            "value" : "Search Windows and Window Sets"
           }
         }
       }
@@ -2115,12 +2135,12 @@
         }
       }
     },
-    "オンのときは、同じアプリのウインドウを、いつもとなりに並べて 1 つの枠でつなぎます。ドラッグすると、同じアプリのウインドウがまとまったまま動きます（ステージやグループの上で離すと、まとまりのウインドウをすべて足します）。オフのときは、新しく開いたウインドウを同じアプリのウインドウのすぐ後ろに入れるだけで、ドラッグで 1 つずつ離して置けます。" : {
+    "オンのときは、同じアプリのウインドウを、いつもとなりに並べて 1 つの枠でつなぎます。ドラッグすると、同じアプリのウインドウがまとまったまま動きます（ステージやウインドウセットの上で離すと、まとまりのウインドウをすべて足します）。オフのときは、新しく開いたウインドウを同じアプリのウインドウのすぐ後ろに入れるだけで、ドラッグで 1 つずつ離して置けます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When on, windows from the same app are always placed next to each other and joined in one frame. Dragging moves them together (dropping them on the Stage or a group adds all of them). When off, a newly opened window is simply placed right after the other windows of the same app, and you can drag windows apart one by one."
+            "value" : "When on, windows from the same app are always placed next to each other and joined in one frame. Dragging moves them together (dropping them on the Stage or a window set adds all of them). When off, a newly opened window is simply placed right after the other windows of the same app, and you can drag windows apart one by one."
           }
         }
       }
@@ -2155,117 +2175,117 @@
         }
       }
     },
-    "クリックで出す・ダブルクリックで画面いっぱいに広げる（もう一度ダブルクリックで元の大きさ）・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・グループの上へドラッグでグループに入れる" : {
+    "クリックで出す・ダブルクリックで画面いっぱいに広げる（もう一度ダブルクリックで元の大きさ）・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・ウインドウセットの上へドラッグでウインドウセットに入れる" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click to show · Double-click to fill the screen (double-click again to restore the size) · ⌘-click to add or remove · Drag to the Stage to add · Drag to the Window Bar on another display to move · Drag onto a group to add it to the group"
+            "value" : "Click to show · Double-click to fill the screen (double-click again to restore the size) · ⌘-click to add or remove · Drag to the Stage to add · Drag to the Window Bar on another display to move · Drag onto a window set to add it to the window set"
           }
         }
       }
     },
-    "グループ" : {
+    "ウインドウセット" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Groups"
+            "value" : "Window Sets"
           }
         }
       }
     },
-    "グループ「%@」が見つかりません。" : {
+    "ウインドウセット「%@」が見つかりません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can’t find the group “%@”."
+            "value" : "Can’t find the window set “%@”."
           }
         }
       }
     },
-    "グループ「%@」を解消しますか？" : {
+    "ウインドウセット「%@」を解消しますか？" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ungroup “%@”?"
+            "value" : "Delete “%@”?"
           }
         }
       }
     },
-    "グループからウインドウを外して、ウインドウが 1 つ以下になると、グループを解消します（ウインドウは閉じません）。オンなら、その前に確認します。確認のダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。" : {
+    "ウインドウセットからウインドウを外して、ウインドウが 1 つ以下になると、ウインドウセットを解消します（ウインドウは閉じません）。オンなら、その前に確認します。確認のダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When removing windows leaves a group with one window or none, the group is ungrouped (no windows are closed). When this is on, Pinstage asks first. You can turn it back on here even after choosing “Don’t ask again” in the dialog."
+            "value" : "When removing windows leaves a window set with one window or none, the window set is deleted (no windows are closed). When this is on, Pinstage asks first. You can turn it back on here even after choosing “Don’t ask again” in the dialog."
           }
         }
       }
     },
-    "グループから外す" : {
+    "ウインドウセットから外す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Remove from Group"
+            "value" : "Remove from Window Set"
           }
         }
       }
     },
-    "グループの名前" : {
+    "ウインドウセットの名前" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Group Name"
+            "value" : "Window Set Name"
           }
         }
       }
     },
-    "グループは、最後に呼び出したグループの次・前を呼び出します。ウインドウは、ポインタのあるディスプレイで、いま前に出しているウインドウの次・前（ウインドウバーの並び順）だけを出します。端まで行ったら反対の端に戻ります。" : {
+    "ウインドウセットは、最後に呼び出したウインドウセットの次・前を呼び出します。ウインドウは、ポインタのあるディスプレイで、いま前に出しているウインドウの次・前（ウインドウバーの並び順）だけを出します。端まで行ったら反対の端に戻ります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For groups, recalls the group after or before the one you recalled last. For windows, shows only the window after or before the frontmost one (in Window Bar order) on the display with the pointer. At either end, it wraps around to the other end."
+            "value" : "For window sets, recalls the window set after or before the one you recalled last. For windows, shows only the window after or before the frontmost one (in Window Bar order) on the display with the pointer. At either end, it wraps around to the other end."
           }
         }
       }
     },
-    "グループを作る" : {
+    "ウインドウセットを作る" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create Group"
+            "value" : "Create Window Set"
           }
         }
       }
     },
-    "グループを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します" : {
+    "ウインドウセットを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create a group: save the windows on the Stage, or record the visible screen with positions, sizes, and stacking order"
+            "value" : "Create a window set: save the windows on the Stage, or record the visible screen with positions, sizes, and stacking order"
           }
         }
       }
     },
-    "グループを保存すると、ここにグループを呼び出す URL が並びます。" : {
+    "ウインドウセットを保存すると、ここにウインドウセットを呼び出す URL が並びます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you save groups, URLs for recalling them appear here."
+            "value" : "When you save window sets, URLs for recalling them appear here."
           }
         }
       }
     },
-    "グループを削除" : {
+    "アプリグループを削除" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2275,57 +2295,57 @@
         }
       }
     },
-    "グループを呼び出す" : {
+    "ウインドウセットを呼び出す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recall Group"
+            "value" : "Recall Window Set"
           }
         }
       }
     },
-    "グループを呼び出す URL" : {
+    "ウインドウセットを呼び出す URL" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Group URLs"
+            "value" : "Window Set URLs"
           }
         }
       }
     },
-    "グループを編集" : {
+    "ウインドウセットを編集" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Edit Group"
+            "value" : "Edit Window Set"
           }
         }
       }
     },
-    "グループを表示" : {
+    "ウインドウセットを表示" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Show groups"
+            "value" : "Show window sets"
           }
         }
       }
     },
-    "グループを解消する前に確かめる" : {
+    "ウインドウセットを解消する前に確かめる" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask before ungrouping"
+            "value" : "Ask before deleting window sets"
           }
         }
       }
     },
-    "グループを追加" : {
+    "アプリグループを追加" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2335,12 +2355,12 @@
         }
       }
     },
-    "グループを隠す" : {
+    "ウインドウセットを隠す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hide groups"
+            "value" : "Hide window sets"
           }
         }
       }
@@ -2375,7 +2395,7 @@
         }
       }
     },
-    "グループ名" : {
+    "アプリグループ名" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2395,12 +2415,12 @@
         }
       }
     },
-    "グループ（1 つ）" : {
+    "ウインドウセット（1 つ）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Group"
+            "value" : "Window Set"
           }
         },
         "ja" : {
@@ -2551,12 +2571,12 @@
         }
       }
     },
-    "ステージに出したウインドウを、見出しの ＋ から「ステージをグループとして保存」すると、ここに並びます" : {
+    "ステージに出したウインドウを、見出しの ＋ から「セットとして保存…」で保存すると、ここに並びます" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Windows you put on the Stage appear here as a group when you choose “Save Stage as Group” from ＋ above"
+            "value" : "Windows you put on the Stage appear here as a set when you choose “Save as Set…” from ＋ above"
           }
         }
       }
@@ -2571,12 +2591,12 @@
         }
       }
     },
-    "ステージに落とすと ✓ を付ける・グループに落とすと足す・esc でやめる" : {
+    "ステージに落とすと ✓ を付ける・ウインドウセットに落とすと足す・esc でやめる" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop on the Stage to check · Drop on a group to add · esc to cancel"
+            "value" : "Drop on the Stage to check · Drop on a window set to add · esc to cancel"
           }
         }
       }
@@ -2631,12 +2651,12 @@
         }
       }
     },
-    "ステージをグループとして保存" : {
+    "ウインドウセットとして保存" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save Stage as Group"
+            "value" : "Save as Window Set"
           }
         }
       }
@@ -2661,12 +2681,22 @@
         }
       }
     },
-    "ステージ・グループへ" : {
+    "ステージ・ウインドウセットへ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To Stage or group"
+            "value" : "To Stage or window set"
+          }
+        }
+      }
+    },
+    "セットとして保存…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as Set…"
           }
         }
       }
@@ -2851,12 +2881,12 @@
         }
       }
     },
-    "ポインタのあるディスプレイのステージに出ているウインドウを、グループとして保存します。" : {
+    "ポインタのあるディスプレイのステージに出ているウインドウを、ウインドウセットとして保存します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saves the windows on the Stage of the display with the pointer as a group."
+            "value" : "Saves the windows on the Stage of the display with the pointer as a window set."
           }
         }
       }
@@ -2921,12 +2951,12 @@
         }
       }
     },
-    "ランチャーのアプリ・ボタン操作のデバイス・ターミナルの open コマンドなどから開くと、そのグループを呼び出します。グループの名前を変えたら、URL も変わります。" : {
+    "ランチャーのアプリ・ボタン操作のデバイス・ターミナルの open コマンドなどから開くと、そのウインドウセットを呼び出します。ウインドウセットの名前を変えたら、URL も変わります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opening a URL from a launcher app, a button device, the open command in Terminal, and so on recalls that group. If you rename a group, its URL changes too."
+            "value" : "Opening a URL from a launcher app, a button device, the open command in Terminal, and so on recalls that window set. If you rename a window set, its URL changes too."
           }
         }
       }
@@ -3211,12 +3241,12 @@
         }
       }
     },
-    "例: オートメーションで「Xcode を開いたとき」を選び、Pinstage の「グループを呼び出す」で「開発」を選ぶと、Xcode を開くたびに「開発」グループが並びます。" : {
+    "例: オートメーションで「Xcode を開いたとき」を選び、Pinstage の「ウインドウセットを呼び出す」で「開発」を選ぶと、Xcode を開くたびに「開発」ウインドウセットが並びます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Example: create an Automation for “When Xcode is opened” and choose the “Development” group in Pinstage’s “Recall Group” action. The “Development” group is then arranged every time you open Xcode."
+            "value" : "Example: create an Automation for “When Xcode is opened” and choose the “Development” window set in Pinstage’s “Recall Window Set” action. The “Development” window set is then arranged every time you open Xcode."
           }
         }
       }
@@ -3381,12 +3411,12 @@
         }
       }
     },
-    "前のグループを呼び出す" : {
+    "前のウインドウセットを呼び出す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recall Previous Group"
+            "value" : "Recall Previous Window Set"
           }
         }
       }
@@ -3431,12 +3461,12 @@
         }
       }
     },
-    "各デスクトップの欄のウインドウの下に、そのデスクトップのウインドウバーに並ぶグループを並べます（「まとめて表示」では、いまのデスクトップのグループをいちばん下に）。選んで ↩ かクリックすると、そのグループを呼び出します。ウインドウをドラッグして、いまのデスクトップのグループに落とすと、そのグループに足せます（オフのときは、グループには落とせません）。開いた画面の右上でも変えられます。" : {
+    "各デスクトップの欄のウインドウの下に、そのデスクトップのウインドウバーに並ぶウインドウセットを並べます（「まとめて表示」では、いまのデスクトップのウインドウセットをいちばん下に）。選んで ↩ かクリックすると、そのウインドウセットを呼び出します。ウインドウをドラッグして、いまのデスクトップのウインドウセットに落とすと、そのウインドウセットに足せます（オフのときは、ウインドウセットには落とせません）。開いた画面の右上でも変えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shows the groups from each desktop’s Window Bar below that desktop’s windows (with “Combined”, the current desktop’s groups appear at the bottom). Select a group and press ↩ or click it to recall it. Drag windows onto a group on the current desktop to add them to it (when this is off, you can’t drop onto groups). You can also change this at the top right of the switcher."
+            "value" : "Shows the window sets from each desktop’s Window Bar below that desktop’s windows (with “Combined”, the current desktop’s window sets appear at the bottom). Select a window set and press ↩ or click it to recall it. Drag windows onto a window set on the current desktop to add them to it (when this is off, you can’t drop onto window sets). You can also change this at the top right of the switcher."
           }
         }
       }
@@ -3451,12 +3481,12 @@
         }
       }
     },
-    "同じグループのアイコンへドラッグで並び順を変える・グループの外へドラッグで外す・ほかのグループへドラッグで移す" : {
+    "同じウインドウセットのアイコンへドラッグで並び順を変える・ウインドウセットの外へドラッグで外す・ほかのウインドウセットへドラッグで移す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag onto an icon in the same group to reorder · Drag out of the group to remove · Drag to another group to move"
+            "value" : "Drag onto an icon in the same window set to reorder · Drag out of the window set to remove · Drag to another window set to move"
           }
         }
       }
@@ -3531,12 +3561,12 @@
         }
       }
     },
-    "型は並べ方の形だけを覚えます（どのアプリかは覚えません）。重ねたり、間を空けたりした形も作れます。消した型を使っていたグループは「自動（枚数に合わせる）」になります。" : {
+    "型は並べ方の形だけを覚えます（どのアプリかは覚えません）。重ねたり、間を空けたりした形も作れます。消した型を使っていたウインドウセットは「自動（枚数に合わせる）」になります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A layout remembers only the shape of the arrangement (not which apps). You can also make shapes with overlapping windows or gaps. Groups that used a deleted layout switch to “Automatic (by window count)”."
+            "value" : "A layout remembers only the shape of the arrangement (not which apps). You can also make shapes with overlapping windows or gaps. Window Sets that used a deleted layout switch to “Automatic (by window count)”."
           }
         }
       }
@@ -3561,22 +3591,22 @@
         }
       }
     },
-    "外すと、グループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。" : {
+    "外すと、ウインドウセットのウインドウが 1 つ以下になるので、ウインドウセットを解消します。ウインドウは閉じません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removing it leaves the group with one window or none, so the group will be ungrouped. No windows will be closed."
+            "value" : "Removing it leaves the window set with one window or none, so the window set will be deleted. No windows will be closed."
           }
         }
       }
     },
-    "外すと、次のグループのウインドウが 1 つ以下になるので、グループを解消します。ウインドウは閉じません。" : {
+    "外すと、次のウインドウセットのウインドウが 1 つ以下になるので、ウインドウセットを解消します。ウインドウは閉じません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removing it leaves the following groups with one window or none, so they will be ungrouped. No windows will be closed."
+            "value" : "Removing it leaves the following window sets with one window or none, so they will be deleted. No windows will be closed."
           }
         }
       }
@@ -3841,12 +3871,12 @@
         }
       }
     },
-    "枠の番号の順に、グループのウインドウを当てはめます（大きい番号ほど前面）。枠より多いウインドウは、少しずつずらして重ねます。" : {
+    "枠の番号の順に、ウインドウセットのウインドウを当てはめます（大きい番号ほど前面）。枠より多いウインドウは、少しずつずらして重ねます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The group’s windows are placed in frame number order (higher numbers are in front). Windows beyond the number of frames are stacked with a slight offset."
+            "value" : "The window set’s windows are placed in frame number order (higher numbers are in front). Windows beyond the number of frames are stacked with a slight offset."
           }
         }
       }
@@ -3911,12 +3941,12 @@
         }
       }
     },
-    "次のグループを呼び出す" : {
+    "次のウインドウセットを呼び出す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recall Next Group"
+            "value" : "Recall Next Window Set"
           }
         }
       }
@@ -4091,12 +4121,12 @@
         }
       }
     },
-    "空のときは「グループ 1」のような仮の名前にします。" : {
+    "空のときは「ウインドウセット 1」のような仮の名前にします。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If empty, a temporary name like “Group 1” is used."
+            "value" : "If empty, a temporary name like “Window Set 1” is used."
           }
         }
       }
@@ -4251,12 +4281,12 @@
         }
       }
     },
-    "見えている画面をグループとして記録" : {
+    "見えている画面をウインドウセットとして記録" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Record Visible Screen as Group"
+            "value" : "Record Visible Screen as Window Set"
           }
         }
       }

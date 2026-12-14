@@ -109,7 +109,7 @@ extension StageController {
             if let desktop, !SkyLight.currentSpaces().contains(desktop), let screen = screen(showing: desktop) {
                 await DesktopSwitch.run(
                     on: desktop, screen: screen,
-                    trace: "スイッチャーからデスクトップへ（グループ）",
+                    trace: "スイッチャーからデスクトップへ（ウインドウセット）",
                     fallbackNote: "そのまま呼び出す"
                 ) { _ in
                     await recall(group, fallback: screen)

@@ -32,13 +32,13 @@ struct StripAppOrderSettings: View {
                     }
                     HStack {
                         Button { editName() } label: { Image(systemName: "plus") }
-                            .help("グループを追加")
-                            .accessibilityLabel("グループを追加")
+                            .help("アプリグループを追加")
+                            .accessibilityLabel("アプリグループを追加")
                         Menu {
                             Button("名前を変更…") {
                                 if let index = groupIndex { editName(of: order.groups[index]) }
                             }
-                            Button("グループを削除", role: .destructive) {
+                            Button("アプリグループを削除", role: .destructive) {
                                 if let index = groupIndex {
                                     let id = order.groups[index].id
                                     section = .ungrouped
@@ -48,7 +48,7 @@ struct StripAppOrderSettings: View {
                         } label: { Image(systemName: "ellipsis.circle") }
                         .menuStyle(.borderlessButton)
                         .fixedSize()
-                        .accessibilityLabel("グループを編集")
+                        .accessibilityLabel("アプリグループを編集")
                         .disabled(groupIndex == nil)
                         Spacer()
                         reorderButtons(index: groupIndex, count: order.groups.count) { offset in
@@ -113,8 +113,8 @@ struct StripAppOrderSettings: View {
                 selectedApp = id
             }
         }
-        .alert(renamingGroup == nil ? "グループを追加" : "名前を変更", isPresented: $editingName) {
-            TextField("グループ名", text: $groupName)
+        .alert(renamingGroup == nil ? "アプリグループを追加" : "名前を変更", isPresented: $editingName) {
+            TextField("アプリグループ名", text: $groupName)
             Button("キャンセル", role: .cancel) {}
             Button("保存") {
                 let name = groupName.trimmingCharacters(in: .whitespacesAndNewlines)

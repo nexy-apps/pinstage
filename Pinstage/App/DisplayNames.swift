@@ -47,11 +47,14 @@ extension AppIconBadge {
 }
 
 /// 1 つのグループを指す「グループ」（英語は Group）。見出しの「グループ」（英語は複数の Groups）と訳し分けるため、別のキーにする
-let singleGroupWord = LocalizedStringResource("グループ（1 つ）", defaultValue: "グループ")
+let singleGroupWord = LocalizedStringResource("ウインドウセット（1 つ）", defaultValue: "ウインドウセット")
 
 extension GroupNaming.Prefix {
     /// グループの仮の名前の頭（「グループ 1」「Group 1」。付けたときの言語で付け、あとで言語を変えても名前は変えない）
-    static var group: Self { prefix(singleGroupWord) }
+    static var group: Self {
+        let windowSet = prefix(singleGroupWord)
+        return Self(current: windowSet.current, counted: windowSet.counted + ["グループ", "Group"])
+    }
 
     /// 登録した型の仮の名前の頭（「マイ型 1」「My Layout 1」）
     static var layout: Self { prefix("マイ型") }

@@ -87,7 +87,7 @@ struct GroupAddButton: View {
 
     var body: some View {
         Menu {
-            Button("ステージをグループとして保存") { stage.saveStageAsGroup(on: screen) }
+            Button("セットとして保存…") { stage.promptAndSaveStageAsGroup(on: screen) }
                 .disabled(isStageEmpty)
             Button("見えている画面を記録") { stage.recordScreenAsGroup(on: screen) }
         } label: {
@@ -95,7 +95,7 @@ struct GroupAddButton: View {
         }
         .stripMenuButton()
         .fixedSize()
-        .help("グループを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します")
-        .accessibilityLabel(Text("グループを作る"))
+        .help("ウインドウセットを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します")
+        .accessibilityLabel(Text("ウインドウセットを作る"))
     }
 }
