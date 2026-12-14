@@ -3871,6 +3871,16 @@
         }
       }
     },
+    "未登録（短い表示）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfixed"
+          }
+        }
+      }
+    },
     "枠の番号の順に、ウインドウセットのウインドウを当てはめます（大きい番号ほど前面）。枠より多いウインドウは、少しずつずらして重ねます。" : {
       "localizations" : {
         "en" : {

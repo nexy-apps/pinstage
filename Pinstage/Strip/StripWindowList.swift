@@ -11,8 +11,8 @@ struct WindowSection: View {
     let strip: StripController
     /// 並べ替えの状態はウインドウバーが持つ（別のディスプレイのウインドウバーから持ってきたときも、同じ線を出すため）
     private var reorder: ReorderState { strip.windowReorder }
-    /// 一覧に使える幅（横長の帯では一覧のタブの幅、左右のアイコンの並びでは列の数を決めるのに使う）
-    @State private var listWidth: CGFloat = 0
+    /// 左右のアイコンの並びで、列数を決めるための幅。
+    @State private var columnWidth: CGFloat = 0
     /// 「視差効果を減らす」がオンなら、動きを付けない
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -51,32 +51,33 @@ struct WindowSection: View {
         let rows = content.rows
         let kind = strip.rowKind
         let spacing = StripRowSizing.spacing(kind: kind)
-        // 一覧は、ブラウザの横のタブのように、使える幅（両端の余白を除いた分）を同じ幅で分ける
-        let itemWidth = StripRowSizing.barItemWidth(kind: kind, available: listWidth - Self.dropMargin * 2, count: rows.count)
-        ScrollView(.horizontal) {
-            // 行の間は、行ごとに空ける（同じアプリのウインドウは詰めてつなぐ）
-            HStack(spacing: 0) {
-                ForEach(content.sections) { section in
-                    if section.range.lowerBound > 0 { sectionDivider(section, horizontal: true) }
-                    HStack(spacing: 0) {
-                        rowViews(rows, in: section.range, rowHeight: StripRowSizing.barRowHeight(kind: kind),
-                                 width: itemWidth, arrangement: .horizontal, spacing: spacing)
+        let height = StripRowSizing.barRowHeight(kind: kind)
+        GeometryReader { geometry in
+            // 見えている幅をこのレイアウトで使う。前回測った幅で置くと、描画とドロップの枠がずれる。
+            let itemWidth = StripRowSizing.barItemWidth(
+                kind: kind, available: geometry.size.width - Self.dropMargin * 2, count: rows.count
+            )
+            ScrollView(.horizontal) {
+                HStack(spacing: 0) {
+                    ForEach(content.sections) { section in
+                        if section.range.lowerBound > 0 { sectionDivider(section, horizontal: true) }
+                        HStack(spacing: 0) {
+                            rowViews(rows, in: section.range, rowHeight: height, width: itemWidth,
+                                     arrangement: .horizontal, spacing: spacing)
+                        }
+                    }
+                    if rows.isEmpty, stage.isTrusted {
+                        emptyMessage.padding(.horizontal, 6)
                     }
                 }
-                if rows.isEmpty, stage.isTrusted {
-                    emptyMessage
-                        .padding(.horizontal, 6)
-                }
+                .modifier(reorderList(content, layout: .columns))
+                .animation(listAnimation, value: rows.map(\.id))
             }
-            .modifier(reorderList(content, layout: .columns))
-            .animation(listAnimation, value: rows.map(\.id))
+            .scrollIndicators(.never)
+            .selectsActiveWindowOnEmptyClick(stage: stage, screen: strip.screen)
+            .contentMargins(.horizontal, Self.dropMargin, for: .scrollContent)
         }
-        .scrollIndicators(.never)
-        // 一覧の余白（行の外）のクリックで、複数の選択を解く（スクロールの中は、ウインドウバーの地まで届かないため、ここでも拾う）
-        .selectsActiveWindowOnEmptyClick(stage: stage, screen: strip.screen)
-        // いちばん左・右へドラッグしたときの線を引く余白
-        .contentMargins(.horizontal, Self.dropMargin, for: .scrollContent)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
+        .frame(height: height)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -100,7 +101,7 @@ struct WindowSection: View {
             let tiles = kind.showsIconOnly
             // アイコンだけのときの格子（ストリップの幅に入るだけ並べる。狭めると 1 列になる）。
             // 同じアプリのアイコンを枠でつなぐのに折り返しの位置が要るので、列の数は自分で決める（決まりは PinstageCore の StripRowSizing.gridLayout）
-            let grid = StripRowSizing.gridLayout(width: listWidth, tileWidth: kind.size.tileWidth, spacing: spacing, sideMargin: Self.dropMargin)
+            let grid = StripRowSizing.gridLayout(width: columnWidth, tileWidth: kind.size.tileWidth, spacing: spacing, sideMargin: Self.dropMargin)
             let arrangement: RowJoin.Arrangement = tiles ? .grid(columns: grid.columns) : .vertical
             ScrollView {
                 VStack(spacing: 0) {
@@ -131,7 +132,7 @@ struct WindowSection: View {
             .contentMargins(.vertical, Self.dropMargin, for: .scrollContent)
             .contentMargins(.horizontal, tiles ? grid.sideMargin : 0, for: .scrollContent)
             // アイコンの格子の列の数を決めるのに使う
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { columnWidth = $0 }
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
@@ -156,7 +157,8 @@ struct WindowSection: View {
             } else if showsLabel && strip.isCompact {
                 VStack(spacing: 2) {
                     Rectangle().fill(.secondary.opacity(0.5)).frame(height: 1)
-                    Text("未登録").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Text(LocalizedStringResource("未登録（短い表示）", defaultValue: "未登録"))
+                        .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
                 .padding(.horizontal, 1)
@@ -169,6 +171,24 @@ struct WindowSection: View {
                 .frame(minHeight: 11)
                 .padding(.horizontal, 3)
                 .padding(.vertical, showsLabel ? 4 : 1)
+            }
+        }
+        // 境目の線は区切りのビューに直接重ね、スクロールや横のタブ幅が変わっても一緒に動かす。
+        .overlay {
+            if let target = reorder.target, target.index == section.range.lowerBound, let side = target.boundarySide {
+                let previous = side == .previous
+                if horizontal {
+                    Capsule().fill(Color.accentColor)
+                        .frame(width: 3)
+                        .padding(.vertical, 4)
+                        .padding(.horizontal, 1)
+                        .frame(maxWidth: .infinity, alignment: previous ? .leading : .trailing)
+                } else {
+                    Capsule().fill(Color.accentColor)
+                        .frame(height: 3)
+                        .padding(.vertical, 1)
+                        .frame(maxHeight: .infinity, alignment: previous ? .top : .bottom)
+                }
             }
         }
         .allowsHitTesting(false)
@@ -308,9 +328,9 @@ private struct WindowRow: View {
                     preview: { StripWindowDragPreview(title: item.displayTitle, icon: item.icon, count: draggedItems.count) },
                     canDropOnOtherStrip: canDropOnOtherStrip,
                     // 別のディスプレイのウインドウバーで離したら、そのディスプレイへ移して、持ってきたウインドウだけを出す（足さない）
-                    onDropOnOtherStrip: { target, dropIndex in
+                    onDropOnOtherStrip: { target, position in
                         let rows = target.rows
-                        let destination = dropIndex.map { insertionInOtherStrip(at: $0, rows: rows) }
+                        let destination = position.map { insertionInOtherStrip(at: $0, rows: rows) }
                         stage.move(draggedItems, to: target.screen, dropIndex: destination?.index,
                                    visible: destination?.rows.map(\.id) ?? [])
                     }

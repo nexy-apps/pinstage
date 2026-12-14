@@ -5,12 +5,17 @@ import UniformTypeIdentifiers
 
 struct StripAppOrderSettings: View {
     @Bindable var stage: StageController
-    @State private var section: StripAppOrder.Section = .ungrouped
+    @State private var section: StripAppOrder.Section
     @State private var selectedApp: String?
     @State private var addingApps = false
     @State private var editingName = false
     @State private var renamingGroup: UUID?
     @State private var groupName = ""
+
+    init(stage: StageController) {
+        self.stage = stage
+        _section = State(initialValue: stage.stripAppOrder.groups.first.map { .group($0.id) } ?? .ungrouped)
+    }
 
     private var order: StripAppOrder { stage.stripAppOrder }
     private var apps: [String] { order.apps(in: section) }

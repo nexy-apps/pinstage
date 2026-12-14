@@ -140,16 +140,16 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
         let registered = Set(groups.flatMap(\.apps) + ungrouped)
         guard !registered.isEmpty else { return windows.isEmpty ? [] : [(.unregistered, windows)] }
         var byApp: [String: [Window]] = [:]
-        var unordered: [Window] = []
+        var unregistered: [Window] = []
         for window in windows {
             if let id = app(window), registered.contains(id) {
                 byApp[id, default: []].append(window)
             } else {
-                unordered.append(window)
+                unregistered.append(window)
             }
         }
         let ordered = groups.map { (Section.group($0.id), $0.apps) } + [(.ungrouped, ungrouped)]
         return (ordered.map { section, apps in (section, apps.flatMap { byApp[$0] ?? [] }) }
-            + [(.unregistered, unordered)]).filter { !$0.1.isEmpty }
+            + [(.unregistered, unregistered)]).filter { !$0.1.isEmpty }
     }
 }

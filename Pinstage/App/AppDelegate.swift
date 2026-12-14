@@ -50,9 +50,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let width = arguments.count > index + 3 ? Double(arguments[index + 3]).map { CGFloat($0) } : nil
             let scenario = arguments.count > index + 4 ? StripPreview.Scenario(rawValue: arguments[index + 4]) : nil
             let edge = arguments.count > index + 5 ? StripEdge(rawValue: arguments[index + 5]) : nil
+            let side: StripDropTarget.BoundarySide? = arguments.contains("--preview-drop-before") ? .previous
+                : arguments.contains("--preview-drop-after") ? .following : nil
             StripPreview.render(
                 to: URL(fileURLWithPath: arguments[index + 1]),
-                look: look ?? .list, width: width, scenario: scenario ?? .normal, edge: edge ?? .left
+                look: look ?? .list, width: width, scenario: scenario ?? .normal, edge: edge ?? .left,
+                appearance: arguments.contains("--light-preview") ? .aqua : .darkAqua, insertionSide: side
             )
             exit(0)
         }

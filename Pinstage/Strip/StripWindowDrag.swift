@@ -112,7 +112,7 @@ final class StripWindowDragFeedback {
         retarget(from: source, at: NSEvent.mouseLocation)
     }
 
-    func destination(from strip: StripController) -> (strip: StripController, dropIndex: StripDropTarget?)? {
+    func destination(from strip: StripController) -> (strip: StripController, position: StripDropTarget?)? {
         refreshDropTarget(from: strip)
         guard source === strip, let target else { return nil }
         return (target, target.windowReorder.target)

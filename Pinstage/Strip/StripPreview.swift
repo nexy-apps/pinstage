@@ -107,7 +107,8 @@ enum StripPreview {
         static let list = Look(format: .list)
     }
 
-    static func render(to url: URL, look: Look, width: CGFloat? = nil, scenario: Scenario = .normal, edge: StripEdge = .left) {
+    static func render(to url: URL, look: Look, width: CGFloat? = nil, scenario: Scenario = .normal, edge: StripEdge = .left,
+                       appearance: NSAppearance.Name = .darkAqua, insertionSide: StripDropTarget.BoundarySide? = nil) {
         withSample(scenario: scenario) { sample in
             let stage = sample.stage
             stage.stripSettings.itemSize = look.format
@@ -126,7 +127,11 @@ enum StripPreview {
             let view = StripView(stage: stage, thumbnails: ThumbnailStore(), shortcuts: ShortcutCenter(), strip: strip, actions: AppActions())
                 .frame(width: size.width, height: size.height)
                 .background(Color(white: 0.45))
-            write(view, size: size, to: url)
+            let bitmap = snapshot(view, size: size, appearance: appearance) {
+                guard let insertionSide, let index = strip.windowReorder.boundaryIndices[.unregistered] else { return }
+                strip.windowReorder.setTarget(StripDropTarget(index: index, boundarySide: insertionSide))
+            }
+            try? bitmap?.representation(using: .png, properties: [:])?.write(to: url)
         }
     }
 
@@ -274,7 +279,8 @@ enum StripPreview {
 
     /// 画面の外に置いたウインドウで描き写す（size が nil なら、中身に合う大きさ。画素は画面の倍率）。
     /// スクロールする欄の中身も描かれるよう、実際の画面と同じ部品で描く。transparent なら、ウインドウの地を描かない（ほかの絵に重ねるとき）
-    static func snapshot(_ view: some View, size: CGSize?, appearance: NSAppearance.Name = .darkAqua, transparent: Bool = false) -> NSBitmapImageRep? {
+    static func snapshot(_ view: some View, size: CGSize?, appearance: NSAppearance.Name = .darkAqua, transparent: Bool = false,
+                         beforeCapture: (() -> Void)? = nil) -> NSBitmapImageRep? {
         let hosting = NSHostingView(rootView: view)
         let size = size ?? hosting.fittingSize
         hosting.frame = CGRect(origin: .zero, size: size)
@@ -288,6 +294,11 @@ enum StripPreview {
         window.orderFrontRegardless()
         hosting.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        if let beforeCapture {
+            hosting.layoutSubtreeIfNeeded()
+            beforeCapture()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        }
         defer { window.orderOut(nil) }
         guard let bitmap = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) else { return nil }
         hosting.cacheDisplay(in: hosting.bounds, to: bitmap)

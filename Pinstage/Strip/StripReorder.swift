@@ -11,9 +11,8 @@ final class ReorderState {
 
     /// 行の番号ごとの枠（一覧の座標）
     var frames: [Int: CGRect] = [:]
-    /// 落とす位置（その番号の行の前。並びが変わらない位置なら nil）
+    /// 落とす位置と、区切りがあればそのどちら側か。
     private(set) var target: StripDropTarget?
-    var dropIndex: Int? { target?.index }
     /// ドラッグしている行の番号（ドラッグしていなければ nil）
     var draggedIndex: Int?
     /// ドラッグしている行について一緒に動く行の番号（同じアプリをまとめて動かしている間。ドラッグしている行は含まない）
@@ -28,13 +27,8 @@ final class ReorderState {
     /// 行の数と、落とせる位置の決まりに使う（ドラッグの途中で、行の一覧を作り直さずに済むように）
     @ObservationIgnored var keys: [String] = []
     @ObservationIgnored var boundaryIndices: [StripAppOrder.Section: Int] = [:]
-    var boundaryFrames: [StripAppOrder.Section: CGRect] = [:]
+    @ObservationIgnored var boundaryFrames: [StripAppOrder.Section: CGRect] = [:]
     @ObservationIgnored var refreshLocalTarget: (() -> Void)?
-
-    func boundaryFrame(at index: Int) -> CGRect? {
-        guard let key = boundaryIndices.first(where: { $0.value == index })?.key else { return nil }
-        return boundaryFrames[key]
-    }
 
     /// ドラッグで動いている行か（ドラッグしている行と、一緒に動く行）。
     /// 動いている行は、ほかの行より手前に描く。並べる側で、行のいちばん外側に `.zIndex(reorder.isMoving(index) ? 1 : 0)` を付けること
@@ -60,7 +54,7 @@ final class ReorderState {
     }
 
     /// ポインタの位置（一覧の座標）から、落とす位置を決める（線を出すかどうかは、呼ぶ側で決める）
-    func dropIndex(for point: CGPoint, layout: ReorderLayout, count: Int) -> Int {
+    private func dropIndex(for point: CGPoint, layout: ReorderLayout, count: Int) -> Int {
         switch layout {
         case .rows: ListReorder.dropIndex(forY: point.y, frames: frames, count: count)
         case .columns: ListReorder.dropIndex(forX: point.x, frames: frames, count: count)
@@ -320,7 +314,7 @@ struct ReorderDrag: ViewModifier {
         if let windowSet {
             onDropOnWindowSet?(windowSet)
         } else if let destination, let windowDrag {
-            withAnimation(.snappy(duration: 0.2)) { windowDrag.onDropOnOtherStrip(destination.strip, destination.dropIndex) }
+            withAnimation(.snappy(duration: 0.2)) { windowDrag.onDropOnOtherStrip(destination.strip, destination.position) }
         } else if !isPointerInStrip(pointer) {
             onDropOutside?()
         } else if let drop {
@@ -377,31 +371,20 @@ struct DropLine: View {
     private var drawsVerticalLine: Bool { layout != .rows }
 
     var body: some View {
-        if let target = reorder.target {
+        // 境目の挿入線はウインドウバーの区切り線のビューが描く。
+        if let target = reorder.target, target.boundarySide == nil {
             // 一覧の大きさ（線を一覧の内側に収めるのに使う）
             GeometryReader { geometry in
-                if let side = target.boundarySide, let frame = reorder.boundaryFrame(at: target.index) {
-                    if layout == .columns {
-                        let x = side == .previous ? frame.minX : frame.maxX
-                        Capsule().fill(Color.accentColor)
-                            .frame(width: 3, height: max(0, frame.height - 8))
-                            .offset(x: clamped(x, length: geometry.size.width) - 1.5, y: frame.minY + 4)
-                    } else {
-                        let y = side == .previous ? frame.minY : frame.maxY
-                        Capsule().fill(Color.accentColor)
-                            .frame(height: 3)
-                            .offset(y: clamped(y, length: geometry.size.height) - 1.5)
-                    }
-                } else if drawsVerticalLine, let frame = gridLine(target.index, width: geometry.size.width) {
+                if drawsVerticalLine, let frame = gridLine(target.index, width: geometry.size.width) {
                     Capsule()
                         .fill(Color.accentColor)
                         .frame(width: 3, height: frame.height)
-                        .offset(x: frame.minX - 1.5, y: frame.minY)
+                        .position(x: frame.minX, y: frame.midY)
                 } else if !drawsVerticalLine, let y = lineY(target.index, height: geometry.size.height) {
                     Capsule()
                         .fill(Color.accentColor)
-                        .frame(height: 3)
-                        .offset(y: y - 1.5)
+                        .frame(width: geometry.size.width, height: 3)
+                        .position(x: geometry.size.width / 2, y: y)
                 }
             }
             .allowsHitTesting(false)
