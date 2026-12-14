@@ -63,9 +63,10 @@ enum StripPreview {
         case desktopDisplayGroups
         /// 設定の「並べ方の型」のタブ
         case layouts
-        /// 設定の「一般」「ウインドウバー」「ショートカット」「自動化」のタブ
+        /// 設定の「一般」「ウインドウバー」「アプリの並び順」「ショートカット」「自動化」のタブ
         case general
         case strip
+        case appOrder
         /// 設定の「ウインドウスイッチャー」のタブ
         case switcher
         case shortcuts
@@ -203,6 +204,8 @@ enum StripPreview {
                 defaults.removePersistentDomain(forName: Self.defaultsSuite)
             case .strip:
                 write(StripSettingsView(stage: stage, thumbnails: ThumbnailStore()), size: nil, to: url)
+            case .appOrder:
+                write(StripAppOrderSettings(stage: stage), size: nil, to: url)
             case .switcher:
                 let shortcuts = ShortcutCenter()
                 write(SwitcherSettingsView(stage: stage, thumbnails: ThumbnailStore(), shortcuts: shortcuts,

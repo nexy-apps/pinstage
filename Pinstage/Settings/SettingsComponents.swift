@@ -3,6 +3,8 @@ import SwiftUI
 
 /// 設定のタブの共通の見た目
 struct SettingsPane<Content: View>: View {
+    /// 全タブで揃える横幅（7 タブのツールバーが日本語・英語ともに溢れず収まる幅）
+    static var width: CGFloat { 600 }
     /// タブの中で、この一覧の外（下の帯など）に使う高さ。その分だけ、一覧の高さの上限を下げる
     let reservedHeight: CGFloat
     let content: Content
@@ -18,7 +20,7 @@ struct SettingsPane<Content: View>: View {
         }
         .formStyle(.grouped)
         // タブを切り替えても横幅が変わらないよう、どのタブも同じ幅にする
-        .frame(width: 520)
+        .frame(width: Self.width)
         // 高さは中身に合わせ、上限を超えた分だけ中でスクロールする（開け閉めや項目の増減で、ウインドウが画面からはみ出さないように）
         .frame(maxHeight: Self.maxHeight - reservedHeight)
         .fixedSize(horizontal: false, vertical: true)

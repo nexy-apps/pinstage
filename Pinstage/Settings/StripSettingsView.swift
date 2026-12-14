@@ -85,10 +85,6 @@ struct StripSettingsView: View {
                 }
             }
 
-            Section("アプリの並び順") {
-                StripAppOrderSettings(stage: stage)
-            }
-
             Section("デスクトップボタン") {
                 Toggle(isOn: $stage.stripSettings.showsDesktopList) {
                     SettingTitle(
