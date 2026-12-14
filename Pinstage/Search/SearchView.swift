@@ -16,7 +16,7 @@ struct SearchView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.title2)
                     .foregroundStyle(.secondary)
-                TextField("ウインドウ・グループを検索", text: Binding(get: { model.query }, set: { model.query = $0 }))
+                TextField("ウインドウ・ウインドウセットを検索", text: Binding(get: { model.query }, set: { model.query = $0 }))
                     .textFieldStyle(.plain)
                     .font(.title2)
                     .focused($isFocused)
@@ -104,8 +104,8 @@ private struct SearchRow: View {
             if let icon = model.stage.item(for: id)?.icon {
                 Image(nsImage: icon).resizable()
             }
-        case .group(let id):
-            let members = model.stage.library.group(id: id)?.members ?? []
+        case .windowSet(let id):
+            let members = model.stage.library.windowSet(id: id)?.members ?? []
             ZStack(alignment: .bottomTrailing) {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .fill(Color.accentColor.opacity(0.18))
@@ -126,8 +126,8 @@ private struct SearchRow: View {
     @ViewBuilder
     private var trailing: some View {
         switch item.id {
-        case .group:
-            Text(singleGroupWord)
+        case .windowSet:
+            Text(singleWindowSetName)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         case .window(let id):

@@ -5,12 +5,14 @@ import PinstageCore
 // 「ショートカット」アプリの「オートメーション」（時刻・アプリの起動・ディスプレイの接続・集中モードなど）と組み合わせて、
 // 自動で動かせる。Siri・Spotlight からも呼び出せる。操作は AutomationCenter（URL と同じ）を通して行う。
 
-// MARK: - グループ
+// MARK: - ウインドウセット
+
+// 既存の「ショートカット」が参照する型名と引数名は、公開済みの識別子として残す。
 
 /// 「ショートカット」アプリで選べるグループ
 nonisolated struct GroupEntity: AppEntity {
-    // 見出しの「グループ」（英語は Groups）と訳し分けるため、1 つを指すキーにする（DisplayNames の singleGroupWord と同じ）
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("グループ（1 つ）", defaultValue: "グループ"))
+    // 見出しの複数形と訳し分けるため、1 つを指すキーにする。
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("ウインドウセット（1 つ）", defaultValue: "ウインドウセット"))
     static let defaultQuery = GroupEntityQuery()
 
     let id: UUID
@@ -24,16 +26,16 @@ nonisolated struct GroupEntity: AppEntity {
 /// 「ショートカット」アプリに、グループの一覧を渡す（動いていなければ、保存したファイルから読む）
 nonisolated struct GroupEntityQuery: EntityQuery {
     func entities(for identifiers: [UUID]) async throws -> [GroupEntity] {
-        await Self.allGroups().filter { identifiers.contains($0.id) }
+        await Self.allWindowSets().filter { identifiers.contains($0.id) }
     }
 
     func suggestedEntities() async throws -> [GroupEntity] {
-        await Self.allGroups()
+        await Self.allWindowSets()
     }
 
     @MainActor
-    static func allGroups() -> [GroupEntity] {
-        AutomationCenter.savedItems(\.groups).map { GroupEntity(id: $0.id, name: $0.name) }
+    static func allWindowSets() -> [GroupEntity] {
+        AutomationCenter.savedItems(\.windowSets).map { GroupEntity(id: $0.id, name: $0.name) }
     }
 }
 
@@ -72,10 +74,10 @@ nonisolated struct AppSetEntityQuery: EntityQuery {
 
 /// グループを呼び出す
 struct RecallGroupIntent: AppIntent {
-    static let title: LocalizedStringResource = "グループを呼び出す"
-    static let description = IntentDescription("Pinstage のグループのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。")
+    static let title: LocalizedStringResource = "ウインドウセットを呼び出す"
+    static let description = IntentDescription("Pinstage のウインドウセットのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。")
 
-    @Parameter(title: LocalizedStringResource("グループ（1 つ）", defaultValue: "グループ"))
+    @Parameter(title: LocalizedStringResource("ウインドウセット（1 つ）", defaultValue: "ウインドウセット"))
     var group: GroupEntity
 
     static var parameterSummary: some ParameterSummary {
@@ -84,7 +86,7 @@ struct RecallGroupIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        try await AutomationCenter.waitForShared().perform(.recallGroup(group.id.uuidString))
+        try await AutomationCenter.waitForShared().perform(.recallWindowSet(group.id.uuidString))
         return .result()
     }
 }
@@ -132,7 +134,7 @@ nonisolated enum StripVisibilityOption: String, AppEnum {
 
 struct SetStripIntent: AppIntent {
     static let title: LocalizedStringResource = "ウインドウバーを出す・隠す"
-    static let description = IntentDescription("Pinstage のウインドウバー（画面の端の、ウインドウとグループの一覧）を出す・隠す・切り替えます。出し方が「常に出す」のときは、いつも出しているので変わりません。")
+    static let description = IntentDescription("Pinstage のウインドウバー（画面の端の、ウインドウとウインドウセットの一覧）を出す・隠す・切り替えます。出し方が「常に出す」のときは、いつも出しているので変わりません。")
 
     @Parameter(title: "操作", default: .toggle)
     var action: StripVisibilityOption
@@ -150,10 +152,10 @@ struct SetStripIntent: AppIntent {
 
 /// ステージをグループとして保存する
 struct SaveStageAsGroupIntent: AppIntent {
-    static let title: LocalizedStringResource = "ステージをグループとして保存"
-    static let description = IntentDescription("ポインタのあるディスプレイのステージに出ているウインドウを、グループとして保存します。")
+    static let title: LocalizedStringResource = "ウインドウセットとして保存"
+    static let description = IntentDescription("ポインタのあるディスプレイのステージに出ているウインドウを、ウインドウセットとして保存します。")
 
-    @Parameter(title: "名前", description: "空のときは「グループ 1」のような仮の名前にします。")
+    @Parameter(title: "名前", description: "空のときは「ウインドウセット 1」のような仮の名前にします。")
     var name: String?
 
     static var parameterSummary: some ParameterSummary {
@@ -162,14 +164,14 @@ struct SaveStageAsGroupIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
-        try await AutomationCenter.waitForShared().perform(.saveStageAsGroup(name: name))
+        try await AutomationCenter.waitForShared().perform(.saveStageAsWindowSet(name: name))
         return .result()
     }
 }
 
 /// 検索の欄を出す
 struct OpenSearchIntent: AppIntent {
-    static let title: LocalizedStringResource = "ウインドウ・グループを検索"
+    static let title: LocalizedStringResource = "ウインドウ・ウインドウセットを検索"
     static let description = IntentDescription("Pinstage の検索の欄を出します。")
 
     @MainActor
@@ -186,10 +188,10 @@ nonisolated struct PinstageShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: RecallGroupIntent(),
             phrases: [
-                "\(.applicationName) でグループを呼び出す",
+                "\(.applicationName) でウインドウセットを呼び出す",
                 "\(.applicationName) で \(\.$group) を呼び出す",
             ],
-            shortTitle: "グループを呼び出す",
+            shortTitle: "ウインドウセットを呼び出す",
             systemImageName: "square.stack.3d.up"
         )
         AppShortcut(

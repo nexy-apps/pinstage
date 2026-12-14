@@ -13,12 +13,12 @@ struct WindowSwitcherTests {
         #expect(settings.grouping == .byDesktop)
         #expect(settings.appearance == .icons)
         #expect(settings.displaySize == .small)
-        #expect(settings.showsGroups)
+        #expect(settings.showsWindowSets)
         #expect(settings.showsAppSets)
         settings.grouping = .flat
         settings.appearance = .list
         settings.displaySize = .large
-        settings.showsGroups = false
+        settings.showsWindowSets = false
         settings.showsAppSets = false
         settings.save(to: defaults)
         #expect(WindowSwitcherSettings(defaults: defaults) == settings)
@@ -28,7 +28,7 @@ struct WindowSwitcherTests {
         #expect(WindowSwitcherSettings(defaults: defaults).displaySize == .large)
         defaults.set("invalid", forKey: "windowSwitcher.displaySize")
         #expect(WindowSwitcherSettings(defaults: defaults).displaySize == .small)
-        #expect(!WindowSwitcherSettings(defaults: defaults).showsGroups)
+        #expect(!WindowSwitcherSettings(defaults: defaults).showsWindowSets)
         #expect(!WindowSwitcherSettings(defaults: defaults).showsAppSets)
         #expect(StripSettings(defaults: defaults) == .default)
     }
@@ -269,18 +269,18 @@ struct WindowSwitcherTests {
     }
 
     @Test("グループのある欄は、ウインドウとの間・小見出し・グループの行の分だけ高くなる")
-    func groupsHeight() {
+    func windowSetsHeight() {
         typealias Layout = WindowSwitcherLayout
-        #expect(Layout.groupsHeight(size: .medium, count: 0, columns: 3) == 0)
-        let one = Layout.groupsHeight(size: .medium, count: 3, columns: 3)
-        #expect(one == Layout.groupBlockSpacing + Layout.groupTitleHeight + Layout.groupTitleSpacing + Layout.groupTileHeight(for: .medium))
-        #expect(Layout.groupsHeight(size: .medium, count: 4, columns: 3) == one + Layout.tileSpacing + Layout.groupTileHeight(for: .medium))
+        #expect(Layout.windowSetsHeight(size: .medium, count: 0, columns: 3) == 0)
+        let one = Layout.windowSetsHeight(size: .medium, count: 3, columns: 3)
+        #expect(one == Layout.windowSetBlockSpacing + Layout.windowSetTitleHeight + Layout.windowSetTitleSpacing + Layout.windowSetTileHeight(for: .medium))
+        #expect(Layout.windowSetsHeight(size: .medium, count: 4, columns: 3) == one + Layout.tileSpacing + Layout.windowSetTileHeight(for: .medium))
         let without = Layout.overviewHeight(for: .list, sectionCounts: [3, 3], titledSections: true, columns: 1, maximumHeight: 2000)
         let with = Layout.overviewHeight(for: .list, sectionCounts: [3, 3], titledSections: true, columns: 1, maximumHeight: 2000,
-                                         groupCounts: [2, 0], groupColumns: 3)
-        #expect(with == without + Layout.groupsHeight(size: .medium, count: 2, columns: 3))
-        #expect(Layout.groupColumns(panelWidth: 760) >= 2)
-        #expect(Layout.groupColumns(panelWidth: 100) == 1)
+                                         windowSetCounts: [2, 0], windowSetColumns: 3)
+        #expect(with == without + Layout.windowSetsHeight(size: .medium, count: 2, columns: 3))
+        #expect(Layout.windowSetColumns(panelWidth: 760) >= 2)
+        #expect(Layout.windowSetColumns(panelWidth: 100) == 1)
     }
 
     @Test("使えるキーの説明は 1 つの一覧から。画面の下の案内は、⌘ の組み合わせを右に分け、一覧だけのもの・⌘/ は出さない")

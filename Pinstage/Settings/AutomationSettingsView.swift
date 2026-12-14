@@ -15,15 +15,15 @@ struct AutomationSettingsView: View {
         ("ウインドウバーを出す", "strip/show"),
         ("ウインドウバーを隠す", "strip/hide"),
         ("検索の欄を出す", "search"),
-        ("次のグループを呼び出す", "group/next"),
-        ("前のグループを呼び出す", "group/previous"),
-        ("ステージをグループとして保存", "save?name=\(String(localized: "名前"))"),
+        ("次のウインドウセットを呼び出す", "group/next"),
+        ("前のウインドウセットを呼び出す", "group/previous"),
+        ("ウインドウセットとして保存", "save?name=\(String(localized: "名前"))"),
     ]
 
     var body: some View {
         SettingsPane {
             Section {
-                SettingsNote("「ショートカット」アプリで、Pinstage の操作（グループを呼び出す・アプリ一覧を呼び出す・ウインドウバーを出す／隠す・ステージをグループとして保存・検索）を使えます。「オートメーション」と組み合わせると、時刻・アプリの起動・ディスプレイの接続・集中モードなどをきっかけに、自動で動かせます。Siri・Spotlight からも呼び出せます。")
+                SettingsNote("「ショートカット」アプリで、Pinstage の操作（ウインドウセットを呼び出す・アプリ一覧を呼び出す・ウインドウバーを出す／隠す・ウインドウセットとして保存・検索）を使えます。「オートメーション」と組み合わせると、時刻・アプリの起動・ディスプレイの接続・集中モードなどをきっかけに、自動で動かせます。Siri・Spotlight からも呼び出せます。")
                 HStack {
                     Spacer()
                     Button("「ショートカット」アプリを開く") {
@@ -31,18 +31,18 @@ struct AutomationSettingsView: View {
                     }
                 }
             } header: {
-                SettingTitle("「ショートカット」アプリ", info: "例: オートメーションで「Xcode を開いたとき」を選び、Pinstage の「グループを呼び出す」で「開発」を選ぶと、Xcode を開くたびに「開発」グループが並びます。")
+                SettingTitle("「ショートカット」アプリ", info: "例: オートメーションで「Xcode を開いたとき」を選び、Pinstage の「ウインドウセットを呼び出す」で「開発」を選ぶと、Xcode を開くたびに「開発」ウインドウセットが並びます。")
             }
 
             Section {
-                ForEach(stage.library.groups) { group in
-                    URLRow(title: group.name, url: PinstageURL.groupURL(name: group.name, scheme: Self.scheme)?.absoluteString ?? "")
+                ForEach(stage.library.windowSets) { windowSet in
+                    URLRow(title: windowSet.name, url: PinstageURL.windowSetURL(name: windowSet.name, scheme: Self.scheme)?.absoluteString ?? "")
                 }
-                if stage.library.groups.isEmpty {
-                    SettingsNote("グループを保存すると、ここにグループを呼び出す URL が並びます。")
+                if stage.library.windowSets.isEmpty {
+                    SettingsNote("ウインドウセットを保存すると、ここにウインドウセットを呼び出す URL が並びます。")
                 }
             } header: {
-                SettingTitle("グループを呼び出す URL", info: "ランチャーのアプリ・ボタン操作のデバイス・ターミナルの open コマンドなどから開くと、そのグループを呼び出します。グループの名前を変えたら、URL も変わります。")
+                SettingTitle("ウインドウセットを呼び出す URL", info: "ランチャーのアプリ・ボタン操作のデバイス・ターミナルの open コマンドなどから開くと、そのウインドウセットを呼び出します。ウインドウセットの名前を変えたら、URL も変わります。")
             }
 
             Section {

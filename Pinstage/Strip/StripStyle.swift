@@ -102,7 +102,7 @@ struct StripToolbar: View {
             VStack(spacing: 2) {
                 Button { actions.openSearch() } label: { StripIconLabel(systemName: "magnifyingglass") }
                     .buttonStyle(.plain)
-                    .help("ウインドウ・グループを検索")
+                    .help("ウインドウ・ウインドウセットを検索")
                     .accessibilityLabel(Text("検索"))
                 buttons
             }
@@ -167,7 +167,7 @@ private struct SearchField: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
-        .help("ウインドウ・グループを検索")
+        .help("ウインドウ・ウインドウセットを検索")
     }
 }
 

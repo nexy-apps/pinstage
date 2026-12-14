@@ -10,7 +10,7 @@ public enum WindowSwitcherDropTarget: Hashable, Sendable {
     /// ステージ（✓ を付けて、開いたディスプレイのステージに並べる候補にする。並べるのは ↩）
     case stage
     /// 保存したグループ（足す。スイッチャーは閉じない）
-    case group(UUID)
+    case windowSet(UUID)
 }
 
 /// どのウインドウをつかめるか・運ぶウインドウの組み合わせ
@@ -58,7 +58,7 @@ public enum WindowSwitcherDrop {
     public static func accepts(_ target: WindowSwitcherDropTarget?, carried: [WindowSignature?]) -> Bool {
         switch target {
         case .stage: !carried.isEmpty
-        case .group: carried.contains { $0 != nil }
+        case .windowSet: carried.contains { $0 != nil }
         case nil: false
         }
     }

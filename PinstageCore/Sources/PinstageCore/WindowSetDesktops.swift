@@ -1,11 +1,11 @@
 import Foundation
 
-// グループを出すデスクトップを、メンバーのいるデスクトップに合わせる決まり
+// ウインドウセットを出すデスクトップを、メンバーのいるデスクトップに合わせる決まり
 //
-// ほかのアプリのウインドウは、いまのデスクトップへ連れてこられないので、グループが使えるのは実際にはメンバーのいるデスクトップだけ。
-// そこで、メンバーを別のデスクトップへ移したら、グループもついていくようにする。
+// ほかのアプリのウインドウは、いまのデスクトップへ連れてこられないので、ウインドウセットが使えるのは実際にはメンバーのいるデスクトップだけ。
+// そこで、メンバーを別のデスクトップへ移したら、ウインドウセットもついていくようにする。
 
-/// グループのメンバー（に当てはまったウインドウ）のいる所
+/// ウインドウセットのメンバー（に当てはまったウインドウ）のいる所
 public enum MemberDesktop: Hashable, Sendable {
     /// そのデスクトップ（デスクトップの UUID）
     case desktop(String)
@@ -17,7 +17,7 @@ public enum MemberDesktop: Hashable, Sendable {
     /// ウインドウのあるデスクトップから決める
     /// - Parameters:
     ///   - spaces: ウインドウのあるデスクトップの番号（分からなければ nil）
-    ///   - desktopUUIDs: グループを出せるデスクトップの番号ごとの UUID（フルスクリーンのアプリのデスクトップは入れない）
+    ///   - desktopUUIDs: ウインドウセットを出せるデスクトップの番号ごとの UUID（フルスクリーンのアプリのデスクトップは入れない）
     public init(spaces: Set<UInt64>?, desktopUUIDs: [UInt64: String]) {
         guard let spaces, !spaces.isEmpty else {
             self = .unknown
@@ -38,11 +38,11 @@ public enum MemberDesktop: Hashable, Sendable {
     }
 }
 
-/// グループのメンバーが、グループを出すデスクトップにどれだけいるか（分かれたときの印・外すメンバー）
-public struct GroupDesktopStatus: Equatable, Sendable {
-    /// グループを出すデスクトップ（nil なら、すべてのデスクトップ）
+/// ウインドウセットのメンバーが、ウインドウセットを出すデスクトップにどれだけいるか（分かれたときの印・外すメンバー）
+public struct WindowSetDesktopStatus: Equatable, Sendable {
+    /// ウインドウセットを出すデスクトップ（nil なら、すべてのデスクトップ）
     public let desktopID: String?
-    /// メンバーごとのいる所（グループの並び順）
+    /// メンバーごとのいる所（ウインドウセットの並び順）
     public let members: [MemberDesktop]
 
     public init(desktopID: String?, members: [MemberDesktop]) {
@@ -50,7 +50,7 @@ public struct GroupDesktopStatus: Equatable, Sendable {
         self.members = members
     }
 
-    /// 出すデスクトップと別のデスクトップにいるメンバーの番号（すべてのデスクトップに出すグループでは、いつも空）
+    /// 出すデスクトップと別のデスクトップにいるメンバーの番号（すべてのデスクトップに出すウインドウセットでは、いつも空）
     public var strayIndices: [Int] {
         guard let desktopID else { return [] }
         return members.indices.filter { index in
@@ -74,17 +74,17 @@ public struct GroupDesktopStatus: Equatable, Sendable {
         !strayIndices.isEmpty
     }
 
-    /// グループの行に出す印（「1/2」。分かれていなければ nil）
+    /// ウインドウセットの行に出す印（「1/2」。分かれていなければ nil）
     public var badge: String? {
         isSplit ? "\(presentCount)/\(countedCount)" : nil
     }
 }
 
-/// グループを出すデスクトップの決まり
-public enum GroupDesktopRule {
-    /// メンバーのいる所から、グループを出すデスクトップを決める
+/// ウインドウセットを出すデスクトップの決まり
+public enum WindowSetDesktopRule {
+    /// メンバーのいる所から、ウインドウセットを出すデスクトップを決める
     ///
-    /// - すべてのデスクトップに出すグループ（current が nil）: いつもすべて（合わせない）
+    /// - すべてのデスクトップに出すウインドウセット（current が nil）: いつもすべて（合わせない）
     /// - メンバーが 1 つのデスクトップに集まっている: そのデスクトップ
     /// - 複数のデスクトップに分かれた: いちばん多くいるデスクトップ。同じ数なら、いま覚えているデスクトップのまま
     ///   （その中になければ、先に並んだメンバーのいる所）
@@ -105,7 +105,7 @@ public enum GroupDesktopRule {
     }
 }
 
-/// 行き先が落ち着いてから、グループを出すデスクトップを合わせる
+/// 行き先が落ち着いてから、ウインドウセットを出すデスクトップを合わせる
 ///
 /// ほかのデスクトップのウインドウは少し遅れて見つかる（起動した直後・デスクトップを切り替えた直後）。
 /// 途中の一覧で決めて保存すると行ったり来たりするので、同じ行き先が決まった回数・決まった時間続いたときに初めて合わせる。
@@ -128,11 +128,11 @@ public struct DesktopFollowStabilizer<Key: Hashable & Sendable>: Sendable {
         self.minimumDuration = minimumDuration
     }
 
-    /// 読み直すたびに、グループごとに渡す。合わせてよい行き先を返す（まだ合わせないなら nil）
+    /// 読み直すたびに、ウインドウセットごとに渡す。合わせてよい行き先を返す（まだ合わせないなら nil）
     /// - Parameters:
-    ///   - key: グループ
+    ///   - key: ウインドウセット
     ///   - current: いま覚えているデスクトップ
-    ///   - destination: この読み直しで決めた行き先（GroupDesktopRule.destination）
+    ///   - destination: この読み直しで決めた行き先（WindowSetDesktopRule.destination）
     ///   - now: いまの時刻（秒）
     public mutating func observe(_ key: Key, current: String?, destination: String?, now: TimeInterval) -> String? {
         guard let destination, destination != current else {
@@ -158,40 +158,40 @@ public struct DesktopFollowStabilizer<Key: Hashable & Sendable>: Sendable {
         pending.removeAll()
     }
 
-    /// なくなったグループの数えている途中のものを捨てる
+    /// なくなったウインドウセットの数えている途中のものを捨てる
     public mutating func prune(keeping keys: Set<Key>) {
         pending = pending.filter { keys.contains($0.key) }
     }
 }
 
 extension StageLibrary {
-    /// グループを、メンバーのいるデスクトップへ移す（ついていく）。移したら true
+    /// ウインドウセットを、メンバーのいるデスクトップへ移す（ついていく）。移したら true
     ///
     /// 行き先のデスクトップが別のディスプレイのものなら、出すディスプレイも合わせる
-    /// （ディスプレイを決めていないグループは、どのディスプレイにも並ぶので、そのまま）。
+    /// （ディスプレイを決めていないウインドウセットは、どのディスプレイにも並ぶので、そのまま）。
     /// - Parameters:
     ///   - desktopID: 行き先のデスクトップ
     ///   - displayID: 行き先のデスクトップのあるディスプレイ（分からなければ nil で、ディスプレイは変えない）
     @discardableResult
-    public mutating func followDesktop(_ desktopID: String, display displayID: String?, ofGroup id: UUID) -> Bool {
-        guard let index = groupIndex(id: id), groups[index].desktopID != nil else { return false }
-        var group = groups[index]
-        group.desktopID = desktopID
-        if let displayID, group.displayID != nil {
-            group.displayID = displayID
+    public mutating func followDesktop(_ desktopID: String, display displayID: String?, ofWindowSet id: UUID) -> Bool {
+        guard let index = windowSetIndex(id: id), windowSets[index].desktopID != nil else { return false }
+        var windowSet = windowSets[index]
+        windowSet.desktopID = desktopID
+        if let displayID, windowSet.displayID != nil {
+            windowSet.displayID = displayID
         }
-        guard group != groups[index] else { return false }
-        groups[index] = group
+        guard windowSet != windowSets[index] else { return false }
+        windowSets[index] = windowSet
         return true
     }
 
-    /// グループから、いくつかのメンバーをまとめて外す（番号は外す前のもの。ない番号は飛ばす）。外した数を返す
+    /// ウインドウセットから、いくつかのメンバーをまとめて外す（番号は外す前のもの。ない番号は飛ばす）。外した数を返す
     @discardableResult
-    public mutating func removeMembers(at memberIndices: [Int], fromGroup id: UUID) -> Int {
-        guard let index = groupIndex(id: id) else { return 0 }
-        let valid = Set(memberIndices).filter { groups[index].members.indices.contains($0) }
+    public mutating func removeMembers(at memberIndices: [Int], fromWindowSet id: UUID) -> Int {
+        guard let index = windowSetIndex(id: id) else { return 0 }
+        let valid = Set(memberIndices).filter { windowSets[index].members.indices.contains($0) }
         for memberIndex in valid.sorted(by: >) {
-            groups[index].members.remove(at: memberIndex)
+            windowSets[index].members.remove(at: memberIndex)
         }
         return valid.count
     }

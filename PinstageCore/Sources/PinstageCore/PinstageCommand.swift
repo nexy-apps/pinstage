@@ -10,21 +10,21 @@ public enum StripVisibility: String, CaseIterable, Codable, Sendable {
 /// 外から頼まれる操作（URL・「ショートカット」アプリ）
 public enum PinstageCommand: Equatable, Sendable {
     /// グループを呼び出す（グループの名前か ID）
-    case recallGroup(String)
-    case nextGroup
-    case previousGroup
+    case recallWindowSet(String)
+    case nextWindowSet
+    case previousWindowSet
     case strip(StripVisibility)
     case search
     /// ステージをグループとして保存する（名前がなければ仮の名前）
-    case saveStageAsGroup(name: String?)
+    case saveStageAsWindowSet(name: String?)
     /// アプリの一覧を、いま見ているデスクトップに呼び出す（一覧の名前か ID）
     case recallAppSet(String)
 }
 
 /// Pinstage の URL（pinstage://…）
 ///
-/// - pinstage://group/開発 … 「開発」グループを呼び出す（名前の代わりにグループの ID でもよい）
-/// - pinstage://group/next ・ pinstage://group/previous … 次・前のグループ
+/// - pinstage://windowSet/開発 … 「開発」グループを呼び出す（名前の代わりにグループの ID でもよい）
+/// - pinstage://windowSet/next ・ pinstage://windowSet/previous … 次・前のグループ
 /// - pinstage://strip/show ・ hide ・ toggle … ストリップを出す・隠す・切り替える
 /// - pinstage://search … 検索の欄を出す
 /// - pinstage://save?name=資料作り … ステージをグループとして保存する
@@ -41,16 +41,16 @@ public enum PinstageURL {
     public static func parse(_ url: URL, scheme: String) -> PinstageCommand? {
         guard url.scheme?.lowercased() == scheme.lowercased() else { return nil }
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-        // pinstage://group/開発 では host が "group"、path が "/開発"
+        // pinstage://windowSet/開発 では host が "group"、path が "/開発"
         let action = (url.host(percentEncoded: false) ?? "").lowercased()
         let argument = url.path(percentEncoded: false).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         switch action {
         case "group":
             switch argument.lowercased() {
             case "": return nil
-            case "next": return .nextGroup
-            case "previous", "prev": return .previousGroup
-            default: return .recallGroup(argument)
+            case "next": return .nextWindowSet
+            case "previous", "prev": return .previousWindowSet
+            default: return .recallWindowSet(argument)
             }
         case "strip":
             return StripVisibility(rawValue: argument.lowercased()).map(PinstageCommand.strip) ?? (argument.isEmpty ? .strip(.toggle) : nil)
@@ -58,7 +58,7 @@ public enum PinstageURL {
             return .search
         case "save":
             let name = components?.queryItems?.first(where: { $0.name == "name" })?.value
-            return .saveStageAsGroup(name: name.flatMap(GroupNaming.normalized))
+            return .saveStageAsWindowSet(name: name.flatMap(SavedItemNaming.normalized))
         case "apps":
             return argument.isEmpty ? nil : .recallAppSet(argument)
         default:
@@ -67,7 +67,7 @@ public enum PinstageURL {
     }
 
     /// グループを呼び出す URL（名前を URL に使える形にする）。scheme には、動いているアプリの URL スキームを渡す
-    public static func groupURL(name: String, scheme: String) -> URL? {
+    public static func windowSetURL(name: String, scheme: String) -> URL? {
         url(host: "group", name: name, scheme: scheme)
     }
 
@@ -87,8 +87,8 @@ public enum PinstageURL {
 
 extension StageLibrary {
     /// 名前か ID でグループを探す（ID → 名前がぴったり同じ → 大文字小文字・全角半角・ひらがなカタカナの違いを除いて同じ、の順）
-    public func group(matching key: String) -> StageGroup? {
-        Self.first(in: groups, matching: key, id: \.id, name: \.name)
+    public func windowSet(matching key: String) -> WindowSet? {
+        Self.first(in: windowSets, matching: key, id: \.id, name: \.name)
     }
 
     /// 名前か ID でアプリの一覧を探す（グループと同じ順で探す）

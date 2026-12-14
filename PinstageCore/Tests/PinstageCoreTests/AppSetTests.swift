@@ -4,7 +4,7 @@ import Testing
 
 @Suite("アプリの一覧")
 struct AppSetTests {
-    let prefix = GroupNaming.Prefix(current: "アプリ一覧", counted: ["アプリ一覧", "App Set"])
+    let prefix = SavedItemNaming.Prefix(current: "アプリ一覧", counted: ["アプリ一覧", "App Set"])
 
     @Test("ウインドウバーで先に出てきた順に、同じアプリは 1 つにまとめる。識別名のないアプリと、除くアプリは入れない")
     func appsFromWindows() {

@@ -52,7 +52,7 @@ Pinstage/
 ├── Stage/          ディスプレイごとのステージと、グループ・型・アプリの一覧の操作
 │   ├── StageController           ウインドウの読み直し（見分けは WindowClassifier、ほかのデスクトップは OtherSpaceDiscovery）・ステージの選択・前に出す・グループの呼び出し（アプリの起動し直し）・保存
 │   ├── StagePlacement            選んだウインドウの枠を変える・並べたあとのずれを確かめ直す・ダブルクリックで広げたときの元の枠を覚える
-│   ├── StageController+Groups    グループの保存（ステージから・見えている画面を記録）・上書き・編集・中身のドラッグ・並べ替え・メンバーが 1 つ以下になったときの解消（editMembers）・メンバーのいるデスクトップについていく・分かれた印
+│   ├── StageController+WindowSets    グループの保存（ステージから・見えている画面を記録）・上書き・編集・中身のドラッグ・並べ替え・メンバーが 1 つ以下になったときの解消（editMembers）・メンバーのいるデスクトップについていく・分かれた印
 │   ├── StageController+Desktops  デスクトップ切り替えの見出しと、選んだウインドウを配置せずに前へ出す操作
 │   ├── StageController+AppSets   アプリの一覧（デスクトップのウインドウバーに並ぶアプリ）の登録・上書き・名前の変更・削除・呼び出し（起動していないアプリを起動し、ほかのデスクトップのアプリを DockAssignment で連れてきて、揃えられなかったアプリを知らせる）
 │   └── StageController+Layouts   並べ方の名前と、登録した型（登録・保存・名前の変更・削除）
@@ -67,10 +67,10 @@ Pinstage/
 │   ├── StripDesktopList      ウインドウスイッチャーを開くボタンと、表示を切り替えるメニュー
 │   ├── StripWindowDrag       バーの外をドラッグするときに出す見本と、行き先のバーの表示
 │   ├── StripRowCluster       同じアプリのウインドウのまとまり（となり合った行を、うすい枠でつなぐ。RowJoin・ClusterTray。アイコンの格子では、列の数から折り返しを決め、タイルの間まで枠を伸ばす）
-│   ├── StripGroupList        グループの一覧と行（見本・アイコンだけのときの形・右クリックのメニュー）
-│   ├── GroupMap              グループの見本（枠ごとに、入るアプリのアイコン）。枠の番号ごとの色（SlotPalette）。グループの編集画面でも使う
+│   ├── StripWindowSetList        グループの一覧と行（見本・アイコンだけのときの形・右クリックのメニュー）
+│   ├── WindowSetMap              グループの見本（枠ごとに、入るアプリのアイコン）。枠の番号ごとの色（SlotPalette）。グループの編集画面でも使う
 │   ├── StripReorder          クリックかドラッグかの見分け（TapOrDrag。ウインドウスイッチャーの項目でも使う）・行をドラッグして並べ替える（ReorderDrag・落とす位置の線。同じアプリのまとまりは一緒に動かす。行の枠は、ずらし（offset）の外側で測る）
-│   ├── GroupMemberDrag       見本のアイコンをドラッグして、グループから外す・移す・並び順を変える（GroupDropTargets・MemberDrag）
+│   ├── WindowSetMemberDrag       見本のアイコンをドラッグして、グループから外す・移す・並び順を変える（WindowSetDropTargets・MemberDrag）
 │   ├── StripLayoutControls   上の帯の並べ方のボタン（型・型を作る）と、グループを作る ＋（ステージを保存・見えている画面を記録）
 │   ├── StripStyle            ウインドウバーの見た目の共通の部品（上の帯・アイコンのボタン・見出し・検索の欄・欄の地）
 │   ├── DesktopBadge          ウインドウバーの行とウインドウスイッチャーで使う、デスクトップの印（番号・すべてのデスクトップ）
@@ -93,8 +93,8 @@ Pinstage/
 │   ├── DesktopPickerModel       一覧の組み立て・絞り込み・キー操作・選択とドラッグの状態
 │   ├── DesktopPickerView        一覧・アイコン・サムネイルの表示。ドラッグで運ぶ見本と落とす先（下の帯のステージ・欄のグループ）
 │   └── DesktopPickerThumbnails  見えているカードだけ撮り、パネルを閉じたら仕事をやめる
-├── Groups/
-│   └── GroupEditorView       グループの編集画面（名前・中身の追加/削除/並べ替え・並べ方・ディスプレイ）と、それを開く役
+├── WindowSets/
+│   └── WindowSetEditorView       グループの編集画面（名前・中身の追加/削除/並べ替え・並べ方・ディスプレイ）と、それを開く役
 ├── Layouts/        型の編集画面
 │   ├── LayoutEditorView      枠を足す・動かす・角で大きさを変える・前後の順番・目盛りに合わせる・ひな形
 │   └── LayoutEditorWindowController  型の編集画面を開く役（新しい型・ステージのウインドウの並びから・登録した型を直す）
@@ -102,6 +102,7 @@ Pinstage/
     ├── SettingsWindowController  設定のウインドウ（一般・ウインドウバー・ウインドウスイッチャー・型・ショートカット・自動化）
     ├── GeneralSettingsView       言語（自動・日本語・English と、開き直すボタン）・起動・ステージ（ウインドウ 1 つのときの大きさ）・macOS の設定（許可とステージマネージャの状態）・アップデート（自動で確かめるか・いますぐ確かめる・バージョン）
     ├── StripSettingsView         ウインドウバーの置き方（位置・ディスプレイ・出し方と、常に出すときの 2 項目・Dock との重なりの案内）・見た目（形式・大きさ）・並べるウインドウ・デスクトップボタン
+    ├── StripAppOrderSettings     アプリの固定順とアプリグループの編集。未起動のアプリも追加できる
     ├── SwitcherSettingsView      ウインドウスイッチャーの開き方（ショートカット・確定のしかた）・表示（グループ分け・見た目・大きさ）。開いているときに使えるキーは、変える項目ではないので、ここには置かず、スイッチャーの画面の ⌘/（下の案内の右端のボタン）で一覧を出す
     ├── LayoutsSettingsView       登録した型の一覧（編集・名前の変更・複製・削除）と小さな見本
     ├── ShortcutSettingsView      ショートカットの記録（Pinshot と同じ作り）。行が多いので、タブの高さの上限（SettingsPane.maxHeight）を超えた分は中でスクロールし、初期設定に戻すボタンは一覧の外の下の帯にいつも出す
@@ -124,12 +125,13 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 ├── PinstageCommand            外から頼まれる操作・pinstage:// の URL の読み取り・名前か ID でグループ・アプリの一覧を探す
 ├── SearchMatcher              検索の絞り込みと並べる順（ひらがなカタカナ・全角半角を区別しない）
 ├── WindowOrderStore           ウインドウバーのウインドウの並び順を、再起動のあとも残す（グループと同じ照らし合わせ）
+├── StripAppOrder              全デスクトップ共通のアプリ順・所属を保存し、各バーの表示対象をまとまりに分ける
 ├── Cycling                    次・前のグループやウインドウへ順に切り替える計算
 ├── ListReorder                ドラッグで並べ替える計算（縦・横・格子での落とす位置・移したあとの並び・同じアプリのまとまりの範囲と、落とせる位置）
 ├── StripDragGeometry         ドラッグの見本の枠と、元のディスプレイのどこまで並べ替えを続けるか
 ├── RecentOrder                ウインドウバーのウインドウの並び順（新しいものは同じアプリの後ろか末尾に足す・同じアプリをまとめる・同じものは 1 つだけ）
 ├── OtherSpaceWindows          ほかのデスクトップのウインドウを探して拾うか・アクセシビリティの一覧に出てこなくなったウインドウを残すか（すべてのデスクトップに属するのに画面に出ていないものは、最小化・隠したアプリのものだけ残し、探しては拾わない）
-├── GroupPreview               グループの見本の枠（呼び出したとき、どのウインドウがどこに並ぶか）
+├── WindowSetPreview               グループの見本の枠（呼び出したとき、どのウインドウがどこに並ぶか）
 ├── LayoutEditing              型の編集画面の計算（動かす・角で大きさを変える・目盛り・前後の順番・ひな形）
 ├── StripGeometry・StripAppearance  ウインドウバーとステージの位置（辺と厚みから）・自動で隠す・常に隠すときの出し入れ・ウインドウバーの設定（辺・形式 StripItemSize・大きさ・形式ごとの幅）
 ├── StripEdge                  ウインドウバーを出す辺（上下左右）と、同じ辺の Dock・メニューバーとの重なり（StripEdgeConflict）
@@ -145,15 +147,15 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 ├── LaunchAtLogin              ログイン時に起動（SMAppService。Pinshelf と同じ）
 ├── FeedbackContext            不具合の報告・改善の依頼に自動で付ける情報の並べ方（いつも送る設定 → 使っている様子 → 初期値から変えた設定）
 ├── AppUpdates                 更新の状態（使えるか・自動で確かめるか・知らせる新しい版）。更新そのものは AppUpdateService（アプリでは SparkleUpdater）が受け持つ（Pinshelf と同じ）
-├── GroupDesktops              グループを出すデスクトップを、メンバーのいる所に合わせる決まり（MemberDesktop・GroupDesktopRule）・分かれたときの印と外すメンバー（GroupDesktopStatus）・
+├── WindowSetDesktops              グループを出すデスクトップを、メンバーのいる所に合わせる決まり（MemberDesktop・WindowSetDesktopRule）・分かれたときの印と外すメンバー（WindowSetDesktopStatus）・
 │                              行き先が落ち着くまで待つ仕組み（DesktopFollowStabilizer）・ついていく・まとめて外す（StageLibrary.followDesktop・removeMembers）
-├── GroupDissolution           メンバーを書き換えて 1 つ以下になったグループを解消する決まり（GroupMemberEdit。複数のグループもまとめて）・確かめるかの設定（確かめの文はアプリの側の GroupDissolutionText）
-├── WindowSwitcherDrag         ウインドウスイッチャーのドラッグの決まり（つかめるか・運ぶ組み合わせ WindowSwitcherDragRules・落とせる先か WindowSwitcherDrop）。グループにまとめて足すのは StageLibrary.addMembers（StageGroup）
+├── WindowSetDissolution           メンバーを書き換えて 1 つ以下になったグループを解消する決まり（WindowSetMemberEdit。複数のグループもまとめて）・確かめるかの設定（確かめの文はアプリの側の WindowSetDissolutionText）
+├── WindowSwitcherDrag         ウインドウスイッチャーのドラッグの決まり（つかめるか・運ぶ組み合わせ WindowSwitcherDragRules・落とせる先か WindowSwitcherDrop）。グループにまとめて足すのは StageLibrary.addMembers（WindowSet）
 ├── DockAssignmentMenu         Dock の「オプション」の中から「割り当て先」のデスクトップの項目（「このデスクトップ」か、ディスプレイの順の「ディスプレイ N のデスクトップ」）と「なし」を、言葉ではなく並び方で見つける。app-bindings で割り当ててあるかも見る
 ├── AppSet                     アプリの一覧（ウインドウバーのウインドウから登録するアプリを決める）・呼び出したときにアプリごとにすること（AppSetRecall）・StageLibrary の書き換え（足す・入れ替え・名前・削除）
-├── StageGroup                 グループとその中身（StageGroup.Content）・出すデスクトップの決まり（isShown）・保存する中身（StageLibrary）とその書き換え（足す・中身の入れ替え・名前・並べ替え・型の登録と削除）・JSON ファイルへの読み書き
+├── WindowSet                 グループとその中身（WindowSet.Content）・出すデスクトップの決まり（isShown）・保存する中身（StageLibrary）とその書き換え（足す・中身の入れ替え・名前・並べ替え・型の登録と削除）・JSON ファイルへの読み書き
 ├── ScreenCoordinates          AppKit（左下が原点）とアクセシビリティの API（左上が原点）の座標の変換
-├── GroupNaming                グループ・型・アプリの一覧の仮の名前（頭の言葉はアプリの側で訳して渡す。ほかの言語の頭で付いた名前の番号も数える）
+├── SavedItemNaming                グループ・型・アプリの一覧の仮の名前（頭の言葉はアプリの側で訳して渡す。ほかの言語の頭で付いた名前の番号も数える）
 ├── AppLanguage                画面の言語の設定（自動・日本語・English。アプリの設定の AppleLanguages に書く）と、画面に出す言語の決め方
 ├── AppVersion                 アプリの版の見分け方（1.0.0 より前は β 版。「（β 版）」の言葉はアプリの側で付ける。Pinshot・Pinshelf と同じ）
 └── DesktopNaming              デスクトップの番号（ディスプレイごとに左から 1・2…。名前「デスクトップ 1」はアプリの側で、番号から訳して作る）
@@ -182,7 +184,7 @@ Makefile            ビルド・起動・テスト・インストール・配布
 
 - **決められることは PinstageCore で決める**：AppKit を使わずに決められること（並べ方から枠を出す・グループと型の書き換え・デスクトップの判定）は PinstageCore に置いて、テストを付ける。アプリ側は、読んだ値を渡して、決まったことを行うだけにする
 - **グループと型の書き換えは 1 つの入口から**：書き換えは StageLibrary の関数で行い、StageController の `editLibrary` で包む（変わったときだけ保存して、「ショートカット」アプリに知らせる）。
-  グループの中身は、ステージから作っても、見えている画面を記録して作っても、同じ形（StageGroup.Content）にしてから入れる
+  グループの中身は、ステージから作っても、見えている画面を記録して作っても、同じ形（WindowSet.Content）にしてから入れる
 
 - **見た目は「形式」で決める**：形式は、アイコンの並び・一覧・サムネイルの 3 つ。行の描き方は、形式と大きさ（小・中・大。どの形式にもかかる）から StripRowKind で決める（ビューは StripRowKind だけを見る。一覧の行の高さ・アイコン・文字、サムネイルの高さの下限、アイコンの並びのアイコンは、StripIconSize が持つ）。「小」は、一覧・サムネイルのいままでの大きさ。
   「たたむ」という状態は持たない。細い帯にしたいときは、アイコンの並びの幅を 1 列まで狭める（アイコンの並びの幅 gridWidth は、一覧・サムネイルの幅 stripWidth とは別に覚えるので、形式を切り替えるだけで行き来できる）。
@@ -214,11 +216,11 @@ Makefile            ビルド・起動・テスト・インストール・配布
   一覧に出てこなくなったウインドウは、部品がまだ使え、画面のウインドウの一覧にもまだあるときだけ残す（PinstageCore の OtherSpaceWindows）。
   探して見つけた部品が、もう並んでいる部品と同じなら足さない（番号を読めていなかったウインドウなら、番号だけ覚える）。同じウインドウを 2 つ並べないように、並び順（RecentOrder）も同じものを 1 つにする。
   グループは、保存したデスクトップのウインドウバーにだけ並べる。デスクトップは、番号（ManagedSpaceID。再起動で変わることがある）ではなく、
-  macOS が設定ファイル（com.apple.spaces）に保存している UUID で覚える（StageGroup.desktopID。nil ならすべてのデスクトップ。前の版のグループも nil）。
+  macOS が設定ファイル（com.apple.spaces）に保存している UUID で覚える（WindowSet.desktopID。nil ならすべてのデスクトップ。前の版のグループも nil）。
   覚えた UUID のデスクトップがもうなければ、どこにでも並べる（呼び出せなくならないように）。
   グループを出すデスクトップは、メンバーのいるデスクトップに合わせる（StageController.followMemberDesktops。読み直しのたびに呼ぶ）。
   メンバーといまのウインドウの当てはめは呼び出しと同じ WindowMatcher、ウインドウのいる所は windowSpaces と desktopUUIDs（フルスクリーンのデスクトップと、× で閉じて隠しただけのウインドウは「分からない」）。
-  行き先の決まりは PinstageCore の GroupDesktopRule、分かれた印は GroupDesktopStatus。グループごとの状態は、読み直したときとグループを書き換えたときに
+  行き先の決まりは PinstageCore の WindowSetDesktopRule、分かれた印は WindowSetDesktopStatus。グループごとの状態は、読み直したときとグループを書き換えたときに
   1 回だけ求めて `groupDesktopStatuses` に持ち、ウインドウバーの行は引くだけにする（行を描くたびに当てはめ直さない）。ほかのデスクトップのウインドウは遅れて見つかるので、
   同じ行き先が 3 回の読み直し・2 秒続いたときに初めて保存する（DesktopFollowStabilizer。デスクトップを切り替えたら数え直す）。
   行き先が別のディスプレイのデスクトップなら、出すディスプレイも合わせる（ディスプレイを決めていないグループはそのまま。そうしないと、どのウインドウバーにも並ばなくなる）
@@ -230,7 +232,7 @@ Makefile            ビルド・起動・テスト・インストール・配布
   最小化したウインドウ・隠したアプリのウインドウは、覚えた一覧とは別に、どのウインドウバーにも並べる。フルスクリーンのウインドウは、デスクトップの一覧に入れない
 
 - **メンバーを減らす書き換えは editMembers から**：グループのメンバーを外す・移す・編集画面で直すときは、StageController の `editMembers` で包む。
-  書き換えたあとの中身を GroupMemberEdit で前と比べ、メンバーが減って 1 つ以下になったグループがあれば、何個あっても 1 回だけ確かめる。
+  書き換えたあとの中身を WindowSetMemberEdit で前と比べ、メンバーが減って 1 つ以下になったグループがあれば、何個あっても 1 回だけ確かめる。
   「解消する」なら、書き換え（減るだけのグループも）と解消をまとめて保存し、「キャンセル」なら何も保存しない。上書き保存・記録し直し（中身を入れ替える操作）は、1 つでも解消しない。
   1 回の操作で複数のグループが変わるのは、いまは「ほかのグループへ移す」（元と移す先。減るのは元だけ）・型を消す（並べ方だけ）・並べ替え・デスクトップについていく（出すデスクトップだけ）で、
   複数のグループのメンバーが一度に減る操作はまだない（足すときも editMembers を通せば、まとめて確かめられる）
@@ -273,7 +275,7 @@ Makefile            ビルド・起動・テスト・インストール・配布
 - 設定の「一般」→「言語」で、自動・日本語・English を選べる（`AppLanguage`）。選んだ言語は、アプリの設定の `AppleLanguages` に書く（自動なら消す）。macOS のシステム設定でアプリごとに選んだ言語と同じ置き場所なので、どちらで変えても食い違わない。macOS は起動したときに言語を決めるので、選んだ言語がいまの言語と違えば「開き直す」ボタンを出す。この案内とボタンは、いまの言語ではなく選んだ言語（自動なら、開き直したあとに出る言語）で出す（選んだ人はその言語を読めるため。`LocalizedStringResource.localized(in:)` で、言語を決めてアプリの翻訳表から引く。フォームの部品と同じく、`locale` で言語を決める）。開き直すときは、新しい Pinstage を開いてからいまの Pinstage を終了し（終了するときにウインドウの並び順を保存する）、新しい Pinstage は前の Pinstage が終わるのを待ってから動き始める（`AppRelaunch`。保存し終える前の並び順を読まないように・ショートカットやウインドウバーが 2 つ同時に動かないように。待っている間に終わるときは何もしない）。待っている間に届いた `pinstage://` の URL は、動き始めてから行う
 - SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。文字を受け取る自前の部品は、引数を `LocalizedStringResource` にする（設定の部品 `SettingTitle`・`SettingsNote`・`OptionPicker`・`NoticeRow`、選択肢の名前 `SettingsLabels`、ウインドウバーの見出しと案内 `SectionHeader`・`StripNotice`、メニューの項目 `StatusItemController.item(_:)`、設定のタブ `makeTab`、編集画面の題名 `EditorWindow.present`、名前の入力 `TextPrompt.ask`）。呼ぶ側で `String(localized:)` を包むと、包み忘れても気づけない（訳す対象として書き出されないので `make l10n-check` にも出ない）ため（Pinshelf と同じ）。`String` の性質（ポインタを乗せたときの説明・メニューの題名など）に入れるところと、`String` を返すところだけ `String(localized:)` で書く。三項演算子で文を選ぶところは、訳の対象から漏れないよう、どちらも `String(localized:)` で書く
 - 画面に依存しない中心のロジック（PinstageCore）には、画面の言葉を置かない。選択肢の名前・ショートカットの操作の名前・ウインドウスイッチャーのキーの説明・グループを解消する前の確かめの文・バッジの説明・デスクトップの名前・版の「（β 版）」は、アプリの側で付ける（PinstageCore は番号・種類などの元の値だけを持つ）
-- 「3 枠」などの件数は、翻訳表の複数形の書き分けで英語の 1 frame / 2 frames を分ける。語順が変わる文は、つなぎ合わせずに文ごと訳す（「%@ ほか %lld つ」→「%1$@ and %2$lld more」。ウインドウバーの出し方のボタンの説明は、辺ごとに文を分けて書く）。名前を並べるときの区切り（日本語はかぎかっこを続ける、英語は「, 」）は `GroupDissolutionText.names` で分ける
+- 「3 枠」などの件数は、翻訳表の複数形の書き分けで英語の 1 frame / 2 frames を分ける。語順が変わる文は、つなぎ合わせずに文ごと訳す（「%@ ほか %lld つ」→「%1$@ and %2$lld more」。ウインドウバーの出し方のボタンの説明は、辺ごとに文を分けて書く）。名前を並べるときの区切り（日本語はかぎかっこを続ける、英語は「, 」）は `WindowSetDissolutionText.names` で分ける
 - 1 つの日本語に 2 つの英語が要るところは、別のキーにして日本語の値を既定値で持つ（「グループ」の見出しは Groups、1 つのグループを指すところは `グループ（1 つ）` → Group。`DisplayNames` の `singleGroupWord`）
 - 名前を入れずに保存したグループ・型の仮の名前は、付けたときの言語で付ける（「グループ 1」「Group 1」・「マイ型 1」「My Layout 1」）。あとで言語を変えても、付いた名前は変えない。番号を数えるときは、どちらの言語の名前も使っている番号として見る（頭の言葉は、言語ごとに翻訳表から引く。2026-11-30 に作者と決めた）
 - `pinstage://` の URL の操作の名前・引数は訳さない（配ったあとに変えないもの）。設定の「自動化」に出す説明と、「名前」の見本だけを訳す

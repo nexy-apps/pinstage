@@ -46,11 +46,10 @@ struct StripWindowDragPreview: View {
 struct WindowDragInfo {
     /// バーの外で、ポインタについて動く見本
     let preview: () -> StripWindowDragPreview
-    /// 別のディスプレイのウインドウバーの、その位置（行き先の行の番号）に落とせるか（行き先の行ごとの鍵 ReorderState.keys から決める。
-    /// 落とせない位置には線を出さない。nil ならどこでも落とせる）
-    let canDropOnOtherStrip: ((_ keys: [String], _ index: Int) -> Bool)?
+    /// 別のディスプレイのバーの、その位置に落とせるか。
+    let canDropOnOtherStrip: (StripDropTarget, StripController) -> Bool
     /// 別のディスプレイのウインドウバーで離した（行き先と、その一覧の落とす位置。落とせない位置・行がないときは nil）
-    let onDropOnOtherStrip: (StripController, Int?) -> Void
+    let onDropOnOtherStrip: (StripController, StripDropTarget?) -> Void
 }
 
 /// バーのスクロール欄で切り取られないよう、見本を独立したパネルに出す。
@@ -108,9 +107,15 @@ final class StripWindowDragFeedback {
     }
 
     /// 重ねている別のディスプレイのウインドウバーと、線を出している落とす位置（ドラッグを終えるとき、見本を消す前に聞く。線の位置にそのまま落とす）
-    func destination(from strip: StripController) -> (strip: StripController, dropIndex: Int?)? {
+    func refreshDropTarget(over strip: StripController) {
+        guard target === strip, let source else { return }
+        retarget(from: source, at: NSEvent.mouseLocation)
+    }
+
+    func destination(from strip: StripController) -> (strip: StripController, position: StripDropTarget?)? {
+        refreshDropTarget(from: strip)
         guard source === strip, let target else { return nil }
-        return (target, target.windowReorder.dropIndex)
+        return (target, target.windowReorder.target)
     }
 
     /// ドラッグの終了時、または元のバーを閉じたときに消す。
@@ -138,15 +143,15 @@ final class StripWindowDragFeedback {
     private func retarget(from strip: StripController, at pointer: CGPoint) {
         setTarget(dropTarget(strip, pointer))
         guard let target else { return }
-        target.windowReorder.setDropIndex(dropIndex(in: target, at: pointer))
+        target.windowReorder.setTarget(dropPosition(in: target, at: pointer))
     }
 
     /// そのバーの一覧の、ポインタの位置での落とす位置（行がない・落とせない位置なら nil）
-    private func dropIndex(in target: StripController, at pointer: CGPoint) -> Int? {
+    private func dropPosition(in target: StripController, at pointer: CGPoint) -> StripDropTarget? {
         let reorder = target.windowReorder
-        guard let point = target.pointerInContent(at: pointer), let index = reorder.dropIndex(atContentPoint: point) else { return nil }
-        if let canDrop = drag?.canDropOnOtherStrip, !canDrop(reorder.keys, index) { return nil }
-        return index
+        guard let point = target.pointerInContent(at: pointer), let position = reorder.dropTarget(atContentPoint: point),
+              drag?.canDropOnOtherStrip(position, target) == true else { return nil }
+        return position
     }
 
     private func makePanel(_ preview: StripWindowDragPreview) -> NSPanel {

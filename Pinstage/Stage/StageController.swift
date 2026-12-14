@@ -11,7 +11,7 @@ import PinstageCore
 /// - ウインドウバーの外でウインドウを前に出したときは、配置を変えずに選択だけを合わせる
 /// - グループと登録した型は、ファイルに保存して再起動のあとも残す
 ///
-/// グループの保存・編集は StageController+Groups.swift、デスクトップ関連は StageController+Desktops.swift、
+/// グループの保存・編集は StageController+WindowSets.swift、デスクトップ関連は StageController+Desktops.swift、
 /// アプリの一覧は StageController+AppSets.swift、登録した型は StageController+Layouts.swift にある。
 /// 選んだウインドウの枠を変える仕事は StagePlacement が受け持つ。
 @Observable
@@ -61,11 +61,11 @@ final class StageController {
     /// 起動中のアプリのバンドル ID（SwiftUI の描画中に毎回 NSWorkspace へ問い合わせないようにここで更新する）
     private(set) var runningBundleIDs: Set<String> = NSWorkspace.shared.runningBundleIDs
     /// グループを呼び出している途中か（アプリの起動を待っている間）
-    private(set) var recallingGroupID: UUID?
+    private(set) var recallingWindowSetID: UUID?
     /// アプリの一覧を呼び出している途中か（続けて押したとき、二重に連れてこないように）
     @ObservationIgnored var isRecallingAppSet = false
     /// 最後に呼び出したグループ（「次のグループ」「前のグループ」の起点）
-    private(set) var lastRecalledGroupID: UUID?
+    private(set) var lastRecalledWindowSetID: UUID?
     /// 最後に呼び出したグループを出したディスプレイと、そのとき出したウインドウ
     /// （グループの並べ方を変えたとき、まだそのまま出していれば、その場で並び直すため）
     private(set) var lastRecalledStage: (screenKey: String, windows: Set<AXUIElement>)?
@@ -75,6 +75,11 @@ final class StageController {
             guard stripSettings != oldValue else { return }
             stripSettings.save(to: defaults)
             onStripSettingsChanged?(oldValue)
+        }
+    }
+    var stripAppOrder: StripAppOrder {
+        didSet {
+            if stripAppOrder != oldValue { stripAppOrder.save(to: defaults) }
         }
     }
     /// ショートカットの切り替え画面の設定
@@ -88,13 +93,13 @@ final class StageController {
         didSet { singleWindowSize.save(to: defaults) }
     }
     /// グループを解消する前に確かめるか（メンバーが 1 つ以下になったとき。設定の「一般」と、確かめのダイアログのチェックで変わる）
-    var confirmsGroupDissolution: Bool {
-        didSet { GroupDissolutionSetting.save(confirmsGroupDissolution, to: defaults) }
+    var confirmsWindowSetDissolution: Bool {
+        didSet { WindowSetDissolutionSetting.save(confirmsWindowSetDissolution, to: defaults) }
     }
     /// グループごとの、メンバーのいるデスクトップから分かったこと（出すデスクトップが決まっているグループだけ）。
     /// 読み直したとき・グループを書き換えたときに求め直し、ウインドウバーの行は引くだけにする（行を描くたびに当てはめ直さないように）。
-    /// 書き換えるのは updateGroupDesktopStatuses（StageController+Groups.swift）だけ
-    var groupDesktopStatuses: [UUID: GroupDesktopStatus] = [:]
+    /// 書き換えるのは updateWindowSetDesktopStatuses（StageController+WindowSets.swift）だけ
+    var windowSetDesktopStatuses: [UUID: WindowSetDesktopStatus] = [:]
     /// グループを出すデスクトップを、メンバーのいる所に合わせるとき、行き先が落ち着くまで待つ仕組み
     @ObservationIgnored var desktopFollower = DesktopFollowStabilizer<UUID>()
 
@@ -129,9 +134,10 @@ final class StageController {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         stripSettings = StripSettings(defaults: defaults)
+        stripAppOrder = StripAppOrder(defaults: defaults)
         windowSwitcherSettings = WindowSwitcherSettings(defaults: defaults)
         singleWindowSize = SingleWindowSize(defaults: defaults)
-        confirmsGroupDissolution = GroupDissolutionSetting.confirms(in: defaults)
+        confirmsWindowSetDissolution = WindowSetDissolutionSetting.confirms(in: defaults)
     }
 
     // MARK: - 起動と終了
@@ -388,6 +394,10 @@ final class StageController {
             result = result.filter { windowDisplays[$0.id].map { $0 == key } ?? true }
         }
         return result
+    }
+
+    func stripSections(on screen: NSScreen, spaceIDs: Set<AXUIElement>) -> [(section: StripAppOrder.Section, windows: [WindowItem])] {
+        stripAppOrder.sections(for: spaceWindows(on: screen, spaceIDs: spaceIDs), app: \.bundleID)
     }
 
     // MARK: - ディスプレイ
@@ -731,10 +741,10 @@ final class StageController {
     /// ウインドウバーのウインドウを並べ替える（ドラッグ。dropIndex はその番号の行の前。並びはアプリを終了するまで残る）
     /// - Parameter visible: ウインドウバーに並べている行（index・dropIndex は、この中での番号）。
     ///   いまのデスクトップのウインドウだけを並べているときも、ほかのデスクトップのウインドウの並びは崩さない
-    func moveWindow(from index: Int, dropIndex: Int, visible: [AXUIElement]) {
+    func moveWindow(from index: Int, dropIndex: Int, visible: [AXUIElement], withinApp: Bool = false) {
         reorderWindows { order, app in
             // 同じアプリをまとめているときは、ほかのアプリの間へ落としたら、同じアプリのウインドウをまとめて動かす
-            stripSettings.groupsSameApp
+            stripSettings.groupsSameApp && !withinApp
                 ? ListReorder.movedSubset(all: order, visible: visible, from: index, dropIndex: dropIndex, clusteringBy: app)
                 : ListReorder.movedSubset(all: order, visible: visible, from: index, dropIndex: dropIndex)
         }
@@ -762,7 +772,7 @@ final class StageController {
         guard let screen = Self.screenUnderPointer else { return }
         let front = stage(on: screen).selection.members.last
         // ウインドウバーに並べている順番（いまのデスクトップの、このディスプレイのウインドウ）で切り替える
-        let candidates = spaceWindows(on: screen, spaceIDs: currentSpaceIDs)
+        let candidates = stripSections(on: screen, spaceIDs: currentSpaceIDs).flatMap(\.windows)
         let current = front.flatMap { id in candidates.firstIndex { $0.id == id } }
         guard let index = Cycling.index(after: current, count: candidates.count, forward: forward) else { return }
         showOnly(candidates[index], on: screen)
@@ -772,34 +782,34 @@ final class StageController {
 
     /// グループを呼び出す。閉じているアプリは起動し直し、ウインドウが出るのを少し待ってから並べる。
     /// 覚えたディスプレイがつながっていなければ、fallback のディスプレイに出す
-    func recall(_ group: StageGroup, fallback: NSScreen?) async {
-        guard recallingGroupID == nil else { return }
-        recallingGroupID = group.id
-        defer { recallingGroupID = nil }
+    func recall(_ windowSet: WindowSet, fallback: NSScreen?) async {
+        guard recallingWindowSetID == nil else { return }
+        recallingWindowSetID = windowSet.id
+        defer { recallingWindowSetID = nil }
 
         refresh()
-        var matches = match(group)
+        var matches = match(windowSet)
         // 見つからなかったウインドウのアプリを起動する（動いていれば、ウインドウを開き直すよう頼む）
-        let needsLaunch = Set(zip(group.members, matches).filter { $0.1.windowIndex == nil }.map(\.0.bundleID))
+        let needsLaunch = Set(zip(windowSet.members, matches).filter { $0.1.windowIndex == nil }.map(\.0.bundleID))
         if !needsLaunch.isEmpty {
             needsLaunch.forEach { launchApp(bundleID: $0) }
             // 起動したアプリのウインドウが出るまで、最大 6 秒待つ
             for _ in 0..<30 {
                 do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
                 refresh()
-                matches = match(group)
+                matches = match(windowSet)
                 if matches.allSatisfy({ $0.windowIndex != nil }) { break }
             }
         }
 
         let candidates = windowsWithSignature()
         let ids = matches.compactMap(\.windowIndex).map { candidates[$0].item.id }
-        let remembered = group.displayID.flatMap(NSScreen.screen(withDisplayUUID:))
+        let remembered = windowSet.displayID.flatMap(NSScreen.screen(withDisplayUUID:))
         guard !ids.isEmpty, let screen = remembered ?? fallback ?? NSScreen.primary else { return }
-        lastRecalledGroupID = group.id
+        lastRecalledWindowSetID = windowSet.id
         lastRecalledStage = (Self.displayKey(screen), Set(ids))
         // 記録した配置は、メンバーごとに枠が決まっているので、見つからなかったメンバーの枠を抜く（ほかの枠がずれないように）
-        let layout = group.layout.keepingSlots(where: matches.map { $0.windowIndex != nil })
+        let layout = windowSet.layout.keepingSlots(where: matches.map { $0.windowIndex != nil })
         updateStage(on: screen, apply: true) { stage in
             stage.selection.replace(with: ids)
             stage.layout = layout
@@ -807,26 +817,26 @@ final class StageController {
     }
 
     /// 何番目のグループを呼び出す（ショートカット）。覚えたディスプレイがなければ、ポインタのあるディスプレイに出す
-    func recallGroup(at index: Int) {
-        guard library.groups.indices.contains(index) else { return }
-        let group = library.groups[index]
-        Task { await recall(group, fallback: Self.screenUnderPointer) }
+    func recallWindowSet(at index: Int) {
+        guard library.windowSets.indices.contains(index) else { return }
+        let windowSet = library.windowSets[index]
+        Task { await recall(windowSet, fallback: Self.screenUnderPointer) }
     }
 
     /// 最後に呼び出したグループの次（forward が false なら前）のグループを呼び出す（ショートカット）
-    func recallAdjacentGroup(forward: Bool) {
-        let current = lastRecalledGroupID.flatMap(library.groupIndex(id:))
-        guard let index = Cycling.index(after: current, count: library.groups.count, forward: forward) else { return }
-        recallGroup(at: index)
+    func recallAdjacentWindowSet(forward: Bool) {
+        let current = lastRecalledWindowSetID.flatMap(library.windowSetIndex(id:))
+        guard let index = Cycling.index(after: current, count: library.windowSets.count, forward: forward) else { return }
+        recallWindowSet(at: index)
     }
 
     func windowsWithSignature() -> [(item: WindowItem, signature: WindowSignature)] {
         windows.compactMap { item in item.signature.map { (item, $0) } }
     }
 
-    private func match(_ group: StageGroup) -> [WindowMatcher.Match] {
+    private func match(_ windowSet: WindowSet) -> [WindowMatcher.Match] {
         WindowMatcher.match(
-            group.members,
+            windowSet.members,
             candidates: windowsWithSignature().map(\.signature),
             runningBundleIDs: NSWorkspace.shared.runningBundleIDs
         )
@@ -860,7 +870,7 @@ final class StageController {
     /// 見本のデータを入れる（ウインドウバーの見た目を画像に描き出して確かめるため。保存はしない）
     func loadPreview(
         windows: [WindowItem],
-        groups: [StageGroup],
+        windowSets: [WindowSet],
         onStage: [AXUIElement],
         screen: NSScreen,
         isTrusted: Bool = true,
@@ -877,7 +887,7 @@ final class StageController {
         self.isTrusted = isTrusted
         self.isSystemStageManagerOn = isSystemStageManagerOn
         currentSpaceIDs = Set(windows.map(\.id))
-        library = StageLibrary(groups: groups, customLayouts: customLayouts)
+        library = StageLibrary(windowSets: windowSets, customLayouts: customLayouts)
         if !otherDesktop.isEmpty || !allDesktops.isEmpty {
             // ほかのデスクトップ（2）のウインドウと、すべてのデスクトップ（1〜3）に割り当てたウインドウ
             let other = otherDesktop.map { ($0, Set([UInt64(2)])) }
@@ -921,7 +931,7 @@ final class StageController {
         if edited != library {
             library = edited
             saveLibrary()
-            updateGroupDesktopStatuses()
+            updateWindowSetDesktopStatuses()
         }
         return result
     }
@@ -932,7 +942,7 @@ final class StageController {
         } catch {
             // 読めないファイルは脇へ移して、空から始める（次の保存で上書きして失わないように）
             let moved = store.moveAsideUnreadable()
-            log.error("グループを読み込めませんでした: \(error.localizedDescription, privacy: .public)。移した先: \(moved?.path ?? "なし", privacy: .public)")
+            log.error("ウインドウセットを読み込めませんでした: \(error.localizedDescription, privacy: .public)。移した先: \(moved?.path ?? "なし", privacy: .public)")
             library = StageLibrary()
         }
     }
@@ -941,7 +951,7 @@ final class StageController {
         do {
             try store.save(library)
         } catch {
-            log.error("グループを保存できませんでした: \(error.localizedDescription, privacy: .public)")
+            log.error("ウインドウセットを保存できませんでした: \(error.localizedDescription, privacy: .public)")
         }
         onLibraryChanged?()
     }

@@ -133,13 +133,17 @@ final class StripController {
     /// このウインドウバーに並べるウインドウ（このデスクトップ・このディスプレイのウインドウ。数で区切らない）。
     /// ほかのデスクトップに切り替えている間も、このデスクトップの一覧のまま
     var rows: [WindowItem] {
-        stage.spaceWindows(on: screen, spaceIDs: spaceState.windowIDs)
+        windowSections.flatMap(\.windows)
+    }
+
+    var windowSections: [(section: StripAppOrder.Section, windows: [WindowItem])] {
+        stage.stripSections(on: screen, spaceIDs: spaceState.windowIDs)
     }
 
     /// 「自動で隠す」「常に隠す」のときに、いつ隠すか（キーで出したときは、すぐには隠さない）
     private var autoHide = StripAutoHide()
     /// ドラッグでグループに出し入れするときの、グループの行の位置
-    let groupTargets = GroupDropTargets()
+    let windowSetTargets = WindowSetDropTargets()
     /// ウインドウの一覧の並べ替えの状態（行の枠と、落とす位置の線）。
     /// 別のディスプレイのウインドウバーからウインドウを持ってきたときも、ここに落とす位置を入れて線を出す
     let windowReorder = ReorderState()
@@ -162,7 +166,7 @@ final class StripController {
         panel.frame
     }
 
-    /// いまのポインタの位置（ストリップの中身の座標。左上が原点。GroupDropTargets.space と同じ）
+    /// いまのポインタの位置（ストリップの中身の座標。左上が原点。WindowSetDropTargets.space と同じ）
     func pointerInContent(at pointer: CGPoint = NSEvent.mouseLocation) -> CGPoint? {
         guard let view = panel.contentView else { return nil }
         let inWindow = panel.convertPoint(fromScreen: pointer)

@@ -8,7 +8,7 @@ import SwiftUI
 /// 使い方:
 /// - ストリップ: Pinstage.app/Contents/MacOS/Pinstage --render-strip-preview 書き出す場所.png [見た目（grid・list・thumbnail。後ろに Small・Medium・Large を付けると大きさ。省けば小）] [幅] [場面] [辺（left・right・top・bottom）]
 ///   上下の辺では、幅は帯の長さ（省けば 1280）
-/// - ほかの画面: Pinstage.app/Contents/MacOS/Pinstage --render-view-preview 書き出す場所.png 画面（groupEditor・general など）
+/// - ほかの画面: Pinstage.app/Contents/MacOS/Pinstage --render-view-preview 書き出す場所.png 画面（windowSetEditor・general など）
 enum StripPreview {
     /// ストリップを描く場面
     enum Scenario: String {
@@ -34,6 +34,8 @@ enum StripPreview {
         case desktopButtons
         /// 2 つのディスプレイの個別ボタンを、メインのバーにまとめて出す
         case desktopDisplayGroups
+        /// 固定順のアプリグループと未登録のアプリが並ぶ
+        case appOrder
 
         var desktopPreview: StageController.PreviewDesktops {
             switch self {
@@ -47,7 +49,7 @@ enum StripPreview {
     /// ストリップのほかに描ける画面
     enum Screen: String {
         /// グループの編集画面
-        case groupEditor
+        case windowSetEditor = "groupEditor"
         /// 型の編集画面
         case layoutEditor
         /// 検索の欄
@@ -75,7 +77,7 @@ enum StripPreview {
     struct Sample {
         let stage: StageController
         let windows: [WindowItem]
-        let groups: [StageGroup]
+        let windowSets: [WindowSet]
         let screen: NSScreen
     }
 
@@ -105,7 +107,8 @@ enum StripPreview {
         static let list = Look(format: .list)
     }
 
-    static func render(to url: URL, look: Look, width: CGFloat? = nil, scenario: Scenario = .normal, edge: StripEdge = .left) {
+    static func render(to url: URL, look: Look, width: CGFloat? = nil, scenario: Scenario = .normal, edge: StripEdge = .left,
+                       appearance: NSAppearance.Name = .darkAqua, insertionSide: StripDropTarget.BoundarySide? = nil) {
         withSample(scenario: scenario) { sample in
             let stage = sample.stage
             stage.stripSettings.itemSize = look.format
@@ -124,7 +127,11 @@ enum StripPreview {
             let view = StripView(stage: stage, thumbnails: ThumbnailStore(), shortcuts: ShortcutCenter(), strip: strip, actions: AppActions())
                 .frame(width: size.width, height: size.height)
                 .background(Color(white: 0.45))
-            write(view, size: size, to: url)
+            let bitmap = snapshot(view, size: size, appearance: appearance) {
+                guard let insertionSide, let index = strip.windowReorder.boundaryIndices[.unregistered] else { return }
+                strip.windowReorder.setTarget(StripDropTarget(index: index, boundarySide: insertionSide))
+            }
+            try? bitmap?.representation(using: .png, properties: [:])?.write(to: url)
         }
     }
 
@@ -135,12 +142,16 @@ enum StripPreview {
             CustomLayout(name: "重ねた形", slots: [UnitRect(x: 0, y: 0, width: 0.6, height: 0.7), UnitRect(x: 0.3, y: 0.25, width: 0.7, height: 0.75), UnitRect(x: 0.1, y: 0.5, width: 0.4, height: 0.4)]),
         ]
         let isDesktopPicker = [Screen.desktopPicker, .desktopOverview, .desktopOverviewIcons, .desktopOverviewThumbnails].contains(screen)
-        let scenario: Scenario = screen == .desktopDisplayGroups ? .desktopDisplayGroups : isDesktopPicker ? .desktopList : .normal
+        let scenario: Scenario = switch screen {
+        case .desktopDisplayGroups: .desktopDisplayGroups
+        case .strip: .appOrder
+        default: isDesktopPicker ? .desktopList : .normal
+        }
         withSample(scenario: scenario, customLayouts: layouts) { sample in
             let stage = sample.stage
             switch screen {
-            case .groupEditor:
-                write(GroupEditorView(group: sample.groups[1], stage: stage, onSave: { _ in }, onCancel: {}), size: nil, to: url)
+            case .windowSetEditor:
+                write(WindowSetEditorView(windowSet: sample.windowSets[1], stage: stage, onSave: { _ in }, onCancel: {}), size: nil, to: url)
             case .layoutEditor:
                 write(LayoutEditorView(layout: layouts[1], aspectRatio: 1.6, onSave: { _ in }, onCancel: {}), size: nil, to: url)
             case .search:
@@ -202,6 +213,13 @@ enum StripPreview {
             stage.stripSettings.desktopButtons = .menuAndButtons
         }
         if scenario.desktopPreview == .multipleDisplays { stage.stripSettings.displays = .mainOnly }
+        if scenario == .appOrder {
+            let files = stage.stripAppOrder.addGroup(name: "ファイル管理")
+            let communication = stage.stripAppOrder.addGroup(name: "連絡")
+            stage.stripAppOrder.move("com.apple.finder", to: .group(files), at: .last)
+            stage.stripAppOrder.move("com.apple.mail", to: .group(communication), at: .last)
+            stage.stripAppOrder.move("com.apple.Safari", to: .group(communication), at: .last)
+        }
         let apps: [(path: String, name: String, title: String)] = [
             ("/Applications/Safari.app", "Safari", "Pinstage の README - GitHub"),
             ("/System/Applications/Mail.app", "メール", "受信 – iCloud"),
@@ -230,13 +248,13 @@ enum StripPreview {
         let windows = RecentOrder.appending(created.dropFirst(6).map(\.id), to: created.prefix(6).map(\.id)) { byID[$0]?.appKey }
             .compactMap { byID[$0] }
         let signatures = windows.compactMap(\.signature)
-        let groups = [
-            StageGroup(name: "開発", members: Array(signatures.prefix(2)), layout: .builtIn(.mainLeft), displayID: nil),
-            StageGroup(name: "資料作り", members: [signatures[2], signatures[3], signatures[4]], layout: .builtIn(.auto), displayID: nil),
+        let windowSets = [
+            WindowSet(name: "開発", members: Array(signatures.prefix(2)), layout: .builtIn(.mainLeft), displayID: nil),
+            WindowSet(name: "資料作り", members: [signatures[2], signatures[3], signatures[4]], layout: .builtIn(.auto), displayID: nil),
         ]
         stage.loadPreview(
             windows: windows,
-            groups: groups,
+            windowSets: windowSets,
             onStage: scenario == .empty ? [] : [windows[0].id, windows[2].id],
             screen: screen,
             isTrusted: scenario != .permission,
@@ -251,7 +269,7 @@ enum StripPreview {
             // Dock のバッジ（メールは数、メモは点）。デスクトップの一覧の見本で見る
             badges: scenario == .desktopList || scenario == .allDesktops ? ["com.apple.mail": "3", "com.apple.Notes": "•"] : [:]
         )
-        body(Sample(stage: stage, windows: windows, groups: groups, screen: screen))
+        body(Sample(stage: stage, windows: windows, windowSets: windowSets, screen: screen))
     }
 
     /// 画面の外に置いたウインドウで描いて、PNG に書き出す（size が nil なら、中身に合う大きさ）
@@ -261,7 +279,8 @@ enum StripPreview {
 
     /// 画面の外に置いたウインドウで描き写す（size が nil なら、中身に合う大きさ。画素は画面の倍率）。
     /// スクロールする欄の中身も描かれるよう、実際の画面と同じ部品で描く。transparent なら、ウインドウの地を描かない（ほかの絵に重ねるとき）
-    static func snapshot(_ view: some View, size: CGSize?, appearance: NSAppearance.Name = .darkAqua, transparent: Bool = false) -> NSBitmapImageRep? {
+    static func snapshot(_ view: some View, size: CGSize?, appearance: NSAppearance.Name = .darkAqua, transparent: Bool = false,
+                         beforeCapture: (() -> Void)? = nil) -> NSBitmapImageRep? {
         let hosting = NSHostingView(rootView: view)
         let size = size ?? hosting.fittingSize
         hosting.frame = CGRect(origin: .zero, size: size)
@@ -275,6 +294,11 @@ enum StripPreview {
         window.orderFrontRegardless()
         hosting.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        if let beforeCapture {
+            hosting.layoutSubtreeIfNeeded()
+            beforeCapture()
+            RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        }
         defer { window.orderOut(nil) }
         guard let bitmap = hosting.bitmapImageRepForCachingDisplay(in: hosting.bounds) else { return nil }
         hosting.cacheDisplay(in: hosting.bounds, to: bitmap)

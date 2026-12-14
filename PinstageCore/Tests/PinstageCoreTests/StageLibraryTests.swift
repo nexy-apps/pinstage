@@ -4,96 +4,96 @@ import Testing
 @testable import PinstageCore
 
 @Suite("グループの書き換え")
-struct StageLibraryGroupTests {
+struct StageLibraryWindowSetTests {
     private let safari = WindowSignature(bundleID: "com.apple.Safari", title: "資料")
     private let notes = WindowSignature(bundleID: "com.apple.Notes", title: "メモ")
 
-    private func content(_ members: [WindowSignature], layout: LayoutChoice = .builtIn(.auto)) -> StageGroup.Content {
-        StageGroup.Content(members: members, layout: layout, displayID: "D1")
+    private func content(_ members: [WindowSignature], layout: LayoutChoice = .builtIn(.auto)) -> WindowSet.Content {
+        WindowSet.Content(members: members, layout: layout, displayID: "D1")
     }
 
     @Test("グループを足す。名前が空なら仮の名前、あれば前後の空白を除く")
-    func addGroup() {
+    func addWindowSet() {
         var library = StageLibrary()
-        let first = library.addGroup(name: nil, defaultPrefix: .testGroup, content: content([safari]))
-        let second = library.addGroup(name: "  開発  ", defaultPrefix: .testGroup, content: content([notes], layout: .builtIn(.rows)))
-        let third = library.addGroup(name: "   ", defaultPrefix: .testGroup, content: content([safari]))
+        let first = library.addWindowSet(name: nil, defaultPrefix: .testWindowSet, content: content([safari]))
+        let second = library.addWindowSet(name: "  開発  ", defaultPrefix: .testWindowSet, content: content([notes], layout: .builtIn(.rows)))
+        let third = library.addWindowSet(name: "   ", defaultPrefix: .testWindowSet, content: content([safari]))
         #expect(first.name == "グループ 1")
         #expect(second.name == "開発")
         #expect(third.name == "グループ 2")
-        #expect(library.groups.map(\.id) == [first.id, second.id, third.id])
-        #expect(library.group(id: second.id)?.content == content([notes], layout: .builtIn(.rows)))
+        #expect(library.windowSets.map(\.id) == [first.id, second.id, third.id])
+        #expect(library.windowSet(id: second.id)?.content == content([notes], layout: .builtIn(.rows)))
     }
 
     @Test("中身を入れ替えても、名前と並び順はそのまま")
     func setContent() {
         var library = StageLibrary()
-        let first = library.addGroup(name: "開発", defaultPrefix: .testGroup, content: content([safari]))
-        let second = library.addGroup(name: "資料", defaultPrefix: .testGroup, content: content([notes]))
-        let recorded = StageGroup.Content(members: [notes, safari], layout: .recorded([]), displayID: "D2")
-        let replaced = library.setContent(recorded, ofGroup: first.id)
+        let first = library.addWindowSet(name: "開発", defaultPrefix: .testWindowSet, content: content([safari]))
+        let second = library.addWindowSet(name: "資料", defaultPrefix: .testWindowSet, content: content([notes]))
+        let recorded = WindowSet.Content(members: [notes, safari], layout: .recorded([]), displayID: "D2")
+        let replaced = library.setContent(recorded, ofWindowSet: first.id)
         #expect(replaced)
-        #expect(library.groups.map(\.name) == ["開発", "資料"])
-        #expect(library.groups[0].content == recorded)
-        #expect(library.groups[1].id == second.id)
-        let unknown = library.setContent(recorded, ofGroup: UUID())
+        #expect(library.windowSets.map(\.name) == ["開発", "資料"])
+        #expect(library.windowSets[0].content == recorded)
+        #expect(library.windowSets[1].id == second.id)
+        let unknown = library.setContent(recorded, ofWindowSet: UUID())
         #expect(!unknown)
     }
 
     @Test("編集したグループで置き換える。名前を空にしたら、前の名前のまま")
-    func updateGroup() {
+    func updateWindowSet() {
         var library = StageLibrary()
-        var group = library.addGroup(name: "開発", defaultPrefix: .testGroup, content: content([safari]))
-        group.name = "  "
-        group.members = [notes]
-        let updated = library.updateGroup(group)
+        var windowSet = library.addWindowSet(name: "開発", defaultPrefix: .testWindowSet, content: content([safari]))
+        windowSet.name = "  "
+        windowSet.members = [notes]
+        let updated = library.updateWindowSet(windowSet)
         #expect(updated)
-        #expect(library.groups[0].name == "開発")
-        #expect(library.groups[0].members == [notes])
-        group.name = "資料作り"
-        library.updateGroup(group)
-        #expect(library.groups[0].name == "資料作り")
-        let unknown = library.updateGroup(StageGroup(name: "ない", members: [], layout: .builtIn(.auto), displayID: nil))
+        #expect(library.windowSets[0].name == "開発")
+        #expect(library.windowSets[0].members == [notes])
+        windowSet.name = "資料作り"
+        library.updateWindowSet(windowSet)
+        #expect(library.windowSets[0].name == "資料作り")
+        let unknown = library.updateWindowSet(WindowSet(name: "ない", members: [], layout: .builtIn(.auto), displayID: nil))
         #expect(!unknown)
     }
 
     @Test("編集画面で置き換えても、出すデスクトップはいまの値のまま（開いている間についていった先を戻さない）")
-    func updateGroupKeepsDesktop() {
+    func updateWindowSetKeepsDesktop() {
         var library = StageLibrary()
-        var group = library.addGroup(name: "開発", defaultPrefix: .testGroup, content: StageGroup.Content(members: [safari], layout: .builtIn(.auto), displayID: "D1", desktopID: "A"))
-        library.setDesktop("B", ofGroup: group.id)
-        group.members = [safari, notes]
-        library.updateGroup(group)
-        #expect(library.groups[0].desktopID == "B")
-        #expect(library.groups[0].members == [safari, notes])
+        var windowSet = library.addWindowSet(name: "開発", defaultPrefix: .testWindowSet, content: WindowSet.Content(members: [safari], layout: .builtIn(.auto), displayID: "D1", desktopID: "A"))
+        library.setDesktop("B", ofWindowSet: windowSet.id)
+        windowSet.members = [safari, notes]
+        library.updateWindowSet(windowSet)
+        #expect(library.windowSets[0].desktopID == "B")
+        #expect(library.windowSets[0].members == [safari, notes])
     }
 
     @Test("名前を変える・消す・ID で探す")
     func renameAndRemove() {
         var library = StageLibrary()
-        let group = library.addGroup(name: "開発", defaultPrefix: .testGroup, content: content([safari]))
-        let blank = library.renameGroup(group.id, to: "  ")
-        let renamed = library.renameGroup(group.id, to: " 仕事 ")
+        let windowSet = library.addWindowSet(name: "開発", defaultPrefix: .testWindowSet, content: content([safari]))
+        let blank = library.renameWindowSet(windowSet.id, to: "  ")
+        let renamed = library.renameWindowSet(windowSet.id, to: " 仕事 ")
         #expect(!blank)
         #expect(renamed)
-        #expect(library.group(id: group.id)?.name == "仕事")
-        #expect(library.groupIndex(id: group.id) == 0)
-        library.removeGroup(group.id)
-        #expect(library.group(id: group.id) == nil)
-        #expect(library.groupIndex(id: group.id) == nil)
+        #expect(library.windowSet(id: windowSet.id)?.name == "仕事")
+        #expect(library.windowSetIndex(id: windowSet.id) == 0)
+        library.removeWindowSet(windowSet.id)
+        #expect(library.windowSet(id: windowSet.id) == nil)
+        #expect(library.windowSetIndex(id: windowSet.id) == nil)
     }
 
     @Test("見えているグループの中で並べ替えても、見えていないグループの並びは崩さない")
-    func moveGroup() {
+    func moveWindowSet() {
         var library = StageLibrary()
-        let a = library.addGroup(name: "A", defaultPrefix: .testGroup, content: content([safari]))
-        let hidden = library.addGroup(name: "ほかのディスプレイ", defaultPrefix: .testGroup, content: content([safari]))
-        let b = library.addGroup(name: "B", defaultPrefix: .testGroup, content: content([safari]))
-        let c = library.addGroup(name: "C", defaultPrefix: .testGroup, content: content([safari]))
+        let a = library.addWindowSet(name: "A", defaultPrefix: .testWindowSet, content: content([safari]))
+        let hidden = library.addWindowSet(name: "ほかのディスプレイ", defaultPrefix: .testWindowSet, content: content([safari]))
+        let b = library.addWindowSet(name: "B", defaultPrefix: .testWindowSet, content: content([safari]))
+        let c = library.addWindowSet(name: "C", defaultPrefix: .testWindowSet, content: content([safari]))
         // 見えているのは A・B・C。C をいちばん上へ
-        library.moveGroup(visible: [a.id, b.id, c.id], from: 2, dropIndex: 0)
-        #expect(library.groups.map(\.name) == ["C", "A", "ほかのディスプレイ", "B"])
-        #expect(library.groups.contains { $0.id == hidden.id })
+        library.moveWindowSet(visible: [a.id, b.id, c.id], from: 2, dropIndex: 0)
+        #expect(library.windowSets.map(\.name) == ["C", "A", "ほかのディスプレイ", "B"])
+        #expect(library.windowSets.contains { $0.id == hidden.id })
     }
 }
 
@@ -140,11 +140,11 @@ struct StageLibraryLayoutTests {
         var library = StageLibrary()
         let layout = library.addCustomLayout(slots: [slot], defaultPrefix: .testLayout)
         let member = WindowSignature(bundleID: "com.apple.Safari", title: "")
-        library.addGroup(name: "型を使う", defaultPrefix: .testGroup, content: StageGroup.Content(members: [member], layout: .custom(layout.id), displayID: nil))
-        library.addGroup(name: "使わない", defaultPrefix: .testGroup, content: StageGroup.Content(members: [member], layout: .builtIn(.rows), displayID: nil))
+        library.addWindowSet(name: "型を使う", defaultPrefix: .testWindowSet, content: WindowSet.Content(members: [member], layout: .custom(layout.id), displayID: nil))
+        library.addWindowSet(name: "使わない", defaultPrefix: .testWindowSet, content: WindowSet.Content(members: [member], layout: .builtIn(.rows), displayID: nil))
         library.removeCustomLayout(layout.id)
         #expect(library.customLayouts.isEmpty)
-        #expect(library.groups.map(\.layout) == [.builtIn(.auto), .builtIn(.rows)])
+        #expect(library.windowSets.map(\.layout) == [.builtIn(.auto), .builtIn(.rows)])
     }
 }
 
@@ -195,7 +195,7 @@ struct LayoutChoiceTests {
     func unitRectFrame() {
         let slot = UnitRect(x: 0.25, y: 0.5, width: 0.5, height: 0.25)
         #expect(slot.frame(in: CGSize(width: 101, height: 63)) == CGRect(x: 25.25, y: 31.5, width: 50.5, height: 15.75))
-        #expect(GroupPreview.aspectRatio == 1.6)
+        #expect(WindowSetPreview.aspectRatio == 1.6)
     }
 
     @Test("照合の結果から、当てはまったウインドウの番号を取り出す")

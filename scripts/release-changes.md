@@ -1,16 +1,15 @@
-## この版の変更（0.6.3）
+## この版の変更（0.7.0）
 
 <!-- 出すたびに、この版の変更に書き直す（make publish が、リリースの説明の先頭と、アプリの中の更新の画面に入れる） -->
 <!-- 書き方は Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 7 の節）：小見出しは「新しいこと → 変えたこと → 直したこと」のうちあるものだけ。各行は「**一言。** くわしい説明」。最後に **English:** で変更だけを短く（この行から後ろは、英語の人のアプリの更新の画面にも出る）。更新のしかた・「設定は残る」は書かない（release-notes.md にある） -->
 
 ### 新しいこと
 
-- **ウインドウスイッチャーで、使えるキーをすべて見られるようにしました。** ⌘/ か、下の案内の右端の「すべてのキー」を押すと、一覧が出ます。もう一度押すか esc で閉じます
+- **ウインドウバーで、アプリの並び順を固定できるようにしました。** 設定の「ウインドウバー」から、アプリを「ファイル管理」「開発」などのグループにまとめられます。どのデスクトップでも、表示されるアプリが登録順に並びます。グループの間には区切り線が入り、未登録のアプリは末尾に並びます
+- **バーから並び順を編集できます。** 右クリックでアプリを登録でき、登録済みの範囲へドラッグしても挿入線の位置に登録できます。登録したアプリを別のグループへドラッグすると、所属も変わります
 
 ### 変えたこと
 
-- **設定の画面の高さが、開け閉めで変わらないようにしました。** タブの高さは中身に合わせ、上限を超えた分は中でスクロールします。「ショートカット」のタブは、グループ（⌃⌥1〜9）の 9 行もいつも並べます
-- **「すべて初期設定に戻す」を「ショートカットをすべて初期設定に戻す」にしました。** スクロールしなくても押せるよう、「ショートカット」のタブの下の端にいつも出します
-- **使えるキーの一覧を、設定からウインドウスイッチャーの画面に移しました。** 設定の「ウインドウスイッチャー」のタブには、変えられる項目だけが並びます
+- **従来の「グループ」を「ウインドウセット」に改称しました。** 保存済みの組み合わせは、これまでのショートカットや URL からも呼び出せます
 
-**English:** In the Window Switcher, press ⌘/ or click “All Keys” to see every available key. Settings tabs no longer jump in height: tall tabs scroll instead, and the Shortcuts tab always lists all group shortcuts. The reset button is now “Reset All Shortcuts to Defaults” and always stays visible. The key list moved from Settings into the Window Switcher.
+**English:** Set a fixed app order for the Window Bar and organize apps into groups. The same order applies across desktops, with dividers between groups and unregistered apps at the end. Add apps from the context menu or drag them into the fixed order. Window groups are now called Window Sets. Existing sets, shortcuts, and URLs still work.

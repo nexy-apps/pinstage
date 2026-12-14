@@ -8,7 +8,7 @@ final class AppActions {
     var createLayout: ([UnitRect]) -> Void = { _ in }
     /// 型の編集画面で新しい型を作り、保存したら、そのグループの並べ方にする（グループの右クリックの「並べ方」→「新しい型…」。
     /// 覚えたディスプレイがつながっていなければ、渡したディスプレイに出す）
-    var createLayoutForGroup: (UUID, NSScreen) -> Void = { _, _ in }
+    var createLayoutForWindowSet: (UUID, NSScreen) -> Void = { _, _ in }
     /// 検索の欄を出す
     var openSearch: () -> Void = {}
     /// ウインドウバーのデスクトップのボタンから、⌥Tab と同じ切り替え画面を、そのウインドウバーのディスプレイに出す。
@@ -20,5 +20,5 @@ final class AppActions {
     /// デスクトップの名前は、いま見ていないデスクトップのときだけ渡す
     var openAppSets: (_ desktop: UInt64?, _ desktopTitle: String?, NSScreen) -> Void = { _, _, _ in }
     /// グループの編集画面を開く
-    var editGroup: (StageGroup) -> Void = { _ in }
+    var editWindowSet: (WindowSet) -> Void = { _ in }
 }

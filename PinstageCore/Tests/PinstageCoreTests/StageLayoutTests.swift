@@ -95,8 +95,8 @@ struct StageLayoutTests {
         #expect(try decoder.decode(LayoutKind.self, from: Data("\"unknown\"".utf8)) == .auto)
         #expect(try decoder.decode(LayoutKind.self, from: Data("\"sixths\"".utf8)) == .sixths)
         // グループの中に書かれていても、グループごと読める
-        let group = try JSONEncoder().encode(LayoutChoice.builtIn(.rows))
-        let legacy = Data(String(decoding: group, as: UTF8.self).replacingOccurrences(of: "rows", with: "cascade").utf8)
+        let encodedLayout = try JSONEncoder().encode(LayoutChoice.builtIn(.rows))
+        let legacy = Data(String(decoding: encodedLayout, as: UTF8.self).replacingOccurrences(of: "rows", with: "cascade").utf8)
         #expect(try decoder.decode(LayoutChoice.self, from: legacy) == .builtIn(.auto))
     }
 

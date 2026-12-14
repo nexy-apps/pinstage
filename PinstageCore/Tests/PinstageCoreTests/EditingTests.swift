@@ -58,21 +58,21 @@ struct ShortcutTests {
     @Test("初期設定はグループが ⌃⌥1〜9、ストリップが ⌃⌥S")
     func defaults() {
         let bindings = ShortcutBindings.defaults
-        #expect(bindings.shortcut(for: .group1)?.displayString == "⌃⌥1")
-        #expect(bindings.shortcut(for: .group9)?.displayString == "⌃⌥9")
+        #expect(bindings.shortcut(for: .windowSet1)?.displayString == "⌃⌥1")
+        #expect(bindings.shortcut(for: .windowSet9)?.displayString == "⌃⌥9")
         #expect(bindings.shortcut(for: .toggleStrip)?.displayString == "⌃⌥S")
         #expect(bindings.shortcut(for: .desktopList)?.displayString == "⌥⇥")
-        #expect(bindings.shortcut(for: .saveStageAsGroup) == nil)
+        #expect(bindings.shortcut(for: .saveStageAsWindowSet) == nil)
     }
 
     @Test("同じキーをほかの操作に割り当てると、前の操作から外す")
     func conflict() {
         var bindings = ShortcutBindings.defaults
-        let key = bindings.shortcut(for: .group1)!
-        let removed = bindings.set(key, for: .saveStageAsGroup)
-        #expect(removed == .group1)
-        #expect(bindings.shortcut(for: .group1) == nil)
-        #expect(bindings.shortcut(for: .saveStageAsGroup) == key)
+        let key = bindings.shortcut(for: .windowSet1)!
+        let removed = bindings.set(key, for: .saveStageAsWindowSet)
+        #expect(removed == .windowSet1)
+        #expect(bindings.shortcut(for: .windowSet1) == nil)
+        #expect(bindings.shortcut(for: .saveStageAsWindowSet) == key)
     }
 
     @Test("外したものは、保存して読み戻しても外れたまま")
@@ -82,11 +82,11 @@ struct ShortcutTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         #expect(ShortcutBindings(defaults: defaults) == .defaults)
         var bindings = ShortcutBindings.defaults
-        bindings.set(nil, for: .group2)
+        bindings.set(nil, for: .windowSet2)
         bindings.save(to: defaults)
         let loaded = ShortcutBindings(defaults: defaults)
-        #expect(loaded.shortcut(for: .group2) == nil)
-        #expect(loaded.shortcut(for: .group1) == bindings.shortcut(for: .group1))
+        #expect(loaded.shortcut(for: .windowSet2) == nil)
+        #expect(loaded.shortcut(for: .windowSet1) == bindings.shortcut(for: .windowSet1))
     }
 
     @Test("⌘・⌥・⌃ のどれかがないキーは割り当てない")
@@ -246,25 +246,25 @@ struct StageBoardTests {
 }
 
 @Suite("グループの見本")
-struct GroupPreviewTests {
+struct WindowSetPreviewTests {
     @Test("用意した型は、実際と同じ形で描く")
     func builtIn() {
-        let slots = GroupPreview.slots(count: 2, layout: .builtIn(.auto), customLayouts: [])
+        let slots = WindowSetPreview.slots(count: 2, layout: .builtIn(.auto), customLayouts: [])
         #expect(slots == [UnitRect(x: 0, y: 0, width: 0.5, height: 1), UnitRect(x: 0.5, y: 0, width: 0.5, height: 1)])
     }
 
     @Test("1 枚だけのときは、真ん中に大きめに描く")
     func single() {
-        let slots = GroupPreview.slots(count: 1, layout: .builtIn(.mainLeft), customLayouts: [])
-        #expect(slots == [GroupPreview.singleSlot])
+        let slots = WindowSetPreview.slots(count: 1, layout: .builtIn(.mainLeft), customLayouts: [])
+        #expect(slots == [WindowSetPreview.singleSlot])
     }
 
     @Test("登録した型は、その枠で描く。消した型は均等で描く")
     func custom() {
         let layout = CustomLayout(name: "マイ型", slots: [UnitRect(x: 0.1, y: 0.1, width: 0.5, height: 0.5)])
-        let slots = GroupPreview.slots(count: 1, layout: .custom(layout.id), customLayouts: [layout])
+        let slots = WindowSetPreview.slots(count: 1, layout: .custom(layout.id), customLayouts: [layout])
         #expect(slots == [UnitRect(x: 0.1, y: 0.1, width: 0.5, height: 0.5)])
-        let missing = GroupPreview.slots(count: 2, layout: .custom(UUID()), customLayouts: [])
+        let missing = WindowSetPreview.slots(count: 2, layout: .custom(UUID()), customLayouts: [])
         #expect(missing.count == 2)
         #expect(missing[0].width == 0.5)
     }
@@ -330,20 +330,22 @@ struct AddedShortcutTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         // 切り替える操作を足す前の保存（グループ 1 だけ外している）
-        let stored: [String: Shortcut] = ["group2": ShortcutBindings.defaults.shortcut(for: .group2)!]
+        let custom = Shortcut(keyCode: 84, modifiers: ShortcutModifier.control.carbonValue, key: "2")
+        let stored: [String: Shortcut] = ["group2": custom]
         defaults.set(try JSONEncoder().encode(stored), forKey: "shortcuts.bindings")
-        let before: [ShortcutAction] = [.toggleStrip, .saveStageAsGroup] + ShortcutAction.groupActions
+        let before: [ShortcutAction] = [.toggleStrip, .saveStageAsWindowSet] + ShortcutAction.windowSetActions
         defaults.set(before.map(\.rawValue), forKey: "shortcuts.knownActions")
         let loaded = ShortcutBindings(defaults: defaults)
-        #expect(loaded.shortcut(for: .group1) == nil)
-        #expect(loaded.shortcut(for: .nextGroup)?.displayString == "⌃⌥]")
+        #expect(loaded.shortcut(for: .windowSet1) == nil)
+        #expect(loaded.shortcut(for: .windowSet2) == custom)
+        #expect(loaded.shortcut(for: .nextWindowSet)?.displayString == "⌃⌥]")
         #expect(loaded.shortcut(for: .desktopList)?.displayString == "⌥⇥")
         #expect(loaded.shortcut(for: .nextWindow) == nil)
         // 保存し直したあとは、外したものを外したまま読む
         var edited = loaded
-        edited.set(nil, for: .nextGroup)
+        edited.set(nil, for: .nextWindowSet)
         edited.save(to: defaults)
-        #expect(ShortcutBindings(defaults: defaults).shortcut(for: .nextGroup) == nil)
+        #expect(ShortcutBindings(defaults: defaults).shortcut(for: .nextWindowSet) == nil)
     }
 
     @Test("既存の操作が ⌥Tab を使っていたら、新しい操作に割り当てない")

@@ -16,7 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let actions = AppActions()
     private lazy var strips = StripManager(stage: stage, thumbnails: thumbnails, shortcuts: shortcuts, actions: actions)
     private lazy var editor = LayoutEditorWindowController(stage: stage)
-    private lazy var groupEditor = GroupEditorWindowController(stage: stage)
+    private lazy var windowSetEditor = WindowSetEditorWindowController(stage: stage)
     private lazy var search = SearchController(stage: stage)
     private lazy var appSetPanel = AppSetPanelController(stage: stage)
     private lazy var desktopPicker = DesktopPickerController(stage: stage, thumbnails: thumbnails)
@@ -50,9 +50,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let width = arguments.count > index + 3 ? Double(arguments[index + 3]).map { CGFloat($0) } : nil
             let scenario = arguments.count > index + 4 ? StripPreview.Scenario(rawValue: arguments[index + 4]) : nil
             let edge = arguments.count > index + 5 ? StripEdge(rawValue: arguments[index + 5]) : nil
+            let side: StripDropTarget.BoundarySide? = arguments.contains("--preview-drop-before") ? .previous
+                : arguments.contains("--preview-drop-after") ? .following : nil
             StripPreview.render(
                 to: URL(fileURLWithPath: arguments[index + 1]),
-                look: look ?? .list, width: width, scenario: scenario ?? .normal, edge: edge ?? .left
+                look: look ?? .list, width: width, scenario: scenario ?? .normal, edge: edge ?? .left,
+                appearance: arguments.contains("--light-preview") ? .aqua : .darkAqua, insertionSide: side
             )
             exit(0)
         }
@@ -98,9 +101,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         isStarted = true
         actions.openSettings = { [weak self] tab in self?.settingsWindow.show(tab: tab) }
         actions.createLayout = { [weak self] slots in self?.editor.createNew(from: slots) }
-        actions.createLayoutForGroup = { [weak self] group, screen in
+        actions.createLayoutForWindowSet = { [weak self] windowSet, screen in
             self?.editor.createNew { layout in
-                self?.stage.setLayout(.custom(layout.id), ofGroup: group, fallback: screen)
+                self?.stage.setLayout(.custom(layout.id), ofWindowSet: windowSet, fallback: screen)
             }
         }
         actions.openSearch = { [weak self] in self?.search.show() }
@@ -108,7 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.desktopPicker.show(desktop: desktop, from: strip)
         }
         actions.closeWindowSwitcher = { [weak self] strip in self?.desktopPicker.close(openedFrom: strip) }
-        actions.editGroup = { [weak self] group in self?.groupEditor.edit(group) }
+        actions.editWindowSet = { [weak self] windowSet in self?.windowSetEditor.edit(windowSet) }
         actions.openAppSets = { [weak self] desktop, title, screen in
             // メニューの項目から開くので、メニューが閉じ終わってから出す
             // （閉じる途中に出すと、メニューが閉じたときにキーウインドウでなくなり、すぐ閉じてしまう）
@@ -184,20 +187,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         case .toggleStrip:
             strips.toggle()
-        case .saveStageAsGroup:
-            if let screen = StageController.screenUnderPointer { stage.saveStageAsGroup(on: screen) }
-        case .recordScreenAsGroup:
-            if let screen = StageController.screenUnderPointer { stage.recordScreenAsGroup(on: screen) }
-        case .nextGroup:
-            stage.recallAdjacentGroup(forward: true)
-        case .previousGroup:
-            stage.recallAdjacentGroup(forward: false)
+        case .saveStageAsWindowSet:
+            if let screen = StageController.screenUnderPointer { stage.saveStageAsWindowSet(on: screen) }
+        case .recordScreenAsWindowSet:
+            if let screen = StageController.screenUnderPointer { stage.recordScreenAsWindowSet(on: screen) }
+        case .nextWindowSet:
+            stage.recallAdjacentWindowSet(forward: true)
+        case .previousWindowSet:
+            stage.recallAdjacentWindowSet(forward: false)
         case .nextWindow:
             stage.showAdjacentWindow(forward: true)
         case .previousWindow:
             stage.showAdjacentWindow(forward: false)
         default:
-            if let index = action.groupIndex { stage.recallGroup(at: index) }
+            if let index = action.windowSetIndex { stage.recallWindowSet(at: index) }
         }
     }
 

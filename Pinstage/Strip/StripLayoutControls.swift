@@ -79,7 +79,7 @@ struct LayoutChoiceItems: View {
 }
 
 /// グループを作るボタン（「グループ」の見出しの右の ＋。押すと、ステージを保存するか、見えている画面を記録するかを選ぶ）
-struct GroupAddButton: View {
+struct WindowSetAddButton: View {
     let stage: StageController
     let screen: NSScreen
 
@@ -87,15 +87,15 @@ struct GroupAddButton: View {
 
     var body: some View {
         Menu {
-            Button("ステージをグループとして保存") { stage.saveStageAsGroup(on: screen) }
+            Button("セットとして保存…") { stage.promptAndSaveStageAsWindowSet(on: screen) }
                 .disabled(isStageEmpty)
-            Button("見えている画面を記録") { stage.recordScreenAsGroup(on: screen) }
+            Button("見えている画面を記録") { stage.recordScreenAsWindowSet(on: screen) }
         } label: {
             StripIconLabel(systemName: "plus")
         }
         .stripMenuButton()
         .fixedSize()
-        .help("グループを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します")
-        .accessibilityLabel(Text("グループを作る"))
+        .help("ウインドウセットを作る: ステージのウインドウを保存するか、見えている画面を位置・大きさ・重なりごと記録します")
+        .accessibilityLabel(Text("ウインドウセットを作る"))
     }
 }

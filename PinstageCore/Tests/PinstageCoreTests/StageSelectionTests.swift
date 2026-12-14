@@ -197,23 +197,23 @@ struct RecentOrderTests {
 struct GroupNamingTests {
     @Test("使っていないいちばん小さい番号")
     func nextName() {
-        #expect(GroupNaming.nextName(prefix: .testGroup, existing: []) == "グループ 1")
-        #expect(GroupNaming.nextName(prefix: .testGroup, existing: ["グループ 1", "グループ 3"]) == "グループ 2")
+        #expect(SavedItemNaming.nextName(prefix: .testWindowSet, existing: []) == "グループ 1")
+        #expect(SavedItemNaming.nextName(prefix: .testWindowSet, existing: ["グループ 1", "グループ 3"]) == "グループ 2")
     }
 
     @Test("ほかの言語の頭で付いた名前の番号も、使っている番号として数える")
     func nextNameCountsOtherLanguages() {
-        let english = GroupNaming.Prefix(current: "Group", counted: ["グループ", "Group"])
-        #expect(GroupNaming.nextName(prefix: english, existing: ["グループ 1", "Group 2"]) == "Group 3")
-        #expect(GroupNaming.nextName(prefix: .testGroup, existing: ["Group 1"]) == "グループ 2")
+        let english = SavedItemNaming.Prefix(current: "Group", counted: ["グループ", "Group"])
+        #expect(SavedItemNaming.nextName(prefix: english, existing: ["グループ 1", "Group 2"]) == "Group 3")
+        #expect(SavedItemNaming.nextName(prefix: .testWindowSet, existing: ["Group 1"]) == "グループ 2")
         // 頭が違うだけの名前（「グループ1」「Groups 1」）は数えない
-        #expect(GroupNaming.nextName(prefix: english, existing: ["グループ1", "Groups 1"]) == "Group 1")
+        #expect(SavedItemNaming.nextName(prefix: english, existing: ["グループ1", "Groups 1"]) == "Group 1")
     }
 
     @Test("空白だけの名前は使わない")
     func normalized() {
-        #expect(GroupNaming.normalized("  開発 ") == "開発")
-        #expect(GroupNaming.normalized("   ") == nil)
+        #expect(SavedItemNaming.normalized("  開発 ") == "開発")
+        #expect(SavedItemNaming.normalized("   ") == nil)
     }
 }
 
@@ -544,8 +544,8 @@ struct DisplayAssignmentTests {
     }
 }
 
-extension GroupNaming.Prefix {
+extension SavedItemNaming.Prefix {
     /// テストで使う仮の名前の頭（アプリでは、画面の言語に訳したものを渡す）
-    static let testGroup = GroupNaming.Prefix(current: "グループ", counted: ["グループ", "Group"])
-    static let testLayout = GroupNaming.Prefix(current: "マイ型", counted: ["マイ型", "My Layout"])
+    static let testWindowSet = SavedItemNaming.Prefix(current: "グループ", counted: ["グループ", "Group"])
+    static let testLayout = SavedItemNaming.Prefix(current: "マイ型", counted: ["マイ型", "My Layout"])
 }

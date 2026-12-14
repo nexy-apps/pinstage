@@ -1,7 +1,33 @@
 import CoreGraphics
 
+/// 区切り線の両側では、同じ行番号でも所属先が違う。
+public struct StripDropTarget: Equatable, Sendable {
+    public enum BoundarySide: Equatable, Sendable { case previous, following }
+
+    public let index: Int
+    public let boundarySide: BoundarySide?
+
+    public init(index: Int, boundarySide: BoundarySide? = nil) {
+        self.index = index
+        self.boundarySide = boundarySide
+    }
+}
+
 /// ドラッグ中の判定と、ポインタについて動く見本の位置。座標は AppKit と同じ（左下が原点）。
 public enum StripDragGeometry {
+    /// 区切り線の枠は一覧の座標で測る。格子でも境目では上と下で判定する。
+    public static func dropTarget(at point: CGPoint, index: Int, boundaries: [Int: CGRect], horizontal: Bool) -> StripDropTarget {
+        let position = horizontal ? point.x : point.y
+        let boundary = boundaries.first { _, frame in
+            horizontal ? (frame.minX...frame.maxX).contains(position) : (frame.minY...frame.maxY).contains(position)
+        }
+        guard let (index, frame) = boundary ?? boundaries[index].map({ (index, $0) }) else {
+            return StripDropTarget(index: index)
+        }
+        let middle = horizontal ? frame.midX : frame.midY
+        return StripDropTarget(index: index, boundarySide: position < middle ? .previous : .following)
+    }
+
     /// 並べ替えのはみ出しを許す。ただし隣のディスプレイまで並べ替えの範囲にはしない。
     public static func isInReorderArea(
         pointer: CGPoint, strip: CGRect, display: CGRect, horizontal: Bool, tolerance: CGFloat

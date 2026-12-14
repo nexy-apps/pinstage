@@ -22,7 +22,7 @@ struct StripView: View {
             }
         }
         // グループへの出し入れで、ポインタとグループの行の位置を比べる座標
-        .coordinateSpace(.named(GroupDropTargets.space))
+        .coordinateSpace(.named(WindowSetDropTargets.space))
         .background {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(.regularMaterial)
@@ -61,7 +61,7 @@ struct StripView: View {
                 StripNotice.stageManager(compact: isIconOnly) { stage.dismissedStageManagerNotice = true }
             }
             WindowSection(stage: stage, thumbnails: thumbnails, strip: strip)
-            GroupSection(stage: stage, shortcuts: shortcuts, strip: strip, actions: actions)
+            WindowSetSection(stage: stage, shortcuts: shortcuts, strip: strip, actions: actions)
         }
         .padding(.horizontal, isIconOnly ? 6 : 10)
         .padding(.vertical, isIconOnly ? 8 : 10)
@@ -82,7 +82,7 @@ struct StripView: View {
             }
             BarDivider()
             WindowSection(stage: stage, thumbnails: thumbnails, strip: strip)
-            GroupSection(stage: stage, shortcuts: shortcuts, strip: strip, actions: actions)
+            WindowSetSection(stage: stage, shortcuts: shortcuts, strip: strip, actions: actions)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, StripRowSizing.barPadding)

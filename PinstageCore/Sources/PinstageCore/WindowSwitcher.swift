@@ -65,7 +65,7 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
     public var displaySize: DisplaySize = .small
     public var confirmation: Confirmation = .onModifierRelease
     /// 各デスクトップの欄の最下部に、グループを並べるか（初期値は並べる）
-    public var showsGroups = true
+    public var showsWindowSets = true
     /// 各デスクトップの欄の最下部に、登録したアプリの一覧をアイコンだけで並べるか（初期値は並べる）
     public var showsAppSets = true
 
@@ -76,7 +76,7 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
         appearance = defaults.string(forKey: "windowSwitcher.appearance").flatMap(Appearance.init(rawValue:)) ?? .icons
         displaySize = defaults.string(forKey: "windowSwitcher.displaySize").flatMap(DisplaySize.init(rawValue:)) ?? .small
         confirmation = defaults.string(forKey: "windowSwitcher.confirmation").flatMap(Confirmation.init(rawValue:)) ?? .onModifierRelease
-        showsGroups = defaults.object(forKey: "windowSwitcher.showsGroups") as? Bool ?? true
+        showsWindowSets = defaults.object(forKey: "windowSwitcher.showsGroups") as? Bool ?? true
         showsAppSets = defaults.object(forKey: "windowSwitcher.showsAppSets") as? Bool ?? true
     }
 
@@ -85,7 +85,7 @@ public struct WindowSwitcherSettings: Equatable, Sendable {
         defaults.set(appearance.rawValue, forKey: "windowSwitcher.appearance")
         defaults.set(displaySize.rawValue, forKey: "windowSwitcher.displaySize")
         defaults.set(confirmation.rawValue, forKey: "windowSwitcher.confirmation")
-        defaults.set(showsGroups, forKey: "windowSwitcher.showsGroups")
+        defaults.set(showsWindowSets, forKey: "windowSwitcher.showsGroups")
         defaults.set(showsAppSets, forKey: "windowSwitcher.showsAppSets")
     }
 }
@@ -174,9 +174,9 @@ public enum WindowSwitcherLayout {
     /// いちばん低い高さ（ウインドウが少なくても、見出しと案内が窮屈にならないように）
     public static let minimumOverviewHeight: CGFloat = 220
     /// デスクトップの欄の最下部に並べるグループ: ウインドウとの間・「グループ」の小見出しの高さと、その下の間
-    public static let groupBlockSpacing: CGFloat = 10
-    public static let groupTitleHeight: CGFloat = 16
-    public static let groupTitleSpacing: CGFloat = 6
+    public static let windowSetBlockSpacing: CGFloat = 10
+    public static let windowSetTitleHeight: CGFloat = 16
+    public static let windowSetTitleSpacing: CGFloat = 6
 
     /// デスクトップの欄の最下部に並べるアプリの一覧（アイコンだけの小さな札を 1 行に）: グループ・ウインドウとの間
     public static let appSetBlockSpacing: CGFloat = 8
@@ -193,10 +193,10 @@ public enum WindowSwitcherLayout {
     }
 
     /// グループ 1 つの高さ（中身のアイコンと名前を 1 行に並べる。見た目によらず同じ形）
-    public static func groupTileHeight(for size: DisplaySize) -> CGFloat { size.scaled(44) }
+    public static func windowSetTileHeight(for size: DisplaySize) -> CGFloat { size.scaled(44) }
 
     /// グループの格子の列の数（見た目によらず、グループのいちばん狭い幅で決める）
-    public static func groupColumns(size: DisplaySize = .medium, panelWidth: CGFloat, showsDisplayGroups: Bool = false) -> Int {
+    public static func windowSetColumns(size: DisplaySize = .medium, panelWidth: CGFloat, showsDisplayGroups: Bool = false) -> Int {
         let minimum = size.scaled(210)
         let usable = max(0, panelWidth - 2 * (inset + (showsDisplayGroups ? displayGroupInset : 0)))
         return max(1, Int((usable + tileSpacing) / (minimum + tileSpacing)))
@@ -245,21 +245,21 @@ public enum WindowSwitcherLayout {
     ///   - showsNotice: 画面収録の許可の案内を出すか
     ///   - showsFooter: 下に、選んでいるウインドウの名前・選んだ数を出すか
     ///   - showsDropBar: 下に、ドラッグで落とす先の帯（ステージ・グループ）を出すか
-    ///   - groupCounts: デスクトップごとの、欄の最下部に並べるグループの数（sectionCounts と同じ順。なければ 0）
-    ///   - groupColumns: グループの格子の列の数
+    ///   - windowSetCounts: デスクトップごとの、欄の最下部に並べるグループの数（sectionCounts と同じ順。なければ 0）
+    ///   - windowSetColumns: グループの格子の列の数
     ///   - appSetSections: デスクトップごとの、欄の最下部にアプリの一覧を並べるか（sectionCounts と同じ順。なければ並べない）
     public static func overviewHeight(
         for appearance: WindowSwitcherSettings.Appearance, size: DisplaySize = .medium, sectionCounts: [Int], titledSections: Bool,
         columns: Int, maximumHeight: CGFloat, displayGroupCount: Int = 0, showsNotice: Bool = false, showsFooter: Bool = true,
-        showsDropBar: Bool = false, groupCounts: [Int] = [], groupColumns: Int = 1, appSetSections: [Bool] = []
+        showsDropBar: Bool = false, windowSetCounts: [Int] = [], windowSetColumns: Int = 1, appSetSections: [Bool] = []
     ) -> CGFloat {
         var content = CGFloat(displayGroupCount) * (2 * displayGroupInset + displayTitleHeight + displayTitleSpacing)
         for (index, count) in sectionCounts.enumerated() {
             if index > 0 { content += sectionSpacing }
             if titledSections { content += sectionTitleHeight + sectionTitleSpacing }
             content += bodyHeight(for: appearance, size: size, count: count, columns: columns)
-            let groups = groupCounts.indices.contains(index) ? groupCounts[index] : 0
-            content += groupsHeight(size: size, count: groups, columns: groupColumns)
+            let windowSetCount = windowSetCounts.indices.contains(index) ? windowSetCounts[index] : 0
+            content += windowSetsHeight(size: size, count: windowSetCount, columns: windowSetColumns)
             content += appSetsHeight(size: size, shows: appSetSections.indices.contains(index) && appSetSections[index])
         }
         var height = inset * 2 + headerHeight + blockSpacing + content
@@ -283,11 +283,11 @@ public enum WindowSwitcherLayout {
     }
 
     /// デスクトップの欄の最下部のグループの高さ（ウインドウとの間・小見出しを含む。グループがなければ 0）
-    public static func groupsHeight(size: DisplaySize, count: Int, columns: Int) -> CGFloat {
+    public static func windowSetsHeight(size: DisplaySize, count: Int, columns: Int) -> CGFloat {
         guard count > 0 else { return 0 }
         let rows = (count + max(1, columns) - 1) / max(1, columns)
-        return groupBlockSpacing + groupTitleHeight + groupTitleSpacing
-            + CGFloat(rows) * groupTileHeight(for: size) + CGFloat(rows - 1) * tileSpacing
+        return windowSetBlockSpacing + windowSetTitleHeight + windowSetTitleSpacing
+            + CGFloat(rows) * windowSetTileHeight(for: size) + CGFloat(rows - 1) * tileSpacing
     }
 
     public static func columns(

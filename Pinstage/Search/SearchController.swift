@@ -6,7 +6,7 @@ import SwiftUI
 
 /// 検索で選べるもの
 enum SearchTarget: Hashable {
-    case group(UUID)
+    case windowSet(UUID)
     case window(AXUIElement)
 }
 
@@ -41,17 +41,17 @@ final class SearchModel {
 
     /// 絞り込んだ結果（グループ → ウインドウの順に渡し、合い方で並べ直す）
     var results: [SearchItem<SearchTarget>] {
-        let groups = stage.library.groups.map { group in
+        let windowSets = stage.library.windowSets.map { windowSet in
             SearchItem(
-                id: SearchTarget.group(group.id),
-                title: group.name,
-                subtitle: group.members.map { AppIcons.name(for: $0.bundleID) }.joined(separator: String(localized: "・"))
+                id: SearchTarget.windowSet(windowSet.id),
+                title: windowSet.name,
+                subtitle: windowSet.members.map { AppIcons.name(for: $0.bundleID) }.joined(separator: String(localized: "・"))
             )
         }
         let windows = stage.visibleWindows.map { window in
             SearchItem(id: SearchTarget.window(window.id), title: window.displayTitle, subtitle: window.appName)
         }
-        return SearchMatcher.results(query: query, items: groups + windows)
+        return SearchMatcher.results(query: query, items: windowSets + windows)
     }
 
     /// 選ぶ行を動かす（端で止める）
@@ -70,10 +70,10 @@ final class SearchModel {
         let target = results[index].id
         onClose()
         switch target {
-        case .group(let id):
-            guard let group = stage.library.group(id: id) else { return }
+        case .windowSet(let id):
+            guard let windowSet = stage.library.windowSet(id: id) else { return }
             let screen = self.screen
-            Task { await stage.recall(group, fallback: screen) }
+            Task { await stage.recall(windowSet, fallback: screen) }
         case .window(let id):
             guard let item = stage.item(for: id) else { return }
             if add {
