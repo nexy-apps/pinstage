@@ -307,15 +307,7 @@ private struct WindowRow: View {
                 layout: reorderLayout,
                 // 同じアプリをまとめているとき、ほかのアプリの間へドラッグしている間は、同じアプリの行も一緒に動かす
                 cluster: stage.stripSettings.groupsSameApp ? join.cluster : nil,
-                // 同じアプリをまとめているときは、ほかのアプリのまとまりの中には入れられない
-                canDrop: { dropAction(for: $0, rows: strip.rows) != nil },
-                clusterForTarget: { target in
-                    switch dropAction(for: target, rows: strip.rows) {
-                    case .app: join.cluster
-                    case .windowInApp: nil
-                    default: stage.stripSettings.groupsSameApp ? join.cluster : nil
-                    }
-                },
+                evaluateDrop: evaluateDrop,
                 reorder: reorder,
                 strip: strip,
                 onTap: handleClick,
@@ -486,6 +478,15 @@ private struct WindowRow: View {
         if action == .window, stage.stripSettings.groupsSameApp,
            !ListReorder.canDrop(at: target.index, keys: rows.map(\.appKey), cluster: join.cluster) { return nil }
         return action
+    }
+
+    private func evaluateDrop(_ target: StripDropTarget) -> (allowed: Bool, followers: ClosedRange<Int>?) {
+        let action = dropAction(for: target, rows: strip.rows)
+        return switch action {
+        case .app: (true, join.cluster)
+        case .windowInApp: (true, nil)
+        case .window, nil: (action != nil, stage.stripSettings.groupsSameApp ? join.cluster : nil)
+        }
     }
 
     private func moveWithinStrip(to target: StripDropTarget) {

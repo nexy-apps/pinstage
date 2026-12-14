@@ -195,9 +195,8 @@ struct ReorderDrag: ViewModifier {
     var layout: ReorderLayout = .rows
     /// 同じアプリの行の番号の範囲（同じアプリをまとめているときだけ）。ドラッグしている間は、範囲の行も一緒に動かす
     var cluster: ClosedRange<Int>?
-    /// その位置に落とせるか（落とせない位置には線を出さず、離しても動かさない。nil ならどこでも落とせる）
-    var canDrop: ((StripDropTarget) -> Bool)?
-    var clusterForTarget: ((StripDropTarget) -> ClosedRange<Int>?)?
+    /// ドロップできるかと、一緒に動く行を同じ判定で決める。
+    var evaluateDrop: ((StripDropTarget) -> (allowed: Bool, followers: ClosedRange<Int>?))?
     let reorder: ReorderState
     let strip: StripController
     let onTap: () -> Void
@@ -287,9 +286,10 @@ struct ReorderDrag: ViewModifier {
             trace("ウインドウセットの上")
         } else if isPointerInStrip(pointer) {
             let destination = reorder.dropTarget(for: value.location, layout: layout, count: count)
-            let target = allowedTarget(destination)
+            let evaluation = dropEvaluation(for: destination)
+            let target = evaluation.allowed ? destination : nil
             reorder.setTarget(target)
-            if let clusterForTarget { followers = clusterForTarget(destination) }
+            followers = evaluation.followers
             trace(target == nil ? "落とせない位置 \(destination.index)" : "線 \(destination.index)")
         } else {
             reorder.setDropIndex(nil)
@@ -298,9 +298,12 @@ struct ReorderDrag: ViewModifier {
         reorder.drag(index, with: followers, offset: value.translation)
     }
 
+    private func dropEvaluation(for destination: StripDropTarget) -> (allowed: Bool, followers: ClosedRange<Int>?) {
+        evaluateDrop?(destination) ?? (!ListReorder.isNoOp(from: index, dropIndex: destination.index), cluster)
+    }
+
     private func allowedTarget(_ destination: StripDropTarget) -> StripDropTarget? {
-        let allowed = canDrop?(destination) ?? !ListReorder.isNoOp(from: index, dropIndex: destination.index)
-        return allowed ? destination : nil
+        dropEvaluation(for: destination).allowed ? destination : nil
     }
 
     /// 離した: グループの上なら入れる・別のディスプレイのウインドウバーなら移す・ウインドウバーの外ならステージに足す・線の位置なら並べ替える
