@@ -52,7 +52,7 @@ struct RowJoin {
     /// アイコンの格子は、複数の列なら横につなぎ、行の右端で次の行へ折り返す（枠は端で開いたままにして、続いていることを見せる）。1 列なら縦につなぐ
     /// - Parameters:
     ///   - gap: 格子のタイルの間（つなぐタイルの間は、枠をこの分だけ伸ばす）
-    init(index: Int, apps: [String], arrangement: Arrangement, gap: CGFloat) {
+    init(index: Int, apps: [String], arrangement: Arrangement, gap: CGFloat, gridStart: Int = 0) {
         switch arrangement {
         case .vertical:
             self.init(index: index, apps: apps, axis: .vertical)
@@ -60,7 +60,7 @@ struct RowJoin {
             self.init(index: index, apps: apps, axis: .horizontal)
         case .grid(let columns):
             self.init(index: index, apps: apps, axis: columns > 1 ? .horizontal : .vertical)
-            bridge = next && !StripRowSizing.isLineEnd(index, columns: columns) ? gap : 0
+            bridge = next && !StripRowSizing.isLineEnd(index - gridStart, columns: columns) ? gap : 0
         }
     }
 

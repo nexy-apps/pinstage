@@ -34,6 +34,8 @@ enum StripPreview {
         case desktopButtons
         /// 2 つのディスプレイの個別ボタンを、メインのバーにまとめて出す
         case desktopDisplayGroups
+        /// 固定順のアプリグループと未登録のアプリが並ぶ
+        case appOrder
 
         var desktopPreview: StageController.PreviewDesktops {
             switch self {
@@ -135,7 +137,11 @@ enum StripPreview {
             CustomLayout(name: "重ねた形", slots: [UnitRect(x: 0, y: 0, width: 0.6, height: 0.7), UnitRect(x: 0.3, y: 0.25, width: 0.7, height: 0.75), UnitRect(x: 0.1, y: 0.5, width: 0.4, height: 0.4)]),
         ]
         let isDesktopPicker = [Screen.desktopPicker, .desktopOverview, .desktopOverviewIcons, .desktopOverviewThumbnails].contains(screen)
-        let scenario: Scenario = screen == .desktopDisplayGroups ? .desktopDisplayGroups : isDesktopPicker ? .desktopList : .normal
+        let scenario: Scenario = switch screen {
+        case .desktopDisplayGroups: .desktopDisplayGroups
+        case .strip: .appOrder
+        default: isDesktopPicker ? .desktopList : .normal
+        }
         withSample(scenario: scenario, customLayouts: layouts) { sample in
             let stage = sample.stage
             switch screen {
@@ -202,6 +208,13 @@ enum StripPreview {
             stage.stripSettings.desktopButtons = .menuAndButtons
         }
         if scenario.desktopPreview == .multipleDisplays { stage.stripSettings.displays = .mainOnly }
+        if scenario == .appOrder {
+            let files = stage.stripAppOrder.addGroup(name: "ファイル管理")
+            let communication = stage.stripAppOrder.addGroup(name: "連絡")
+            stage.stripAppOrder.move("com.apple.finder", to: .group(files), at: .last)
+            stage.stripAppOrder.move("com.apple.mail", to: .group(communication), at: .last)
+            stage.stripAppOrder.move("com.apple.Safari", to: .group(communication), at: .last)
+        }
         let apps: [(path: String, name: String, title: String)] = [
             ("/Applications/Safari.app", "Safari", "Pinstage の README - GitHub"),
             ("/System/Applications/Mail.app", "メール", "受信 – iCloud"),

@@ -3831,6 +3831,16 @@
         }
       }
     },
+    "未登録" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unregistered"
+          }
+        }
+      }
+    },
     "枠の番号の順に、グループのウインドウを当てはめます（大きい番号ほど前面）。枠より多いウインドウは、少しずつずらして重ねます。" : {
       "localizations" : {
         "en" : {

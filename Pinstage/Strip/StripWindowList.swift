@@ -47,7 +47,8 @@ struct WindowSection: View {
     /// 上下に出したとき: ウインドウを横に並べる（多いときは横にスクロール）
     @ViewBuilder
     private var bar: some View {
-        let rows = strip.rows
+        let content = WindowStripSections(strip.windowSections)
+        let rows = content.rows
         let kind = strip.rowKind
         let spacing = StripRowSizing.spacing(kind: kind)
         // 一覧は、ブラウザの横のタブのように、使える幅（両端の余白を除いた分）を同じ幅で分ける
@@ -55,7 +56,13 @@ struct WindowSection: View {
         ScrollView(.horizontal) {
             // 行の間は、行ごとに空ける（同じアプリのウインドウは詰めてつなぐ）
             HStack(spacing: 0) {
-                rowViews(rows, rowHeight: StripRowSizing.barRowHeight(kind: kind), width: itemWidth, arrangement: .horizontal, spacing: spacing)
+                ForEach(content.sections) { section in
+                    if section.range.lowerBound > 0 { sectionDivider(section, horizontal: true) }
+                    HStack(spacing: 0) {
+                        rowViews(rows, in: section.range, rowHeight: StripRowSizing.barRowHeight(kind: kind),
+                                 width: itemWidth, arrangement: .horizontal, spacing: spacing)
+                    }
+                }
                 if rows.isEmpty, stage.isTrusted {
                     emptyMessage
                         .padding(.horizontal, 6)
@@ -77,7 +84,8 @@ struct WindowSection: View {
     @ViewBuilder
     private var column: some View {
         // このウインドウバーが置かれたデスクトップの一覧で並べる（ほかのデスクトップに切り替えている間も、この一覧のまま。数で区切らず、多いときはスクロール）
-        let rows = strip.rows
+        let content = WindowStripSections(strip.windowSections)
+        let rows = content.rows
         let isIconOnly = strip.isCompact
         VStack(alignment: .leading, spacing: 6) {
             if !isIconOnly {
@@ -93,27 +101,27 @@ struct WindowSection: View {
             // アイコンだけのときの格子（ストリップの幅に入るだけ並べる。狭めると 1 列になる）。
             // 同じアプリのアイコンを枠でつなぐのに折り返しの位置が要るので、列の数は自分で決める（決まりは PinstageCore の StripRowSizing.gridLayout）
             let grid = StripRowSizing.gridLayout(width: listWidth, tileWidth: kind.size.tileWidth, spacing: spacing, sideMargin: Self.dropMargin)
+            let arrangement: RowJoin.Arrangement = tiles ? .grid(columns: grid.columns) : .vertical
             ScrollView {
                 VStack(spacing: 0) {
-                    if tiles {
-                        let arrangement = RowJoin.Arrangement.grid(columns: grid.columns)
-                        // LazyVGrid にしない（出入りの動きの途中のタイルが残り、間が空いたり枠が欠けたりするため。TileGrid のコメント）
-                        TileGrid(columns: grid.columns, spacing: spacing) {
-                            rowViews(rows, rowHeight: rowHeight, arrangement: arrangement, spacing: spacing)
+                    ForEach(content.sections) { section in
+                        if section.range.lowerBound > 0 { sectionDivider(section, horizontal: false) }
+                        if tiles {
+                            // まとまりごとに新しい行から始め、間に幅いっぱいの区切り線を置く。
+                            TileGrid(columns: grid.columns, spacing: spacing) {
+                                rowViews(rows, in: section.range, rowHeight: rowHeight, arrangement: arrangement, spacing: spacing)
+                            }
+                        } else {
+                            VStack(spacing: 0) {
+                                rowViews(rows, in: section.range, rowHeight: rowHeight, arrangement: arrangement, spacing: spacing)
+                            }
                         }
-                        .modifier(reorderList(rows, layout: ReorderLayout(arrangement)))
-                    } else {
-                        // 行の間は、行ごとに空ける（同じアプリのウインドウは詰めてつなぐ）。
-                        // 上下の帯の HStack と同じく、中身をすべて並べる（LazyVStack にしない。TileGrid のコメント）
-                        VStack(spacing: 0) {
-                            rowViews(rows, rowHeight: rowHeight, arrangement: .vertical, spacing: spacing)
-                        }
-                        .modifier(reorderList(rows, layout: .rows))
                     }
                     if rows.isEmpty, stage.isTrusted, !isIconOnly {
                         emptyMessage
                     }
                 }
+                .modifier(reorderList(rows, layout: ReorderLayout(arrangement)))
                 .animation(listAnimation, value: rows.map(\.id))
             }
             .scrollIndicators(.never)
@@ -133,27 +141,76 @@ struct WindowSection: View {
         ReorderList(reorder: reorder, space: ReorderState.windowSpace, keys: rows.map(\.appKey), layout: layout, margin: Self.dropMargin)
     }
 
+    private func sectionDivider(_ section: WindowStripSections.Span, horizontal: Bool) -> some View {
+        let showsLabel = section.id == .unregistered
+        return Group {
+            if horizontal {
+                HStack(spacing: 4) {
+                    Rectangle().fill(.secondary.opacity(0.5)).frame(width: 1).padding(.vertical, 4)
+                    if showsLabel { Text("未登録").font(.caption2).foregroundStyle(.secondary).fixedSize() }
+                }
+                .padding(.horizontal, 5)
+            } else if showsLabel && strip.isCompact {
+                VStack(spacing: 2) {
+                    Rectangle().fill(.secondary.opacity(0.5)).frame(height: 1)
+                    Text("未登録").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .padding(.horizontal, 1)
+                .padding(.vertical, 4)
+            } else {
+                HStack(spacing: 4) {
+                    if showsLabel { Text("未登録").font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
+                    Rectangle().fill(.secondary.opacity(0.5)).frame(height: 1)
+                }
+                .frame(minHeight: 11)
+                .padding(.horizontal, 3)
+                .padding(.vertical, showsLabel ? 4 : 1)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
     /// ウインドウの行（アイコンの並びでも、一覧でも同じ行。rowHeight が 0 なら、中身の高さのまま）
     /// - Parameters:
     ///   - width: 横長の帯に並べるときの、1 つ分の幅（縦に並べるときは nil で、幅いっぱい）
     ///   - arrangement: 並べ方（となり合った同じアプリのウインドウを、1 つの枠につなぐ向きが決まる）
     ///   - spacing: 行の間（一覧・帯では、つながない行の間はこの幅、つなぐ行の間は RowJoin.spacing。格子では、タイルの間）
-    private func rowViews(_ rows: [WindowItem], rowHeight: CGFloat, width: CGFloat? = nil, arrangement: RowJoin.Arrangement, spacing: CGFloat) -> some View {
+    private func rowViews(_ rows: [WindowItem], in range: Range<Int>, rowHeight: CGFloat, width: CGFloat? = nil, arrangement: RowJoin.Arrangement, spacing: CGFloat) -> some View {
         let apps = rows.map(\.appKey)
         // 格子は、行の間を格子が空ける（行ごとには空けない）
         let isGrid = if case .grid = arrangement { true } else { false }
-        return ForEach(Array(rows.enumerated()), id: \.element.id) { index, item in
-            let join = RowJoin(index: index, apps: apps, arrangement: arrangement, gap: spacing)
+        return ForEach(Array(rows.enumerated())[range], id: \.element.id) { index, item in
+            let join = RowJoin(index: index, apps: apps, arrangement: arrangement, gap: spacing, gridStart: range.lowerBound)
             WindowRow(
                 item: item, index: index, count: rows.count, rowHeight: rowHeight, fixedWidth: width, join: join,
                 reorderLayout: ReorderLayout(arrangement), reorder: reorder, stage: stage, thumbnails: thumbnails, strip: strip
             )
             // 行の前の間（最初の行は空けない。同じアプリの前の行との間は、まとまりの枠の中で空ける）
-            .padding(join.axis == .horizontal ? .leading : .top, index == 0 || isGrid || join.previous ? 0 : spacing)
+            .padding(join.axis == .horizontal ? .leading : .top, index == range.lowerBound || isGrid || join.previous ? 0 : spacing)
             // 開いたウインドウは、その位置で広がって現れ、閉じたウインドウは縮んで消える
             .transition(Self.rowTransition(horizontal: arrangement == .horizontal))
             // ドラッグで動いている行は、ほかの行より手前に描く（いちばん外側に付ける。内側に付けると効かない）
             .zIndex(reorder.isMoving(index) ? 1 : 0)
+        }
+    }
+}
+
+/// 表示上のまとまりと、ドラッグで使う一覧全体の行番号を対応づける。
+private struct WindowStripSections {
+    struct Span: Identifiable {
+        let id: StripAppOrder.Section
+        let range: Range<Int>
+    }
+
+    private(set) var rows: [WindowItem] = []
+    private(set) var sections: [Span] = []
+
+    init(_ source: [(section: StripAppOrder.Section, windows: [WindowItem])]) {
+        for (section, windows) in source {
+            let start = rows.count
+            rows.append(contentsOf: windows)
+            sections.append(Span(id: section, range: start..<rows.count))
         }
     }
 }
