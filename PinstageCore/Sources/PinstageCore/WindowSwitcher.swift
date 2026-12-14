@@ -178,7 +178,9 @@ public enum WindowSwitcherLayout {
     public static let appGroupTitleHeight: CGFloat = 16
     public static let appGroupTitleSpacing: CGFloat = 4
     public static let appGroupSpacing: CGFloat = 8
-    public static let unregisteredDividerHeight: CGFloat = 16
+    public static let unregisteredDividerHeight: CGFloat = 14
+    /// 横並びで同じ行に未登録を置くときの、縦の点線仕切りの幅
+    public static let unregisteredSeparatorWidth: CGFloat = 14
 
     /// 1 つのデスクトップ内のアプリグループ／未所属／未登録のまとまり（高さ計算用）
     public struct AppGroupBlock: Equatable, Sendable {
@@ -190,6 +192,25 @@ public enum WindowSwitcherLayout {
             self.count = count
             self.isFramedGroup = isFramedGroup
             self.hasDivider = hasDivider
+        }
+    }
+
+    /// アイコン・サムネイル表示で、未登録ブロックを同じ行に横並びするか、次の行へ折り返すかの配置結果
+    public struct FlowPlacement: Equatable, Sendable {
+        public let tileWidth: CGFloat
+        /// 各ブロックが同じ行の続きに収まるか（true なら左に縦点線、false なら改行して上に横点線）
+        public let inlineUnregistered: Bool
+        /// 未登録ブロックより前にグループ枠（見出し付き）があるか（横並び時にアイコン高さを揃えるため）
+        public let alignsToGroupHeader: Bool
+        /// 各ブロックの列数と幅
+        public let blockMetrics: [(columns: Int, width: CGFloat)]
+
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.tileWidth == rhs.tileWidth
+                && lhs.inlineUnregistered == rhs.inlineUnregistered
+                && lhs.alignsToGroupHeader == rhs.alignsToGroupHeader
+                && lhs.blockMetrics.count == rhs.blockMetrics.count
+                && zip(lhs.blockMetrics, rhs.blockMetrics).allSatisfy { $0.columns == $1.columns && $0.width == $1.width }
         }
     }
 
@@ -272,13 +293,64 @@ public enum WindowSwitcherLayout {
 
     /// アイコン・サムネイル表示で、1 つのアプリグループ枠に横に並べる列数と枠の幅
     public static func appGroupMetrics(
-        count: Int, tileWidth: CGFloat, availableWidth: CGFloat
+        count: Int, tileWidth: CGFloat, availableWidth: CGFloat, framed: Bool = true
     ) -> (columns: Int, width: CGFloat) {
-        let maxInner = max(tileWidth, availableWidth - 2 * appGroupInset)
+        let padding = framed ? 2 * appGroupInset : 0
+        let maxInner = max(tileWidth, availableWidth - padding)
         let maxColumns = max(1, Int((maxInner + tileSpacing) / (tileWidth + tileSpacing)))
         let cols = min(max(1, count), maxColumns)
-        let width = min(availableWidth, CGFloat(cols) * tileWidth + CGFloat(cols - 1) * tileSpacing + 2 * appGroupInset)
-        return (cols, max(width, tileWidth + 2 * appGroupInset))
+        let width = min(availableWidth, CGFloat(cols) * tileWidth + CGFloat(cols - 1) * tileSpacing + padding)
+        return (cols, max(width, tileWidth + padding))
+    }
+
+    /// アイコン・サムネイル表示のフロー配置（未登録ブロックが同じ行に収まるか、改行されるかをビューと高さ計算で共有する）
+    public static func flowPlacement(
+        blocks: [AppGroupBlock], columns: Int, availableWidth: CGFloat
+    ) -> FlowPlacement {
+        let count = max(1, columns)
+        let tileW = max(40, ((availableWidth - CGFloat(count - 1) * tileSpacing) / CGFloat(count)).rounded(.down))
+        let hasFramed = blocks.contains(where: \.isFramedGroup)
+        var rowWidth: CGFloat = 0
+        var hasInRow = false
+        var rowHasFramed = false
+        var inlineUnregistered = false
+        var alignsToGroupHeader = false
+        var metrics: [(columns: Int, width: CGFloat)] = []
+
+        for block in blocks {
+            let m = appGroupMetrics(count: block.count, tileWidth: tileW, availableWidth: availableWidth, framed: block.isFramedGroup)
+            if block.hasDivider {
+                let needed = unregisteredSeparatorWidth + appGroupSpacing + m.width
+                if hasInRow && rowWidth + appGroupSpacing + needed <= availableWidth + 0.5 {
+                    inlineUnregistered = true
+                    alignsToGroupHeader = rowHasFramed
+                    rowWidth += appGroupSpacing + needed
+                } else {
+                    inlineUnregistered = false
+                    alignsToGroupHeader = false
+                    rowWidth = m.width
+                    rowHasFramed = false
+                }
+                hasInRow = true
+                metrics.append(m)
+            } else {
+                if hasInRow && rowWidth + appGroupSpacing + m.width > availableWidth + 0.5 {
+                    rowWidth = 0
+                    hasInRow = false
+                    rowHasFramed = false
+                }
+                rowWidth = hasInRow ? rowWidth + appGroupSpacing + m.width : m.width
+                hasInRow = true
+                if block.isFramedGroup { rowHasFramed = true }
+                metrics.append(m)
+            }
+        }
+        return FlowPlacement(
+            tileWidth: tileW,
+            inlineUnregistered: inlineUnregistered,
+            alignsToGroupHeader: hasFramed && alignsToGroupHeader,
+            blockMetrics: metrics
+        )
     }
 
     /// 切り替え画面の高さ。中身（見出し・各デスクトップの見出しと行・下の名前・案内）に合わせ、
@@ -334,8 +406,7 @@ public enum WindowSwitcherLayout {
     ) -> CGFloat {
         // アイコン・サムネイルで横幅が与えられたときは、グループ枠・未所属・未登録を中身に合わせた幅で横に並べて折り返す
         if appearance != .list, availableWidth > 0 {
-            let count = max(1, columns)
-            let tileW = max(40, ((availableWidth - CGFloat(count - 1) * tileSpacing) / CGFloat(count)).rounded(.down))
+            let placement = flowPlacement(blocks: blocks, columns: columns, availableWidth: availableWidth)
             var total: CGFloat = 0
             var rowWidth: CGFloat = 0
             var rowHeight: CGFloat = 0
@@ -350,16 +421,34 @@ public enum WindowSwitcherLayout {
                 rowHeight = 0
                 hasFlowRow = false
             }
-            for block in blocks {
-                let metrics = appGroupMetrics(count: block.count, tileWidth: tileW, availableWidth: availableWidth)
-                let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: metrics.columns)
-                let cardHeight = 2 * appGroupInset + appGroupTitleHeight + appGroupTitleSpacing + inner
-                if hasFlowRow && rowWidth + appGroupSpacing + metrics.width > availableWidth + 0.5 {
-                    flushFlowRow()
+            for (index, block) in blocks.enumerated() {
+                let metrics = placement.blockMetrics[index]
+                if block.hasDivider {
+                    if placement.inlineUnregistered {
+                        let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: metrics.columns)
+                        let headerOffset = placement.alignsToGroupHeader ? (appGroupInset + appGroupTitleHeight + appGroupTitleSpacing) : 0
+                        let h = headerOffset + inner + (placement.alignsToGroupHeader ? appGroupInset : 0)
+                        rowWidth += appGroupSpacing + unregisteredSeparatorWidth + appGroupSpacing + metrics.width
+                        rowHeight = max(rowHeight, h)
+                    } else {
+                        flushFlowRow()
+                        if hasOutput { total += appGroupSpacing }
+                        total += unregisteredDividerHeight + appGroupTitleSpacing
+                        total += bodyHeight(for: appearance, size: size, count: block.count, columns: columns)
+                        hasOutput = true
+                    }
+                } else {
+                    let inner = bodyHeight(for: appearance, size: size, count: block.count, columns: metrics.columns)
+                    let cardHeight = block.isFramedGroup
+                        ? 2 * appGroupInset + appGroupTitleHeight + appGroupTitleSpacing + inner
+                        : inner
+                    if hasFlowRow && rowWidth + appGroupSpacing + metrics.width > availableWidth + 0.5 {
+                        flushFlowRow()
+                    }
+                    rowWidth = hasFlowRow ? rowWidth + appGroupSpacing + metrics.width : metrics.width
+                    rowHeight = max(rowHeight, cardHeight)
+                    hasFlowRow = true
                 }
-                rowWidth = hasFlowRow ? rowWidth + appGroupSpacing + metrics.width : metrics.width
-                rowHeight = max(rowHeight, cardHeight)
-                hasFlowRow = true
             }
             flushFlowRow()
             return total

@@ -331,5 +331,12 @@ struct WindowSwitcherTests {
             appGroupBlocks: withUnregisteredBlocks, availableWidth: 820
         )
         #expect(oneRow < wrapped)
+
+        let inlinePlacement = Layout.flowPlacement(blocks: withUnregisteredBlocks[0], columns: 10, availableWidth: 1120)
+        #expect(inlinePlacement.inlineUnregistered)
+        #expect(inlinePlacement.alignsToGroupHeader)
+        let wrappedPlacement = Layout.flowPlacement(blocks: withUnregisteredBlocks[0], columns: 8, availableWidth: 820)
+        #expect(!wrappedPlacement.inlineUnregistered)
+        #expect(!wrappedPlacement.alignsToGroupHeader)
     }
 }

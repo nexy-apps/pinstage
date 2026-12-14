@@ -3861,26 +3861,6 @@
         }
       }
     },
-    "未登録" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unregistered"
-          }
-        }
-      }
-    },
-    "未登録（短い表示）" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unfixed"
-          }
-        }
-      }
-    },
     "枠の番号の順に、ウインドウセットのウインドウを当てはめます（大きい番号ほど前面）。枠より多いウインドウは、少しずつずらして重ねます。" : {
       "localizations" : {
         "en" : {
@@ -4747,6 +4727,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drop on a group or window to reorder, or on Stage / a Window Set · Esc to cancel"
+          }
+        }
+      }
+    },
+    "未固定" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfixed"
+          }
+        }
+      }
+    },
+    "並び順が未固定のアプリ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps without a fixed order"
           }
         }
       }

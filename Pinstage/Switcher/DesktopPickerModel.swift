@@ -820,7 +820,7 @@ final class DesktopPickerModel {
             case .ungrouped:
                 return DesktopPickerAppGroup(id: span.section, title: nil, isFramedGroup: false, hasDivider: false, windows: span.windows)
             case .unregistered:
-                return DesktopPickerAppGroup(id: span.section, title: String(localized: "未登録"),
+                return DesktopPickerAppGroup(id: span.section, title: nil,
                                              isFramedGroup: false, hasDivider: index > 0, windows: span.windows)
             }
         }

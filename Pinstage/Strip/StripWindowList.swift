@@ -523,33 +523,41 @@ struct WindowSection: View {
     }
 
     private func sectionDivider(_ section: WindowStripSections.Span, horizontal: Bool) -> some View {
-        let showsLabel = section.id == .unregistered
+        let isDragging = reorder.draggedIndex != nil
+        let lineColor = isDragging ? Color.accentColor.opacity(0.75) : Color.secondary.opacity(0.45)
+        let stroke = StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 3])
         return Group {
             if horizontal {
-                HStack(spacing: 4) {
-                    Rectangle().fill(.secondary.opacity(0.5)).frame(width: 1).padding(.vertical, 4)
-                    if showsLabel { Text("未登録").font(.caption2).foregroundStyle(.secondary).fixedSize() }
-                }
-                .padding(.horizontal, 5)
-            } else if showsLabel && strip.isCompact {
-                VStack(spacing: 2) {
-                    Rectangle().fill(.secondary.opacity(0.5)).frame(height: 1)
-                    Text(LocalizedStringResource("未登録（短い表示）", defaultValue: "未登録"))
-                        .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                .padding(.horizontal, 1)
-                .padding(.vertical, 4)
+                DashedDividerLine(horizontal: false)
+                    .stroke(lineColor, style: stroke)
+                    .frame(width: 2)
+                    .padding(.vertical, 6)
+                    .padding(.horizontal, 5)
+            } else if strip.isCompact {
+                DashedDividerLine(horizontal: true)
+                    .stroke(lineColor, style: stroke)
+                    .frame(height: 2)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 5)
             } else {
-                HStack(spacing: 4) {
-                    if showsLabel { Text("未登録").font(.caption2).foregroundStyle(.secondary).lineLimit(1) }
-                    Rectangle().fill(.secondary.opacity(0.5)).frame(height: 1)
+                HStack(spacing: 5) {
+                    if isDragging {
+                        Text("未固定")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.accentColor)
+                            .lineLimit(1)
+                    }
+                    DashedDividerLine(horizontal: true)
+                        .stroke(lineColor, style: stroke)
+                        .frame(height: 2)
                 }
-                .frame(minHeight: 11)
-                .padding(.horizontal, 3)
-                .padding(.vertical, showsLabel ? 4 : 1)
+                .frame(minHeight: 13)
+                .padding(.horizontal, 4)
+                .padding(.vertical, 3)
             }
         }
+        .contentShape(Rectangle())
+        .help("並び順が未固定のアプリ")
         // 境目の線は区切りのビューに直接重ね、スクロールや横のタブ幅が変わっても一緒に動かす。
         .overlay {
             if let target = reorder.target, target.index == section.range.lowerBound, let side = target.boundarySide {
@@ -568,7 +576,7 @@ struct WindowSection: View {
                 }
             }
         }
-        .allowsHitTesting(false)
+        .allowsHitTesting(!isDragging)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
             reorder.boundaryFrames[section.id] = $0
             reorder.refreshLocalTarget?()
@@ -998,6 +1006,23 @@ private struct WindowRow: View {
         case .toggleMaximized: stage.toggleMaximized(item, on: strip.screen)
         case .none: break
         }
+    }
+}
+
+/// 固定順と未固定の境目に引く 1 本の点線（ウインドウバーとウインドウスイッチャーで共有）
+nonisolated struct DashedDividerLine: Shape {
+    let horizontal: Bool
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        if horizontal {
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        } else {
+            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        }
+        return path
     }
 }
 

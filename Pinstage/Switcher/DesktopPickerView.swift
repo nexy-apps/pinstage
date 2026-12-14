@@ -374,46 +374,117 @@ struct DesktopPickerView: View {
                 ForEach(section.appGroups) { group in
                     appGroupBlock(
                         group, in: section, visibleGroupIDs: visibleGroupIDs,
-                        selection: selection, flowMetrics: nil
+                        selection: selection, flowMetrics: nil, alignsToGroupHeader: false
                     )
                 }
             }
         } else {
             let available = model.availableWidth > 0 ? model.availableWidth : 640
-            let colCount = max(1, model.columns)
-            let tileW = max(40, ((available - CGFloat(colCount - 1) * Layout.tileSpacing) / CGFloat(colCount)).rounded(.down))
-            // グループ枠・未所属・未登録すべてを横並びにし、横幅に収まりきらないときだけ次の行へ折り返す
-            AppGroupFlowLayout(spacing: Layout.appGroupSpacing) {
-                ForEach(section.appGroups) { group in
-                    let metrics = Layout.appGroupMetrics(
-                        count: group.windows.count, tileWidth: tileW, availableWidth: available
-                    )
-                    appGroupBlock(
-                        group, in: section, visibleGroupIDs: visibleGroupIDs,
-                        selection: selection, flowMetrics: (tileW, metrics.columns, metrics.width)
-                    )
+            let layoutBlocks = section.appGroups.map {
+                Layout.AppGroupBlock(count: $0.windows.count, isFramedGroup: $0.isFramedGroup, hasDivider: $0.hasDivider)
+            }
+            let placement = Layout.flowPlacement(blocks: layoutBlocks, columns: model.columns, availableWidth: available)
+            let tileW = placement.tileWidth
+            let tileH = Layout.tileHeight(for: model.appearance, size: model.displaySize)
+            let inlineGroups = placement.inlineUnregistered
+                ? section.appGroups
+                : section.appGroups.filter { !$0.hasDivider }
+            let wrappedUnregistered = placement.inlineUnregistered
+                ? []
+                : section.appGroups.filter(\.hasDivider)
+
+            VStack(alignment: .leading, spacing: Layout.appGroupSpacing) {
+                if !inlineGroups.isEmpty {
+                    AppGroupFlowLayout(spacing: Layout.appGroupSpacing) {
+                        ForEach(inlineGroups) { group in
+                            let metrics = Layout.appGroupMetrics(
+                                count: group.windows.count, tileWidth: tileW,
+                                availableWidth: available, framed: group.isFramedGroup
+                            )
+                            if group.hasDivider {
+                                verticalUnregisteredSeparator(
+                                    tileHeight: tileH, alignsToGroupHeader: placement.alignsToGroupHeader
+                                )
+                            }
+                            appGroupBlock(
+                                group, in: section, visibleGroupIDs: visibleGroupIDs,
+                                selection: selection, flowMetrics: (tileW, metrics.columns, metrics.width),
+                                alignsToGroupHeader: placement.alignsToGroupHeader
+                            )
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                ForEach(wrappedUnregistered) { group in
+                    VStack(alignment: .leading, spacing: Layout.appGroupTitleSpacing) {
+                        horizontalUnregisteredDivider
+                        windowItems(group.windows, in: section, selection: selection)
+                    }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// 縦積み・改行時の未登録区切り（普段は静かな横点線のみ、ドラッグ中だけ「未固定」ガイドを表示）
+    private var horizontalUnregisteredDivider: some View {
+        let isDragging = model.isDragging
+        let lineColor = isDragging ? Color.accentColor.opacity(0.75) : Color.secondary.opacity(0.45)
+        return HStack(spacing: 6) {
+            if isDragging {
+                Text("未固定")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .lineLimit(1)
+            }
+            DashedDividerLine(horizontal: true)
+                .stroke(lineColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 3]))
+                .frame(height: 2)
+        }
+        .frame(height: Layout.unregisteredDividerHeight)
+        .contentShape(Rectangle())
+        .help("並び順が未固定のアプリ")
+    }
+
+    /// 横並びで同じ行に未登録を置くときの、Dock 式の縦点線仕切り
+    private func verticalUnregisteredSeparator(tileHeight: CGFloat, alignsToGroupHeader: Bool) -> some View {
+        let isDragging = model.isDragging
+        let lineColor = isDragging ? Color.accentColor.opacity(0.75) : Color.secondary.opacity(0.45)
+        let topOffset = alignsToGroupHeader ? (Layout.appGroupInset + Layout.appGroupTitleHeight + Layout.appGroupTitleSpacing) : 0
+        let bottomOffset = alignsToGroupHeader ? Layout.appGroupInset : 0
+        let totalHeight = topOffset + tileHeight + bottomOffset
+        return VStack(spacing: 2) {
+            if isDragging, alignsToGroupHeader {
+                Text("未固定")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(Color.accentColor)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(height: Layout.appGroupTitleHeight)
+                    .padding(.top, Layout.appGroupInset)
+            } else if alignsToGroupHeader {
+                Color.clear.frame(height: topOffset)
+            }
+            DashedDividerLine(horizontal: false)
+                .stroke(lineColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 3]))
+                .frame(width: 2)
+                .padding(.vertical, 8)
+                .frame(maxHeight: .infinity)
+                .padding(.bottom, bottomOffset)
+        }
+        .frame(width: Layout.unregisteredSeparatorWidth, height: totalHeight)
+        .contentShape(Rectangle())
+        .help("並び順が未固定のアプリ")
     }
 
     @ViewBuilder
     private func appGroupBlock(
         _ group: DesktopPickerAppGroup, in section: DesktopPickerSection, visibleGroupIDs: [UUID],
-        selection: DesktopPickerRowID?, flowMetrics: (tileWidth: CGFloat, columns: Int, width: CGFloat)?
+        selection: DesktopPickerRowID?, flowMetrics: (tileWidth: CGFloat, columns: Int, width: CGFloat)?,
+        alignsToGroupHeader: Bool
     ) -> some View {
         VStack(alignment: .leading, spacing: Layout.appGroupTitleSpacing) {
             if group.hasDivider, flowMetrics == nil {
-                HStack(spacing: 6) {
-                    Text(group.title ?? String(localized: "未登録"))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    Rectangle()
-                        .fill(Color.secondary.opacity(0.35))
-                        .frame(height: 1)
-                }
-                .frame(height: Layout.unregisteredDividerHeight)
+                horizontalUnregisteredDivider
             }
             if group.isFramedGroup, case .group(let groupID) = group.id {
                 let key = DesktopPickerAppGroupKey(section: section.id, groupID: groupID)
@@ -518,33 +589,19 @@ struct DesktopPickerView: View {
                 }
                 .onDisappear { model.appGroupDropFrames[key] = nil }
             } else if let flowMetrics {
-                // 横並び時の未所属・未登録。グループ枠と縦位置を揃えつつ、点線枠で未登録であることを控えめに示す
+                // 横並び時の未所属・未登録。枠・文字を出さず、隣のグループ枠とアイコンの高さを揃えて並べる
                 let gridCols = Array(
                     repeating: GridItem(.fixed(flowMetrics.tileWidth), spacing: Layout.tileSpacing),
                     count: flowMetrics.columns
                 )
-                VStack(alignment: .leading, spacing: Layout.appGroupTitleSpacing) {
-                    Text(group.hasDivider ? (group.title ?? String(localized: "未登録")) : "")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .frame(height: Layout.appGroupTitleHeight, alignment: .leading)
-                    LazyVGrid(columns: gridCols, spacing: Layout.tileSpacing) {
-                        rows(group.windows, in: section, selection: selection)
-                    }
+                let topPad = alignsToGroupHeader ? (Layout.appGroupInset + Layout.appGroupTitleHeight + Layout.appGroupTitleSpacing) : 0
+                let bottomPad = alignsToGroupHeader ? Layout.appGroupInset : 0
+                LazyVGrid(columns: gridCols, spacing: Layout.tileSpacing) {
+                    rows(group.windows, in: section, selection: selection)
                 }
-                .padding(Layout.appGroupInset)
+                .padding(.top, topPad)
+                .padding(.bottom, bottomPad)
                 .frame(width: flowMetrics.width, alignment: .leading)
-                .overlay {
-                    if group.hasDivider {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(
-                                Color.primary.opacity(0.12),
-                                style: StrokeStyle(lineWidth: 1, dash: [4, 3])
-                            )
-                            .allowsHitTesting(false)
-                    }
-                }
             } else {
                 windowItems(group.windows, in: section, selection: selection)
             }
