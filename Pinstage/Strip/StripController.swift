@@ -142,8 +142,10 @@ final class StripController {
 
     /// 「自動で隠す」「常に隠す」のときに、いつ隠すか（キーで出したときは、すぐには隠さない）
     private var autoHide = StripAutoHide()
-    /// ドラッグでグループに出し入れするときの、グループの行の位置
+    /// ドラッグでウインドウセットに出し入れするときの、ウインドウセットの行の位置
     let windowSetTargets = WindowSetDropTargets()
+    /// ドラッグでアプリグループへ入れるときの、見出しとドロップ帯の位置
+    let appGroupTargets = AppGroupDropTargets()
     /// ウインドウの一覧の並べ替えの状態（行の枠と、落とす位置の線）。
     /// 別のディスプレイのウインドウバーからウインドウを持ってきたときも、ここに落とす位置を入れて線を出す
     let windowReorder = ReorderState()

@@ -4690,6 +4690,26 @@
           }
         }
       }
+    },
+    "グループから外す" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Group"
+          }
+        }
+      }
+    },
+    "グループに入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Group"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

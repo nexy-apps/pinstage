@@ -52,33 +52,42 @@ struct WindowSection: View {
         let kind = strip.rowKind
         let spacing = StripRowSizing.spacing(kind: kind)
         let height = StripRowSizing.barRowHeight(kind: kind)
-        GeometryReader { geometry in
-            // 見えている幅をこのレイアウトで使う。前回測った幅で置くと、描画とドロップの枠がずれる。
-            let itemWidth = StripRowSizing.barItemWidth(
-                kind: kind, available: geometry.size.width - Self.dropMargin * 2, count: rows.count
-            )
-            ScrollView(.horizontal) {
-                HStack(spacing: 0) {
-                    ForEach(content.sections) { section in
-                        if section.range.lowerBound > 0 { sectionDivider(section, horizontal: true) }
-                        HStack(spacing: 0) {
-                            rowViews(rows, in: section.range, rowHeight: height, width: itemWidth,
-                                     arrangement: .horizontal, spacing: spacing)
+        let hiddenGroups = hiddenAppGroups(in: content)
+        HStack(spacing: 6) {
+            GeometryReader { geometry in
+                // 見えている幅をこのレイアウトで使う。前回測った幅で置くと、描画とドロップの枠がずれる。
+                let itemWidth = StripRowSizing.barItemWidth(
+                    kind: kind, available: geometry.size.width - Self.dropMargin * 2, count: rows.count
+                )
+                ScrollView(.horizontal) {
+                    HStack(spacing: 0) {
+                        ForEach(content.sections) { section in
+                            if section.range.lowerBound > 0 { sectionDivider(section, horizontal: true) }
+                            HStack(spacing: 0) {
+                                rowViews(rows, in: section.range, rowHeight: height, width: itemWidth,
+                                         arrangement: .horizontal, spacing: spacing)
+                            }
+                        }
+                        if rows.isEmpty, stage.isTrusted {
+                            emptyMessage.padding(.horizontal, 6)
                         }
                     }
-                    if rows.isEmpty, stage.isTrusted {
-                        emptyMessage.padding(.horizontal, 6)
-                    }
+                    .modifier(reorderList(content, layout: .columns))
+                    .animation(listAnimation, value: rows.map(\.id))
                 }
-                .modifier(reorderList(content, layout: .columns))
-                .animation(listAnimation, value: rows.map(\.id))
+                .scrollIndicators(.never)
+                .selectsActiveWindowOnEmptyClick(stage: stage, screen: strip.screen)
+                .contentMargins(.horizontal, Self.dropMargin, for: .scrollContent)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WindowSetDropTargets.space)) } action: {
+                    strip.appGroupTargets.viewport = $0
+                }
             }
-            .scrollIndicators(.never)
-            .selectsActiveWindowOnEmptyClick(stage: stage, screen: strip.screen)
-            .contentMargins(.horizontal, Self.dropMargin, for: .scrollContent)
+            .frame(height: height)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if reorder.draggedIndex != nil, !hiddenGroups.isEmpty {
+                hiddenGroupDropTray(hiddenGroups, horizontal: true)
+            }
         }
-        .frame(height: height)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// 左右に出したとき: ウインドウを縦に並べる
@@ -88,6 +97,7 @@ struct WindowSection: View {
         let content = WindowStripSections(strip.windowSections)
         let rows = content.rows
         let isIconOnly = strip.isCompact
+        let hiddenGroups = hiddenAppGroups(in: content)
         VStack(alignment: .leading, spacing: 6) {
             if !isIconOnly {
                 SectionHeader(title: "ウインドウ", count: rows.count)
@@ -106,7 +116,7 @@ struct WindowSection: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(content.sections) { section in
-                        if section.range.lowerBound > 0 { sectionDivider(section, horizontal: false) }
+                        sectionHeaderOrDivider(section, horizontal: false)
                         if tiles {
                             // まとまりごとに新しい行から始め、間に幅いっぱいの区切り線を置く。
                             TileGrid(columns: grid.columns, spacing: spacing) {
@@ -133,8 +143,160 @@ struct WindowSection: View {
             .contentMargins(.horizontal, tiles ? grid.sideMargin : 0, for: .scrollContent)
             // アイコンの格子の列の数を決めるのに使う
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { columnWidth = $0 }
+            // スクロールで隠れたグループ見出しには落とさないよう、見えている範囲を覚える
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WindowSetDropTargets.space)) } action: {
+                strip.appGroupTargets.viewport = $0
+            }
+            if reorder.draggedIndex != nil, !hiddenGroups.isEmpty {
+                hiddenGroupDropTray(hiddenGroups, horizontal: false)
+            }
         }
         .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    /// いまバーに表示されていない作成済みグループ（空のグループや、ほかのデスクトップにだけウインドウがあるグループ）。
+    private func hiddenAppGroups(in content: WindowStripSections) -> [StripAppOrder.Group] {
+        let visibleIDs = Set(content.sections.compactMap { span -> UUID? in
+            if case .group(let id) = span.id { return id }
+            return nil
+        })
+        return stage.stripAppOrder.groups.filter { !visibleIDs.contains($0.id) }
+    }
+
+    /// 縦バー（狭い単列を除く）のグループには見出しを出し、それ以外は区切り線を出す。
+    @ViewBuilder
+    private func sectionHeaderOrDivider(_ section: WindowStripSections.Span, horizontal: Bool) -> some View {
+        if !horizontal, !strip.isCompact,
+           case .group(let id) = section.id,
+           let group = stage.stripAppOrder.groups.first(where: { $0.id == id }) {
+            appGroupHeader(group, section: section)
+        } else if section.range.lowerBound > 0 {
+            sectionDivider(section, horizontal: horizontal)
+        }
+    }
+
+    /// アプリグループの見出し。ドラッグで重ねると光り、ドロップでそのグループへ追加できる。
+    private func appGroupHeader(_ group: StripAppOrder.Group, section: WindowStripSections.Span) -> some View {
+        let isHovered = strip.appGroupTargets.hovered == group.id
+        return HStack(spacing: 4) {
+            Image(systemName: "folder")
+                .font(.caption2)
+            Text(group.name)
+                .font(.caption2.weight(.semibold))
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .layoutPriority(1)
+            Rectangle()
+                .fill((isHovered ? Color.accentColor : Color.secondary).opacity(isHovered ? 0.6 : 0.35))
+                .frame(minWidth: 8, maxWidth: .infinity)
+                .frame(height: 1)
+        }
+        .foregroundStyle(isHovered ? Color.accentColor : Color.secondary)
+        .padding(.horizontal, 4)
+        .padding(.vertical, 3)
+        .background(
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .fill(isHovered ? Color.accentColor.opacity(0.18) : .clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                .strokeBorder(isHovered ? Color.accentColor.opacity(0.85) : .clear, lineWidth: 1)
+        )
+        .padding(.top, section.range.lowerBound > 0 ? 5 : 0)
+        .padding(.bottom, 2)
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button("名前を変更…") {
+                guard let input = TextPrompt.ask(title: "アプリグループ名", defaultValue: group.name),
+                      let name = SavedItemNaming.normalized(input) else { return }
+                stage.stripAppOrder.renameGroup(group.id, to: name)
+            }
+            Button("アプリグループを削除", role: .destructive) {
+                stage.stripAppOrder.removeGroup(group.id)
+            }
+        }
+        .overlay {
+            if section.range.lowerBound > 0,
+               let target = reorder.target, target.index == section.range.lowerBound,
+               let side = target.boundarySide {
+                Capsule().fill(Color.accentColor)
+                    .frame(height: 3)
+                    .padding(.vertical, 1)
+                    .frame(maxHeight: .infinity, alignment: side == .previous ? .top : .bottom)
+            }
+        }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WindowSetDropTargets.space)) } action: {
+            strip.appGroupTargets.frames[group.id] = $0
+        }
+        .onDisappear { strip.appGroupTargets.frames[group.id] = nil }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
+            guard section.range.lowerBound > 0 else { return }
+            reorder.boundaryFrames[section.id] = $0
+            reorder.refreshLocalTarget?()
+            strip.windowDragFeedback?.refreshDropTarget(over: strip)
+        }
+        .onDisappear {
+            if section.range.lowerBound > 0 { reorder.boundaryFrames[section.id] = nil }
+        }
+    }
+
+    /// ドラッグ中だけ出す、未表示グループ（空グループ等）へのドロップ先。
+    @ViewBuilder
+    private func hiddenGroupDropTray(_ groups: [StripAppOrder.Group], horizontal: Bool) -> some View {
+        if horizontal {
+            HStack(spacing: 4) {
+                ForEach(groups) { group in
+                    hiddenGroupChip(group, compact: false)
+                }
+            }
+            .padding(.horizontal, 4)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                if !strip.isCompact {
+                    Text("グループに入れる")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 2)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(groups) { group in
+                        hiddenGroupChip(group, compact: strip.isCompact)
+                    }
+                }
+            }
+            .padding(.top, 2)
+        }
+    }
+
+    private func hiddenGroupChip(_ group: StripAppOrder.Group, compact: Bool) -> some View {
+        let isHovered = strip.appGroupTargets.hovered == group.id
+        return HStack(spacing: 4) {
+            Image(systemName: "folder")
+                .font(.caption2)
+            Text(group.name)
+                .font(.caption2.weight(.medium))
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+        .foregroundStyle(isHovered ? Color.accentColor : Color.secondary)
+        .padding(.horizontal, compact ? 4 : 6)
+        .padding(.vertical, 4)
+        .frame(maxWidth: compact ? .infinity : nil, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(isHovered ? Color.accentColor.opacity(0.22) : Color.primary.opacity(0.06))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .strokeBorder(
+                    isHovered ? Color.accentColor.opacity(0.9) : Color.secondary.opacity(0.35),
+                    style: StrokeStyle(lineWidth: 1, dash: isHovered ? [] : [3, 2])
+                )
+        )
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WindowSetDropTargets.space)) } action: {
+            strip.appGroupTargets.trayFrames[group.id] = $0
+        }
+        .onDisappear { strip.appGroupTargets.trayFrames[group.id] = nil }
     }
 
     /// 行を並べたビューを、並べ替えられる一覧にする（一覧の座標・落とす位置の線）
@@ -308,14 +470,21 @@ private struct WindowRow: View {
                 // 同じアプリをまとめているとき、ほかのアプリの間へドラッグしている間は、同じアプリの行も一緒に動かす
                 cluster: stage.stripSettings.groupsSameApp ? join.cluster : nil,
                 evaluateDrop: evaluateDrop,
+                groupDragFollowers: multiSelectionFollowers,
                 reorder: reorder,
                 strip: strip,
                 onTap: handleClick,
                 onMove: moveWithinStrip,
                 // ウインドウバーの外（ステージ）で離したら、ステージに足す（まとめて動かしているときは、まとまりのウインドウをすべて）
                 onDropOutside: { stage.add(draggedItems, on: StageController.screenUnderPointer ?? strip.screen) },
-                // グループの行の上で離したら、そのグループに足す（同じく、まとまりのウインドウをすべて）
+                // ウインドウセットの行の上で離したら、そのウインドウセットに足す（同じく、まとまりのウインドウをすべて）
                 onDropOnWindowSet: { windowSet in draggedItems.forEach { stage.addWindow($0, toWindowSet: windowSet) } },
+                // アプリグループの見出し・ドロップ帯の上で離したら、選択中のアプリをまとめてそのグループへ追加する
+                onDropOnAppGroup: { groupID in
+                    let apps = draggedAppIDs
+                    guard !apps.isEmpty else { return }
+                    stage.stripAppOrder.addApps(apps, toGroup: groupID)
+                },
                 windowDrag: WindowDragInfo(
                     preview: { StripWindowDragPreview(title: item.displayTitle, icon: item.icon, count: draggedItems.count) },
                     canDropOnOtherStrip: canDropOnOtherStrip,
@@ -372,8 +541,10 @@ private struct WindowRow: View {
     }
 
     private func appGroupMenu(_ title: LocalizedStringResource, apps: [String]) -> some View {
-        let destinations = stage.stripAppOrder.groups.filter { group in
-            apps.contains { !group.apps.contains($0) }
+        let groups = stage.stripAppOrder.groups
+        let hasGroupedApp = apps.contains {
+            if case .group = stage.stripAppOrder.section(of: $0) { return true }
+            return false
         }
         return Menu(title) {
             Button("新しいアプリグループ…") {
@@ -381,11 +552,23 @@ private struct WindowRow: View {
                       let name = SavedItemNaming.normalized(input) else { return }
                 stage.stripAppOrder.addGroup(name: name, apps: apps)
             }
-            if !destinations.isEmpty {
+            if !groups.isEmpty {
                 Divider()
-                ForEach(destinations) { group in
-                    Button(group.name) { stage.stripAppOrder.addApps(apps, toGroup: group.id) }
+                ForEach(groups) { group in
+                    let isAllInGroup = apps.allSatisfy { group.apps.contains($0) }
+                    Toggle(isOn: Binding(
+                        get: { isAllInGroup },
+                        set: { _ in
+                            if !isAllInGroup { stage.stripAppOrder.addApps(apps, toGroup: group.id) }
+                        }
+                    )) {
+                        Text(group.name)
+                    }
                 }
+            }
+            if hasGroupedApp {
+                Divider()
+                Button("グループから外す") { stage.stripAppOrder.ungroup(apps) }
             }
         }
     }
@@ -507,20 +690,42 @@ private struct WindowRow: View {
         return cluster.compactMap { rows.indices.contains($0) ? rows[$0] : nil }
     }
 
+    /// グループ・固定順のドラッグで一緒に動かすアプリ（複数選択中の行なら選択中の全アプリ、それ以外は単体）
+    private var draggedAppIDs: [String] {
+        let selected = selectedAppsOnStrip
+        if selected.count > 1 { return selected }
+        return item.bundleID.map { [$0] } ?? []
+    }
+
+    /// グループ移動のドラッグ中に、一緒について動かす行番号
+    private var multiSelectionFollowers: Set<Int> {
+        let selected = selectedAppsOnStrip
+        if selected.count > 1 {
+            let appSet = Set(selected)
+            return Set(strip.rows.enumerated().compactMap { row in
+                guard let id = row.element.bundleID, appSet.contains(id) else { return nil }
+                return row.offset
+            })
+        }
+        return join.cluster.map(Set.init) ?? []
+    }
+
     private func dropAction(for target: StripDropTarget, rows: [WindowItem]) -> StripAppOrder.DropAction? {
         guard let source = rows.firstIndex(where: { $0.id == item.id }),
-              let action = stage.stripAppOrder.dropAction(from: source, to: target, visibleApps: rows.map(\.bundleID)) else { return nil }
+              let action = stage.stripAppOrder.dropAction(
+                from: source, to: target, visibleApps: rows.map(\.bundleID), movingApps: draggedAppIDs
+              ) else { return nil }
         if action == .window, stage.stripSettings.groupsSameApp,
            !ListReorder.canDrop(at: target.index, keys: rows.map(\.appKey), cluster: join.cluster) { return nil }
         return action
     }
 
-    private func evaluateDrop(_ target: StripDropTarget) -> (allowed: Bool, followers: ClosedRange<Int>?) {
+    private func evaluateDrop(_ target: StripDropTarget) -> (allowed: Bool, followers: Set<Int>) {
         let action = dropAction(for: target, rows: strip.rows)
         return switch action {
-        case .app: (true, join.cluster)
-        case .windowInApp: (true, nil)
-        case .window, nil: (action != nil, stage.stripSettings.groupsSameApp ? join.cluster : nil)
+        case .app: (true, multiSelectionFollowers)
+        case .windowInApp: (true, [])
+        case .window, nil: (action != nil, stage.stripSettings.groupsSameApp ? (join.cluster.map(Set.init) ?? []) : [])
         }
     }
 
@@ -529,7 +734,8 @@ private struct WindowRow: View {
         let action = dropAction(for: target, rows: rows)
         switch action {
         case .app(let id, let section, let position):
-            stage.stripAppOrder.move(id, to: section, at: position)
+            let apps = draggedAppIDs
+            stage.stripAppOrder.move(apps.isEmpty ? [id] : apps, to: section, at: position)
         case .window, .windowInApp:
             let withinApp = action == .windowInApp
             let predicate: (WindowItem) -> Bool = withinApp ? { $0.appKey == item.appKey } : { appSection(of: $0) == .unregistered }

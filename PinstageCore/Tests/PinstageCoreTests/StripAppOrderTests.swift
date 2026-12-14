@@ -99,4 +99,41 @@ struct StripAppOrderTests {
         #expect(list.byDesktop[1] == ["finder-1", "forklift-1", "terminal-1", "notes-1"])
         #expect(list.byDesktop[2] == ["finder-2", "finder-1", "forklift-1", "notes-2"])
     }
+
+    @Test("複数アプリを指定位置へまとめて移し、グループから外すと未所属の固定順に移る")
+    func movesMultipleAppsAndUngroups() {
+        var order = StripAppOrder()
+        let files = order.addGroup(name: "ファイル管理", apps: ["finder", "forklift"])
+        let comm = order.addGroup(name: "連絡", apps: ["mail", "safari"])
+
+        // 未登録と別グループのアプリをまとめて指定位置へ入れる
+        order.move(["notes", "finder", "notes"], to: .group(comm), at: .before("safari"))
+        #expect(order.apps(in: .group(comm)) == ["mail", "notes", "finder", "safari"])
+        #expect(order.apps(in: .group(files)) == ["forklift"])
+
+        // 移動先に基準のアプリ自身が含まれていても壊れない
+        order.move(["mail", "safari"], to: .group(comm), at: .after("mail"))
+        #expect(order.apps(in: .group(comm)) == ["mail", "safari", "notes", "finder"])
+
+        // グループから外すと未所属の固定順へ移り、未登録アプリは登録しない
+        order.ungroup(["notes", "calendar", "forklift"])
+        #expect(order.apps(in: .group(comm)) == ["mail", "safari", "finder"])
+        #expect(order.apps(in: .group(files)).isEmpty)
+        #expect(order.ungrouped == ["notes", "forklift"])
+        #expect(order.section(of: "calendar") == .unregistered)
+    }
+
+    @Test("複数選択に別所属のアプリがあれば、同じグループの端でもドロップ先として扱う")
+    func dropActionAllowsMultiSelectionIntoGroup() {
+        var order = StripAppOrder()
+        let comm = order.addGroup(name: "連絡", apps: ["mail"])
+        let visible = ["mail", "notes", "calendar"] as [String?]
+
+        // 単体なら同じ位置への no-op だが、未登録アプリを含む複数選択なら連絡グループへ入れられる
+        #expect(order.dropAction(from: 0, to: StripDropTarget(index: 0), visibleApps: visible) == nil)
+        #expect(
+            order.dropAction(from: 0, to: StripDropTarget(index: 0), visibleApps: visible, movingApps: ["mail", "notes"])
+            == .app("mail", .group(comm), .before("mail"))
+        )
+    }
 }

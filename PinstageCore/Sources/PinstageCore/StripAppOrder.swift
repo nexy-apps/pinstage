@@ -93,33 +93,57 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
         for index in groups.indices { groups[index].apps.removeAll { $0 == app } }
     }
 
+    /// 指定したアプリのうち、グループに所属しているものだけをグループ未所属の固定順へ移す。
+    public mutating func ungroup(_ apps: [String]) {
+        var seen: Set<String> = []
+        let targets = apps.filter { !$0.isEmpty && seen.insert($0).inserted }
+            .filter {
+                if case .group = section(of: $0) { return true }
+                return false
+            }
+        guard !targets.isEmpty else { return }
+        for app in targets { remove(app) }
+        ungrouped.append(contentsOf: targets)
+    }
+
     public mutating func move(_ app: String, to section: Section, at position: Position) {
-        guard !app.isEmpty, section != .unregistered else { return }
+        move([app], to: section, at: position)
+    }
+
+    /// 複数アプリを、渡された順番を保ったまま指定した所属と位置へまとめて移す。
+    public mutating func move(_ apps: [String], to section: Section, at position: Position) {
+        var seen: Set<String> = []
+        let unique = apps.filter { !$0.isEmpty && seen.insert($0).inserted }
+        guard !unique.isEmpty, section != .unregistered else { return }
         if case .group(let id) = section, !groups.contains(where: { $0.id == id }) { return }
-        var destination = apps(in: section).filter { $0 != app }
+        let movingSet = Set(unique)
+        let current = self.apps(in: section)
+        var destination = current.filter { !movingSet.contains($0) }
         let index: Int
         switch position {
         case .first: index = 0
         case .last: index = destination.count
         case .before(let anchor):
-            guard let found = destination.firstIndex(of: anchor) else { return }
-            index = found
+            guard let found = current.firstIndex(of: anchor) else { return }
+            index = current.prefix(found).filter { !movingSet.contains($0) }.count
         case .after(let anchor):
-            guard let found = destination.firstIndex(of: anchor) else { return }
-            index = found + 1
+            guard let found = current.firstIndex(of: anchor) else { return }
+            index = current.prefix(found + 1).filter { !movingSet.contains($0) }.count
         }
-        destination.insert(app, at: index)
-        remove(app)
+        destination.insert(contentsOf: unique, at: index)
+        for app in unique { remove(app) }
         switch section {
         case .group(let id):
-            if let index = groups.firstIndex(where: { $0.id == id }) { groups[index].apps = destination }
+            if let groupIndex = groups.firstIndex(where: { $0.id == id }) { groups[groupIndex].apps = destination }
         case .ungrouped: ungrouped = destination
         case .unregistered: break
         }
     }
 
     /// ドラッグ中に指定した所属と位置を、ウインドウ順かアプリ順の変更にする。
-    public func dropAction(from: Int, to target: StripDropTarget, visibleApps: [String?]) -> DropAction? {
+    public func dropAction(
+        from: Int, to target: StripDropTarget, visibleApps: [String?], movingApps: [String] = []
+    ) -> DropAction? {
         let index = target.index
         guard visibleApps.indices.contains(from), (0...visibleApps.count).contains(index) else { return nil }
         let app = visibleApps[from]
@@ -133,7 +157,8 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
             return source == .unregistered && !noOp ? .window : nil
         }
         guard let app else { return nil }
-        if source == destination && (before == app || after == app) {
+        let movesOutsideDestination = movingApps.contains { section(of: $0) != destination }
+        if !movesOutsideDestination && source == destination && (before == app || after == app) {
             return noOp ? nil : .windowInApp
         }
         // 他のアプリのウインドウが続く位置に、別のアプリを挟まない。
@@ -143,7 +168,7 @@ public struct StripAppOrder: Codable, Equatable, Sendable {
         case .previous: position = .last
         case .following: position = .first
         case nil:
-            guard let anchor, !noOp else { return nil }
+            guard let anchor, (!noOp || movesOutsideDestination) else { return nil }
             position = index < visibleApps.count ? .before(anchor) : .after(anchor)
         }
         return .app(app, destination, position)
