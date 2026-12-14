@@ -1,16 +1,14 @@
-## この版の変更（0.8.0）
+## この版の変更（0.8.1）
 
 <!-- 出すたびに、この版の変更に書き直す（make publish が、リリースの説明の先頭と、アプリの中の更新の画面に入れる） -->
 <!-- 書き方は Pin シリーズで共通（共通のノート「Pinシリーズの決まり」の 7 の節）：小見出しは「新しいこと → 変えたこと → 直したこと」のうちあるものだけ。各行は「**一言。** くわしい説明」。最後に **English:** で変更だけを短く（この行から後ろは、英語の人のアプリの更新の画面にも出る）。更新のしかた・「設定は残る」は書かない（release-notes.md にある） -->
 
 ### 新しいこと
 
-- **ウインドウバーから直接アプリをグループ化し、グループごと並べ替えられるようにしました。** 右クリックの「アプリグループに入れる」や ⌘＋クリックで複数選んだアプリのドラッグ＆ドロップでグループを作成・追加できます。グループ化したアプリは角丸の枠と見出しでまとまり、見出しのドラッグでグループごと順番を動かせます
-- **ウインドウスイッチャーでもアプリグループと固定順を連動させました。** 「デスクトップ別」「まとめて表示」のどちらでもバーと同じ順に並び、アプリグループを枠付きで表示します。アイコン・サムネイル表示ではグループ枠と未登録アプリを横並びでコンパクトに詰め、スイッチャー内からもドラッグ＆ドロップでウインドウやグループの順番を変更できます
+- **ウインドウスイッチャーからも、右クリックでアプリグループに追加できるようにしました。** 一覧・アイコン・サムネイルのどの表示でも、ウインドウを右クリックして既存グループへの追加・新しいグループの作成・グループからの解除ができます。⌘＋クリックやスペースキーで複数に ✓ を付けた状態で右クリックすると、選んだアプリをまとめてグループに入れられます
 
-### 変えたこと
+### 直したこと
 
-- **未登録アプリとの境目を、控えめな点線仕切りに統一しました。** ウインドウバーとウインドウスイッチャーのすべての表示形式で、ふだんは文字のない静かな点線にし、ドラッグ中だけ「未固定」の案内を出します。グループ未所属の上に入っていた区切り線も取り除きました
-- **設定の「アプリの並び順」を独立したタブに分けました。** 「ウインドウバー」タブの縦幅をすっきりさせ、グループやアプリの固定順を広い一覧で編集できるようにしました
+- **ウインドウバーで複数選択して右クリックしたとき、1 つしかアプリグループに入らなかった問題を直しました。** 複数のアプリを ⌘＋クリックで選んで選択中の行を右クリックすると、「アプリグループに入れる（N 個）」から選んだアプリをまとめてグループへ入れられます
 
-**English:** Create and manage app groups directly from the Window Bar via the context menu or multi-select drag and drop, with framed group cards and whole-group reordering. The Window Switcher now follows the same fixed app order and group framing in a compact horizontal flow layout with in-switcher drag reordering. Replaced unregistered-app labels with a quiet Dock-style dashed divider (highlighting while dragging) across all view modes, and moved App Order into its own Settings tab.
+**English:** Add single or multi-selected apps to app groups directly from the Window Switcher context menu, and fixed the Window Bar context menu so "Add to App Group" applies to all selected apps at once instead of only the right-clicked item.
