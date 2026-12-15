@@ -16,7 +16,7 @@
 - **AI は金庫に触れない（読むだけの `security` コマンドも実行しない）**。アドホック署名は `ADHOC=1` のときのみ。`make dist`・`make publish` は利用者のターミナルで実行する。
 
 ## AI の作業環境（砂場）でのビルド・テスト・検証
-- ビルド: `/usr/bin/make build XCODEBUILD_FLAGS='OTHER_SWIFT_FLAGS=-disable-sandbox'`（`Makefile` 自体は砂場用に書き換えない）。
+- ビルド: 開発用証明書（`nexy Dev Signing`）を使う場合は `/usr/bin/make build XCODEBUILD_FLAGS='OTHER_SWIFT_FLAGS=-disable-sandbox'`、仮署名（ad-hoc）でビルド確認するときは `build/DerivedData` を上書きしないよう `/usr/bin/make build ADHOC=1 DERIVED_DATA=build/SandboxDerivedData XCODEBUILD_FLAGS='OTHER_SWIFT_FLAGS=-disable-sandbox'` を使う（`Makefile` 自体は砂場用に書き換えない）。
 - **砂場の ad-hoc ビルドは必ず `build/SandboxDerivedData` に作る（`build/DerivedData` を上書きしない）**: `build/DerivedData` を仮署名で上書きすると、利用者の `Pinstage Dev` 署名アプリが壊れて画面収録・アクセシビリティ許可が外れる。直接 `xcodebuild` する場合は `export CLANG_MODULE_CACHE_PATH="$TMPDIR/pinstage-clang-cache"`、`xcodegen generate` のあと `-derivedDataPath build/SandboxDerivedData CODE_SIGN_IDENTITY="-" OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -disable-sandbox'` を使う。
 - テスト: `/usr/bin/make test`（砂場用フラグ込み）。パッケージ単体は `cd PinstageCore && swift test --disable-sandbox`。
 - `make dist` の DMG 作成（`diskutil image`）は砂場で失敗する（署名・zip までは確認可）。起動（`open`・`make run`）は利用者へ依頼する。
