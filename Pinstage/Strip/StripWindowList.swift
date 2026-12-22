@@ -472,12 +472,13 @@ struct WindowSection: View {
             .padding(.horizontal, 4)
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                if !strip.isCompact {
-                    Text("ここに落として入れる")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 2)
-                }
+                // 狭い帯でも、落とす場所だと分かるように、短い見出しを付ける
+                Text(strip.isCompact ? "ここへ" : "ここに落として入れる")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 2)
                 VStack(alignment: .leading, spacing: 3) {
                     ForEach(targets, id: \.self) { target in
                         dropTrayChip(target, compact: strip.isCompact)
@@ -491,10 +492,11 @@ struct WindowSection: View {
     private func dropTrayChip(_ target: StripAppOrder.Section, compact: Bool) -> some View {
         let isHovered = strip.appGroupTargets.hovered == target
         let label = stage.stripAppOrder.label(for: target)
-        // 狭い帯では、決まった名前（単独で固定・固定なし）が途中で切れないよう、絵を省いて文字を縮める
-        let fitsName = compact && !label.isGroup
+        // 狭い帯では、名前が長く見えるように、絵を省いて文字を縮める。
+        // 決まった名前（単独で固定・固定なし）は、途中で切れないところまで縮める。グループの名前は少しだけ縮め、入らなければ末尾を省く
+        let minimumScale: CGFloat = compact ? (label.isGroup ? 0.8 : 0.6) : 1
         return HStack(spacing: 4) {
-            if !fitsName {
+            if !compact {
                 Image(systemName: label.symbol)
                     .font(.caption2)
             }
@@ -502,7 +504,7 @@ struct WindowSection: View {
                 .font(.caption2.weight(.medium))
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .minimumScaleFactor(fitsName ? 0.6 : 1)
+                .minimumScaleFactor(minimumScale)
         }
         .foregroundStyle(isHovered ? Color.accentColor : Color.secondary)
         .padding(.horizontal, compact ? 4 : 6)
