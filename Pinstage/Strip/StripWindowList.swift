@@ -198,8 +198,9 @@ struct WindowSection: View {
         let index = section.range.lowerBound
         switch WindowStripSections.boundaryKind(before: section) {
         case .divider: sectionDivider(id, index: index, horizontal: horizontal)
-        case .gap: boundarySpacer(id, index: index, length: 7, horizontal: horizontal)
-        case .leading, .trailing: boundarySpacer(id, index: index, length: 0, lineOffset: -1.5, horizontal: horizontal)
+        // 隙間と先頭は、同じビューのまま幅だけを変える（別のビューにすると、上にアプリを足して先頭でなくなったときに作り直される）
+        case .some(let kind):
+            boundarySpacer(id, index: index, length: kind == .gap ? 7 : 0, lineOffset: kind == .gap ? 0 : -1.5, horizontal: horizontal)
         case nil: EmptyView()
         }
     }
@@ -588,12 +589,13 @@ struct WindowSection: View {
                 }
             }
             .allowsHitTesting(hitTestable)
+            // 消えるときに枠を消さない（同じ境目が作り直されると、新しいほうが測った枠を、古いほうが後から消してしまう）。
+            // いまある境目は boundarySpecs が決めるので、なくなった境目の枠が残っていても使われない
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReorderState.windowSpace)) } action: {
                 reorder.boundaryFrames[id] = $0
                 reorder.refreshLocalTarget?()
                 strip.windowDragFeedback?.refreshDropTarget(over: strip)
             }
-            .onDisappear { reorder.boundaryFrames[id] = nil }
     }
 
     /// ウインドウの行（アイコンの並びでも、一覧でも同じ行。rowHeight が 0 なら、中身の高さのまま）
