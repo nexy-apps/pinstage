@@ -64,7 +64,7 @@ targets:
         CFBundleLocalizations:
           - ja
           - en
-        # アプリの版。1.0.0 より前は β 版（設定画面にも「0.1.0（β 版）」のように出る）。出すたびに上げる。CFBundleVersion（ビルド番号）も 1 つずつ上げる
+        # アプリの版。1.0.0 より前は β版（設定画面にも「0.1.0（β版）」のように出る）。出すたびに上げる。CFBundleVersion（ビルド番号）も 1 つずつ上げる
         CFBundleShortVersionString: "0.10.1"
         CFBundleVersion: "27"
         LSApplicationCategoryType: public.app-category.productivity

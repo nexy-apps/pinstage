@@ -123,7 +123,7 @@ struct GeneralSettingsView: View {
                 }
                 LabeledContent("バージョン") {
                     HStack(spacing: 10) {
-                        // 1.0.0 より前は「（β 版）」を付ける
+                        // 1.0.0 より前は「（β版）」を付ける
                         Text(Bundle.main.displayVersion)
                         if updates.isAvailable {
                             Button("アップデートを確認…") { updates.check() }

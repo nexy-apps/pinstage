@@ -69,9 +69,9 @@ extension SavedItemNaming.Prefix {
 }
 
 extension Bundle {
-    /// 設定画面に出す版（1.0.0 より前は「（β 版）」を付ける。書き方は Pin シリーズで同じ「β 版」）
+    /// 設定画面に出す版（1.0.0 より前は「（β版）」を付ける。書き方は Pin シリーズで同じ「β版」）
     var displayVersion: String {
         let version = shortVersion ?? "—"
-        return AppVersion.isBeta(version) ? String(localized: "\(version)（β 版）") : version
+        return AppVersion.isBeta(version) ? String(localized: "\(version)（β版）") : version
     }
 }

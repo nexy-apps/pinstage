@@ -22,7 +22,7 @@ Pinstage/
 │   ├── Waiting               条件がそろうまで、上限まで少しずつ確かめながら待つ（開き直したときの前の Pinstage の終わり・スイッチャーからのデスクトップの切り替え）
 │   ├── AppRelaunch           開き直す（言語を変えたとき）。新しい Pinstage は、前の Pinstage がウインドウの並び順を保存して終わるのを待ってから動き始める
 │   ├── InterfaceLanguage     画面の言語を起動したときに決める（自動なら、Mac のいちばん上の言語が日本語なら日本語、ほかは英語）
-│   ├── DisplayNames          PinstageCore の値から、画面に出す名前を訳して作る（デスクトップ・並べ方・型のひな形・バッジの説明・仮の名前の頭・版の「（β 版）」）
+│   ├── DisplayNames          PinstageCore の値から、画面に出す名前を訳して作る（デスクトップ・並べ方・型のひな形・バッジの説明・仮の名前の頭・版の「（β版）」）
 │   ├── AppIcon               アプリのアイコンと 1 色の印。アイコンを出すところは、すべてここから使う
 │   ├── AppActions            ウインドウバーの中身から、設定画面・型の編集画面・検索・グループの編集画面を開くつなぎ
 │   ├── KeyboardPanel         検索とウインドウ切り替えに使う、前面アプリを変えずにキー入力を受けるパネル
@@ -158,7 +158,7 @@ PinstageCore/       画面に依存しないロジック（Swift パッケージ
 ├── ScreenCoordinates          AppKit（左下が原点）とアクセシビリティの API（左上が原点）の座標の変換
 ├── SavedItemNaming                グループ・型・アプリの一覧の仮の名前（頭の言葉はアプリの側で訳して渡す。ほかの言語の頭で付いた名前の番号も数える）
 ├── AppLanguage                画面の言語の設定（自動・日本語・English。アプリの設定の AppleLanguages に書く）と、画面に出す言語の決め方
-├── AppVersion                 アプリの版の見分け方（1.0.0 より前は β 版。「（β 版）」の言葉はアプリの側で付ける。Pinshot・Pinshelf と同じ）
+├── AppVersion                 アプリの版の見分け方（1.0.0 より前は β版。「（β版）」の言葉はアプリの側で付ける。Pinshot・Pinshelf と同じ）
 └── DesktopNaming              デスクトップの番号（ディスプレイごとに左から 1・2…。名前「デスクトップ 1」はアプリの側で、番号から訳して作る）
 
 scripts/
@@ -171,7 +171,7 @@ scripts/
 ├── publish-check.sh         公開の前に、Git の状態・この版の変更（日本語と英語がそろっているか）・更新の鍵を確かめる（make publish）
 ├── update-test.sh           更新を手元で通しで試す準備をする（make update-test。update-test-key.swift は、その試験用の鍵を作る）
 ├── update-test-log.sh       更新の試験のあいだの macOS の記録を書き出す（make update-test-log）
-└── release-*.md             リリースの説明（β 版の注意・この版の変更・ダウンロードと開き方。make publish がつなげる）
+└── release-*.md             リリースの説明（β版の注意・この版の変更・ダウンロードと開き方。make publish がつなげる）
 
 .githooks/          push の前に make test を流す git hooks（make setup で有効にする）
 Vendor/Sparkle/     更新の仕組み（Sparkle）の配布物。make が取り寄せるので、リポジトリには入れない
@@ -275,7 +275,7 @@ Makefile            ビルド・起動・テスト・インストール・配布
 - 画面の言語は、起動したときに Pinstage が決める（`InterfaceLanguage`。`main` の最初）。初めは「自動」で、Mac のいちばん上の言語が日本語なら日本語、ほかは英語。macOS に任せると、「ドイツ語、日本語」のように対応していない言語の次に日本語を置いた人も日本語になるので、決めた言語を、起動したときだけ効く設定（引数のドメイン。`UserDefaults.setVolatileDomain`。保存はしない）に入れる。起動の引数で `-AppleLanguages` を渡したとき（英語の画面を確かめるときなど）は、それを使う
 - 設定の「一般」→「言語」で、自動・日本語・English を選べる（`AppLanguage`）。選んだ言語は、アプリの設定の `AppleLanguages` に書く（自動なら消す）。macOS のシステム設定でアプリごとに選んだ言語と同じ置き場所なので、どちらで変えても食い違わない。macOS は起動したときに言語を決めるので、選んだ言語がいまの言語と違えば「開き直す」ボタンを出す。この案内とボタンは、いまの言語ではなく選んだ言語（自動なら、開き直したあとに出る言語）で出す（選んだ人はその言語を読めるため。`LocalizedStringResource.localized(in:)` で、言語を決めてアプリの翻訳表から引く。フォームの部品と同じく、`locale` で言語を決める）。開き直すときは、新しい Pinstage を開いてからいまの Pinstage を終了し（終了するときにウインドウの並び順を保存する）、新しい Pinstage は前の Pinstage が終わるのを待ってから動き始める（`AppRelaunch`。保存し終える前の並び順を読まないように・ショートカットやウインドウバーが 2 つ同時に動かないように。待っている間に終わるときは何もしない）。待っている間に届いた `pinstage://` の URL は、動き始めてから行う
 - SwiftUI に文字をそのまま書いたところは自動で訳の対象になる。文字を受け取る自前の部品は、引数を `LocalizedStringResource` にする（設定の部品 `SettingTitle`・`SettingsNote`・`OptionPicker`・`NoticeRow`、選択肢の名前 `SettingsLabels`、ウインドウバーの見出しと案内 `SectionHeader`・`StripNotice`、メニューの項目 `StatusItemController.item(_:)`、設定のタブ `makeTab`、編集画面の題名 `EditorWindow.present`、名前の入力 `TextPrompt.ask`）。呼ぶ側で `String(localized:)` を包むと、包み忘れても気づけない（訳す対象として書き出されないので `make l10n-check` にも出ない）ため（Pinshelf と同じ）。`String` の性質（ポインタを乗せたときの説明・メニューの題名など）に入れるところと、`String` を返すところだけ `String(localized:)` で書く。三項演算子で文を選ぶところは、訳の対象から漏れないよう、どちらも `String(localized:)` で書く
-- 画面に依存しない中心のロジック（PinstageCore）には、画面の言葉を置かない。選択肢の名前・ショートカットの操作の名前・ウインドウスイッチャーのキーの説明・グループを解消する前の確かめの文・バッジの説明・デスクトップの名前・版の「（β 版）」は、アプリの側で付ける（PinstageCore は番号・種類などの元の値だけを持つ）
+- 画面に依存しない中心のロジック（PinstageCore）には、画面の言葉を置かない。選択肢の名前・ショートカットの操作の名前・ウインドウスイッチャーのキーの説明・グループを解消する前の確かめの文・バッジの説明・デスクトップの名前・版の「（β版）」は、アプリの側で付ける（PinstageCore は番号・種類などの元の値だけを持つ）
 - 「3 枠」などの件数は、翻訳表の複数形の書き分けで英語の 1 frame / 2 frames を分ける。語順が変わる文は、つなぎ合わせずに文ごと訳す（「%@ ほか %lld つ」→「%1$@ and %2$lld more」。ウインドウバーの出し方のボタンの説明は、辺ごとに文を分けて書く）。名前を並べるときの区切り（日本語はかぎかっこを続ける、英語は「, 」）は `WindowSetDissolutionText.names` で分ける
 - 1 つの日本語に 2 つの英語が要るところは、別のキーにして日本語の値を既定値で持つ（「グループ」の見出しは Groups、1 つのグループを指すところは `グループ（1 つ）` → Group。`DisplayNames` の `singleGroupWord`）
 - 名前を入れずに保存したグループ・型の仮の名前は、付けたときの言語で付ける（「グループ 1」「Group 1」・「マイ型 1」「My Layout 1」）。あとで言語を変えても、付いた名前は変えない。番号を数えるときは、どちらの言語の名前も使っている番号として見る（頭の言葉は、言語ごとに翻訳表から引く。2026-11-30 に作者と決めた）
@@ -312,7 +312,7 @@ Developer ID に登録しない前提で、[Sparkle](https://sparkle-project.org
 - **配る版の署名**：配る版用の証明書と、更新ファイルの署名の鍵（Sparkle・アカウント名 `nexy-release`）は、作者の Mac の鍵付きのキーチェーン（金庫。`~/Library/Keychains/nexy-release.keychain-db`）に入っている（Pin シリーズで共通。Pinshelf の `scripts/create-nexy-keys.sh` で作った）。金庫はふだん閉まっていて、検索リストにも入れない。`make dist`・`make publish` は `scripts/vault.sh` を通して、その場でパスワードを聞いて開け、開けている間だけ検索リストに入れ、終わったら（失敗しても）閉める。パスワードを打てるターミナルから流したときだけ開け、AI の作業環境のようにターミナルのないところ（標準入力が端末でないとき）からは開けない。Xcode から直接 Release でビルドすると、金庫が検索リストにないので「No certificate matching …」で止まる（アドホック署名にはならない）
 - 証明書は名前ではなく指紋（SHA-1）で確かめる。`make dist` は、署名の前に金庫の証明書の指紋が `project.yml` の Release の `CODE_SIGN_IDENTITY`（Xcode もこの指紋で証明書を選ぶ）と合うか、署名のあとにアプリがその証明書で署名されたかを確かめる（`scripts/signing-check.sh`）
 - 証明書を替えると、入れてもらったアプリが別のアプリ扱いになり、許可を取り直すことになる。配る版用の証明書の控え（.p12）は、作者が Mac の外に保管している
-- 0.1.0 より前の β 版（ID `app.pinstage.Pinstage`、証明書 `Pinstage Dev` やアドホック署名）とは、ID が違うので別のアプリ。0.1.0 から出し直した（決まりの 15 の節）
+- 0.1.0 より前の β版（ID `app.pinstage.Pinstage`、証明書 `Pinstage Dev` やアドホック署名）とは、ID が違うので別のアプリ。0.1.0 から出し直した（決まりの 15 の節）
 ### 更新
 
 - **取り込み方**：公式の配布物（`Sparkle.framework` と道具）を `make` が取り寄せ、決めてある SHA-256 と合うことを確かめて `Vendor/Sparkle` に置く。Sparkle の版を上げるときは、`Makefile` の `SPARKLE_VERSION` と `SPARKLE_SHA256` を一緒に変える（Pinshelf とそろえる）
@@ -332,8 +332,8 @@ Developer ID に登録しない前提で、[Sparkle](https://sparkle-project.org
 
 ### 版とリリース
 
-- 1.0.0 より前は β 版。出すたびに、版とビルド番号（`project.yml`）を上げ、`scripts/release-changes.md`（この版の変更）を書き直す（書き方は Pin シリーズで共通。ファイルの頭の覚え書きと、共通のノート「Pinシリーズの決まり」の 7 の節の「リリースの説明の書き方」）
-- `make publish BETA=1` で β 版としてプレリリースにする（タグは `v<版>-beta.1`）。正式版は `BETA` を付けずに `make publish`
+- 1.0.0 より前は β版。出すたびに、版とビルド番号（`project.yml`）を上げ、`scripts/release-changes.md`（この版の変更）を書き直す（書き方は Pin シリーズで共通。ファイルの頭の覚え書きと、共通のノート「Pinシリーズの決まり」の 7 の節の「リリースの説明の書き方」）
+- `make publish BETA=1` で β版としてプレリリースにする（タグは `v<版>-beta.1`）。正式版は `BETA` を付けずに `make publish`
 - 版は 0.1.0（ビルド 1）から出し直した。Release は `nexy-apps/pinstage` に作る（`Makefile` の `GITHUB_REPO`。手元には写しの `yzanbo` などほかの送り先もあるので、`gh` にはいつも `--repo` で渡す）
 - `make publish` は、先にコミット済みで GitHub の main と同じか・タグがまだないかを確かめ（`scripts/publish-check.sh git`）、この版の変更に、版の合う見出し・日本語の変更点・英語の説明がそろっているかを確かめて（`publish-check.sh notes`）、版の一覧の置き場所のリポジトリを `build/appcast-site` に取ってくる。そのあと金庫を開けてから、金庫の更新の鍵が `project.yml` の公開鍵と合うかを確かめる（`publish-check.sh key`）。そろっていなければ何も作らずに止まる。そのあと、DMG と zip を作り、版の一覧を作って、Release を作り、版の一覧を置き場所のリポジトリにコミットして送る（アプリの main には何も送らない）。置き場所は Pin シリーズの 3 つで共有するので、送るのは `scripts/push-appcast.sh` が、送る直前に置き場所の最新を取り直し（main のブランチごと合わせる）、その上に `pinstage/appcast.xml` だけを置き直してから行い、断られたら 3 回までやり直す（取ってきてからビルドと署名の数分の間に、ほかのアプリが先に送ると、そのままでは断られて「Release は出たのに版の一覧が古い」になるため。2026-11 に 2 回起きた）。止まったときは、出てくるコマンドをもう一度流せば送り直せる
 - 更新ファイルの署名の鍵（EdDSA）は Pin シリーズで共通の 1 本で、作者の金庫の中にある。失くすと更新を届けられなくなるので、控えを Mac の外に保管してある（決まりは共通のノート「Pinシリーズの決まり」）
