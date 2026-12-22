@@ -35,6 +35,14 @@ public enum ListReorder {
         return count
     }
 
+    /// 幅いっぱいのまとまり（グループの枠）とアイコンが混ざった格子での、まとまりを落とす位置。
+    /// 横に並んだアイコンの間では左右で、それ以外では上下で決める。
+    public static func blockDropIndex(for point: CGPoint, frames: [Int: CGRect], count: Int) -> Int {
+        let line = (0..<count).filter { index in frames[index].map { ($0.minY...$0.maxY).contains(point.y) } ?? false }
+        guard line.count > 1, let last = line.last else { return dropIndex(forY: point.y, frames: frames, count: count) }
+        return line.first { point.x < frames[$0]!.midX } ?? last + 1
+    }
+
     /// from の要素を、落とす位置 dropIndex へ移す（同じ位置なら、そのまま）
     public static func moved<T>(_ array: [T], from: Int, dropIndex: Int) -> [T] {
         guard array.indices.contains(from), (0...array.count).contains(dropIndex) else { return array }
@@ -85,11 +93,6 @@ public enum ListReorder {
         return result
     }
 
-    /// 同じアプリをまとめているときの inserted（inserted と同じ引数。入れたあとも、同じアプリはまとまったまま。RecentOrder.clustered）
-    public static func inserted<ID: Equatable>(_ moving: [ID], all: [ID], visible: [ID], dropIndex: Int, clusteringBy app: (ID) -> String?) -> [ID] {
-        RecentOrder.clustered(inserted(moving, all: all, visible: visible, dropIndex: dropIndex), app: app)
-    }
-
     /// 同じアプリをまとめているときに、ほかの一覧から持ってきたものを、その位置（その番号の行の前）に落とせるか
     ///
     /// - 行き先に同じアプリがあれば、そのまとまりの中か、すぐ前後だけ（落としたあとも、同じアプリはまとまったまま）
@@ -100,28 +103,6 @@ public enum ListReorder {
             return (first...(last + 1)).contains(drop)
         }
         return canDrop(at: drop, keys: keys, cluster: nil)
-    }
-
-    /// 同じアプリをまとめているときの並べ替え（movedSubset と同じ引数）
-    ///
-    /// - 同じアプリのウインドウのとなりに落としたら、そのウインドウだけを動かす（アプリの中の順番を変える）
-    /// - ほかのアプリの間に落としたら、同じアプリのウインドウをまとめて、その位置へ動かす
-    /// 動かしたあとも、同じアプリはまとまったまま（RecentOrder.clustered）
-    public static func movedSubset<ID: Equatable>(all: [ID], visible: [ID], from: Int, dropIndex: Int, clusteringBy app: (ID) -> String?) -> [ID] {
-        guard visible.indices.contains(from), (0...visible.count).contains(dropIndex),
-              !isNoOp(from: from, dropIndex: dropIndex)
-        else { return all }
-        let moving = visible[from]
-        let key = app(moving)
-        let next = dropIndex < visible.count ? visible[dropIndex] : nil
-        let previous = dropIndex > 0 ? visible[dropIndex - 1] : nil
-        let staysInApp = key != nil && (next.map(app) == key || previous.map(app) == key)
-        if staysInApp {
-            return RecentOrder.clustered(movedSubset(all: all, visible: visible, from: from, dropIndex: dropIndex), app: app)
-        }
-        // 同じアプリのウインドウをまとめて動かす（分からないものは、そのウインドウだけ）
-        let block = key.map { key in all.filter { app($0) == key } } ?? [moving]
-        return inserted(block, all: all, visible: visible, dropIndex: dropIndex, clusteringBy: app)
     }
 
     /// その行を含む、となり合った同じ鍵（アプリ）の行の範囲（2 つ以上つながっているときだけ。1 つだけなら nil）

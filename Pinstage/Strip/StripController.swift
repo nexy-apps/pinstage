@@ -136,16 +136,21 @@ final class StripController {
         windowSections.flatMap(\.windows)
     }
 
-    var windowSections: [(section: StripAppOrder.Section, windows: [WindowItem])] {
+    var windowSections: [(id: StripAppOrder.SpanID, windows: [WindowItem])] {
         stage.stripSections(on: screen, spaceIDs: spaceState.windowIDs)
     }
 
-    /// このウインドウバーに表示中のアプリグループ ID（表示順）
-    var visibleAppGroupIDs: [UUID] {
-        windowSections.compactMap { section in
-            if case .group(let id) = section.section { return id }
-            return nil
-        }
+    /// このウインドウバーに表示中の、固定した並び（グループと単独で固定したアプリ。表示順）
+    var fixedItems: [StripFixedItem] {
+        StripFixedItem.items(in: windowSections)
+    }
+
+    /// アプリグループをドラッグしているときの、固定した並びの上での落とす位置（座標は ReorderState.windowSpace。動かない位置は nil）
+    func groupDropIndex(at point: CGPoint, dragging groupID: UUID) -> Int? {
+        appGroupReorder.targetDropIndex(
+            for: point, dragging: groupID, items: fixedItems,
+            rowFrames: windowReorder.frames, layout: windowReorder.layout
+        )
     }
 
     /// 「自動で隠す」「常に隠す」のときに、いつ隠すか（キーで出したときは、すぐには隠さない）

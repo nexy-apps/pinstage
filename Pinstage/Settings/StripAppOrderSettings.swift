@@ -3,111 +3,62 @@ import PinstageCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// 「アプリの並び順」のタブ: 全デスクトップ共通のアプリグループとアプリの固定順を編集する
+/// 「アプリの並び順」のタブ: 全デスクトップ共通の並び（アプリグループと、単独で固定したアプリ）を編集する
+///
+/// 左の一覧は、ウインドウバーに並ぶ順のまま。グループを選ぶと、右に中のアプリが出る
 struct StripAppOrderSettings: View {
     @Bindable var stage: StageController
-    @State private var section: StripAppOrder.Section
+    @State private var selection: StripAppOrder.ItemID?
     @State private var selectedApp: String?
-    @State private var addingApps = false
+    @State private var addingTo: AddDestination?
     @State private var editingName = false
     @State private var renamingGroup: UUID?
     @State private var groupName = ""
 
+    /// アプリを選んで足す先
+    private enum AddDestination: Identifiable {
+        case group(UUID), solo
+
+        var id: StripAppOrder.Section { section }
+        var section: StripAppOrder.Section {
+            switch self {
+            case .group(let id): .group(id)
+            case .solo: .solo
+            }
+        }
+    }
+
     init(stage: StageController) {
         self.stage = stage
-        _section = State(initialValue: stage.stripAppOrder.groups.first.map { .group($0.id) } ?? .ungrouped)
+        _selection = State(initialValue: stage.stripAppOrder.items.first?.id)
     }
 
     private var order: StripAppOrder { stage.stripAppOrder }
-    private var apps: [String] { order.apps(in: section) }
-    private var groupIndex: Int? {
-        guard case .group(let id) = section else { return nil }
-        return order.groups.firstIndex { $0.id == id }
+    private var itemIndex: Int? { order.items.firstIndex { $0.id == selection } }
+    private var selectedGroup: StripAppOrder.Group? {
+        guard case .group(let id) = selection else { return nil }
+        return order.groups.first { $0.id == id }
     }
 
     var body: some View {
         SettingsPane {
             Section("アプリの並び順") {
                 VStack(alignment: .leading, spacing: 8) {
-                    SettingsNote("すべてのデスクトップで共通の並び順です。")
+                    SettingsNote("すべてのデスクトップで共通の並び順です。アプリグループと、単独で固定したアプリを、好きな順に混ぜて並べられます。")
                     HStack(spacing: 0) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            List(selection: $section) {
-                                ForEach(order.groups) { group in
-                                    Label(group.name, systemImage: "folder").tag(StripAppOrder.Section.group(group.id))
-                                }
-                                Text("グループ未所属").tag(StripAppOrder.Section.ungrouped)
-                            }
-                            HStack {
-                                Button { editName() } label: { Image(systemName: "plus") }
-                                    .help("アプリグループを追加")
-                                    .accessibilityLabel("アプリグループを追加")
-                                Menu {
-                                    Button("名前を変更…") {
-                                        if let index = groupIndex { editName(of: order.groups[index]) }
-                                    }
-                                    Button("アプリグループを削除", role: .destructive) {
-                                        if let index = groupIndex {
-                                            let id = order.groups[index].id
-                                            section = .ungrouped
-                                            stage.stripAppOrder.removeGroup(id)
-                                        }
-                                    }
-                                } label: { Image(systemName: "ellipsis.circle") }
-                                .menuStyle(.borderlessButton)
-                                .fixedSize()
-                                .accessibilityLabel("アプリグループを編集")
-                                .disabled(groupIndex == nil)
-                                Spacer()
-                                reorderButtons(index: groupIndex, count: order.groups.count) { offset in
-                                    if case .group(let id) = section { stage.stripAppOrder.moveGroup(id, by: offset) }
-                                }
-                            }
-                            .padding([.horizontal, .bottom], 6)
-                        }
-                        .frame(width: 195)
+                        itemList.frame(width: 195)
                         Divider()
-                        VStack(alignment: .leading, spacing: 6) {
-                            List(selection: $selectedApp) {
-                                ForEach(apps, id: \.self) { app in
-                                    HStack {
-                                        MemberIcon(bundleID: app, size: 18)
-                                        Text(AppIcons.name(for: app)).lineLimit(1)
-                                    }
-                                    .tag(app)
-                                }
+                        Group {
+                            if let group = selectedGroup {
+                                groupApps(group)
+                            } else if case .app(let app) = selection, itemIndex != nil {
+                                soloDetail(app)
+                            } else {
+                                SettingsNote("左の ＋ から、アプリグループか、単独で固定するアプリを足せます。")
+                                    .padding()
                             }
-                            .overlay {
-                                if apps.isEmpty { SettingsNote("アプリを追加すると、ここに並びます。").allowsHitTesting(false) }
-                            }
-                            HStack {
-                                Button("アプリを追加…") { addingApps = true }
-                                Menu {
-                                    ForEach(order.groups.filter { .group($0.id) != section }) { group in
-                                        Button(group.name) { moveSelected(to: .group(group.id)) }
-                                    }
-                                    if section != .ungrouped {
-                                        Button("グループ未所属") { moveSelected(to: .ungrouped) }
-                                    }
-                                    Divider()
-                                    Button("並び順の固定を解除", role: .destructive) {
-                                        if let selectedApp { stage.stripAppOrder.remove(selectedApp) }
-                                        selectedApp = nil
-                                    }
-                                } label: { Image(systemName: "ellipsis.circle") }
-                                .menuStyle(.borderlessButton)
-                                .fixedSize()
-                                .accessibilityLabel("アプリを編集")
-                                .disabled(selectedApp == nil)
-                                Spacer()
-                                reorderButtons(index: selectedApp.flatMap { apps.firstIndex(of: $0) }, count: apps.count) { offset in
-                                    guard let selectedApp, let index = apps.firstIndex(of: selectedApp) else { return }
-                                    let anchor = apps[index + offset]
-                                    stage.stripAppOrder.move(selectedApp, to: section, at: offset < 0 ? .before(anchor) : .after(anchor))
-                                }
-                            }
-                            .padding([.horizontal, .bottom], 6)
                         }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                     .frame(height: 280)
                     .background(.background, in: RoundedRectangle(cornerRadius: 7))
@@ -116,11 +67,14 @@ struct StripAppOrderSettings: View {
                 }
             }
         }
-        .onChange(of: section) { selectedApp = nil }
-        .sheet(isPresented: $addingApps) {
+        .onChange(of: selection) { selectedApp = nil }
+        .sheet(item: $addingTo) { destination in
             StripAppPicker(order: order) { id in
-                stage.stripAppOrder.move(id, to: section, at: .last)
-                selectedApp = id
+                stage.stripAppOrder.move(id, to: destination.section, at: .last)
+                switch destination {
+                case .group: selectedApp = id
+                case .solo: selection = .app(id)
+                }
             }
         }
         .alert(renamingGroup == nil ? "アプリグループを追加" : "名前を変更", isPresented: $editingName) {
@@ -132,23 +86,140 @@ struct StripAppOrderSettings: View {
                 if let id = renamingGroup {
                     stage.stripAppOrder.renameGroup(id, to: name)
                 } else {
-                    section = .group(stage.stripAppOrder.addGroup(name: name))
+                    selection = .group(stage.stripAppOrder.addGroup(name: name))
                 }
             }
             .disabled(groupName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
     }
 
+    /// 左: グループと単独で固定したアプリの並び
+    private var itemList: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            List(selection: $selection) {
+                ForEach(order.items) { item in
+                    switch item {
+                    case .group(let group): Label(group.name, systemImage: "folder")
+                    case .app(let app): appLabel(app)
+                    }
+                }
+            }
+            HStack {
+                Menu {
+                    Button("アプリグループを追加…") { editName() }
+                    Button("アプリを単独で固定…") { addingTo = .solo }
+                } label: { Image(systemName: "plus") }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("アプリグループか、単独で固定するアプリを追加")
+                .accessibilityLabel("アプリグループか、単独で固定するアプリを追加")
+                Menu {
+                    if let group = selectedGroup {
+                        Button("名前を変更…") { editName(of: group) }
+                        Button("アプリグループを削除", role: .destructive) {
+                            // 中のアプリは、同じ場所に単独で固定して残る
+                            stage.stripAppOrder.removeGroup(group.id)
+                            selection = group.apps.first.map { .app($0) }
+                        }
+                    } else if case .app(let app) = selection {
+                        appMenu(app)
+                    }
+                } label: { Image(systemName: "ellipsis.circle") }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .accessibilityLabel("選んだ項目を編集")
+                .disabled(itemIndex == nil)
+                Spacer()
+                reorderButtons(index: itemIndex, count: order.items.count) { offset in
+                    if let selection { stage.stripAppOrder.moveItem(selection, by: offset) }
+                }
+            }
+            .padding([.horizontal, .bottom], 6)
+        }
+    }
+
+    /// 右: 選んだグループの中のアプリ
+    private func groupApps(_ group: StripAppOrder.Group) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            List(selection: $selectedApp) {
+                ForEach(group.apps, id: \.self) { appLabel($0) }
+            }
+            .overlay {
+                if group.apps.isEmpty { SettingsNote("アプリを追加すると、ここに並びます。").allowsHitTesting(false) }
+            }
+            HStack {
+                Button("アプリを追加…") { addingTo = .group(group.id) }
+                Menu {
+                    if let selectedApp { appMenu(selectedApp) }
+                } label: { Image(systemName: "ellipsis.circle") }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .accessibilityLabel("アプリを編集")
+                .disabled(selectedApp == nil)
+                Spacer()
+                reorderButtons(index: selectedApp.flatMap { group.apps.firstIndex(of: $0) }, count: group.apps.count) { offset in
+                    guard let selectedApp, let index = group.apps.firstIndex(of: selectedApp) else { return }
+                    let anchor = group.apps[index + offset]
+                    stage.stripAppOrder.move(selectedApp, to: .group(group.id), at: offset < 0 ? .before(anchor) : .after(anchor))
+                }
+            }
+            .padding([.horizontal, .bottom], 6)
+        }
+    }
+
+    /// 右: 単独で固定したアプリを選んだとき
+    private func soloDetail(_ app: String) -> some View {
+        VStack(spacing: 8) {
+            MemberIcon(bundleID: app, size: 48)
+            Text(AppIcons.name(for: app)).font(.headline)
+            SettingsNote("グループに入れず、単独で固定しています。")
+            Menu("移動・解除") { appMenu(app) }
+                .fixedSize()
+        }
+        .padding()
+    }
+
+    private func appLabel(_ app: String) -> some View {
+        HStack {
+            MemberIcon(bundleID: app, size: 18)
+            Text(AppIcons.name(for: app)).lineLimit(1)
+        }
+    }
+
+    /// アプリの所属を変えるメニュー（右のグループの中のアプリと、左の単独で固定したアプリで同じ）
+    @ViewBuilder
+    private func appMenu(_ app: String) -> some View {
+        let section = order.section(of: app)
+        ForEach(order.groups.filter { .group($0.id) != section }) { group in
+            Button(group.name) {
+                stage.stripAppOrder.addApps([app], toGroup: group.id)
+                leave(app, to: .group(group.id))
+            }
+        }
+        if section != .solo {
+            Button("単独で固定") {
+                stage.stripAppOrder.ungroup([app])
+                leave(app, to: .app(app))
+            }
+        }
+        Divider()
+        Button("固定を解除", role: .destructive) {
+            stage.stripAppOrder.remove(app)
+            leave(app, to: nil)
+        }
+    }
+
+    /// 所属を変えたあとの選択。左で選んでいたアプリなら行き先を選び直し、グループの中のアプリなら右の選択だけを外す
+    private func leave(_ app: String, to destination: StripAppOrder.ItemID?) {
+        if selection == .app(app) { selection = destination }
+        selectedApp = nil
+    }
+
     private func editName(of group: StripAppOrder.Group? = nil) {
         renamingGroup = group?.id
         groupName = group?.name ?? ""
         editingName = true
-    }
-
-    private func moveSelected(to destination: StripAppOrder.Section) {
-        guard let selectedApp else { return }
-        stage.stripAppOrder.move(selectedApp, to: destination, at: .last)
-        self.selectedApp = nil
     }
 
     private func reorderButtons(index: Int?, count: Int, move: @escaping (Int) -> Void) -> some View {

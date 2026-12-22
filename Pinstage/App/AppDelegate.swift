@@ -50,12 +50,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let width = arguments.count > index + 3 ? Double(arguments[index + 3]).map { CGFloat($0) } : nil
             let scenario = arguments.count > index + 4 ? StripPreview.Scenario(rawValue: arguments[index + 4]) : nil
             let edge = arguments.count > index + 5 ? StripEdge(rawValue: arguments[index + 5]) : nil
-            let side: StripDropTarget.BoundarySide? = arguments.contains("--preview-drop-before") ? .previous
-                : arguments.contains("--preview-drop-after") ? .following : nil
+            // 挿入線の見本: --preview-drop 行の番号 [previous・between・following]（ドラッグ中の見た目は --preview-dragging、グループの落とす位置は --preview-group-drop 番号）
+            func value(after flag: String, offset: Int = 1) -> String? {
+                arguments.firstIndex(of: flag).flatMap { arguments.indices.contains($0 + offset) ? arguments[$0 + offset] : nil }
+            }
+            let sides: [String: StripDropTarget.BoundarySide] = ["previous": .previous, "between": .between, "following": .following]
+            let target = value(after: "--preview-drop").flatMap { Int($0) }.map {
+                StripDropTarget(index: $0, boundarySide: value(after: "--preview-drop", offset: 2).flatMap { sides[$0] })
+            }
             StripPreview.render(
                 to: URL(fileURLWithPath: arguments[index + 1]),
                 look: look ?? .list, width: width, scenario: scenario ?? .normal, edge: edge ?? .left,
-                appearance: arguments.contains("--light-preview") ? .aqua : .darkAqua, insertionSide: side
+                appearance: arguments.contains("--light-preview") ? .aqua : .darkAqua, insertionTarget: target,
+                dragsRow: arguments.contains("--preview-dragging"), groupDropIndex: value(after: "--preview-group-drop").flatMap { Int($0) }
             )
             exit(0)
         }

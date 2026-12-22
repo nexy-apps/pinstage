@@ -4,17 +4,51 @@ import Testing
 
 @Suite("ウインドウバーからのドラッグ")
 struct StripDragGeometryTests {
-    @Test("同じ境目の両側を、縦と横で判定する")
+    @Test("隙間とその少し外は枠の外、その先は前後のまとまりの中と判定する（縦と横で同じ）")
     func boundarySides() {
-        let frame = CGRect(x: 30, y: 65, width: 12, height: 12)
+        let gap = StripBoundary(index: 2, kind: .gap, frame: CGRect(x: 65, y: 65, width: 7, height: 7))
         for horizontal in [true, false] {
-            let before = horizontal ? CGPoint(x: 33, y: 70) : CGPoint(x: 36, y: 68)
-            let after = horizontal ? CGPoint(x: 40, y: 70) : CGPoint(x: 36, y: 75)
-            #expect(StripDragGeometry.dropTarget(at: before, index: 1, boundaries: [2: frame], horizontal: horizontal)
-                == StripDropTarget(index: 2, boundarySide: .previous))
-            #expect(StripDragGeometry.dropTarget(at: after, index: 3, boundaries: [2: frame], horizontal: horizontal)
-                == StripDropTarget(index: 2, boundarySide: .following))
+            func target(_ position: CGFloat, _ index: Int) -> StripDropTarget {
+                let point = horizontal ? CGPoint(x: position, y: 0) : CGPoint(x: 0, y: position)
+                return StripDragGeometry.dropTarget(at: point, index: index, boundaries: [gap], horizontal: horizontal)
+            }
+            for position: CGFloat in [60, 68, 77] { #expect(target(position, 2) == StripDropTarget(index: 2, boundarySide: .between)) }
+            #expect(target(57, 2) == StripDropTarget(index: 2, boundarySide: .previous))
+            #expect(target(80, 2) == StripDropTarget(index: 2, boundarySide: .following))
+            #expect(target(120, 3) == StripDropTarget(index: 3))
         }
+    }
+
+    @Test("点線の手前は単独で固定、先は固定なし。先頭と末尾のグループの外は、どこまでも枠の外")
+    func dividerAndEnds() {
+        let boundaries = [
+            StripBoundary(index: 0, kind: .leading, frame: CGRect(x: 0, y: 0, width: 100, height: 0)),
+            StripBoundary(index: 2, kind: .divider, frame: CGRect(x: 0, y: 80, width: 100, height: 20)),
+        ]
+        func target(_ y: CGFloat, _ index: Int) -> StripDropTarget {
+            StripDragGeometry.dropTarget(at: CGPoint(x: 50, y: y), index: index, boundaries: boundaries, horizontal: false)
+        }
+        #expect(target(-40, 0) == StripDropTarget(index: 0, boundarySide: .between))
+        #expect(target(20, 0) == StripDropTarget(index: 0, boundarySide: .following))
+        #expect(target(85, 2) == StripDropTarget(index: 2, boundarySide: .between))
+        #expect(target(97, 2) == StripDropTarget(index: 2, boundarySide: .following))
+
+        let trailing = StripBoundary(index: 3, kind: .trailing, frame: CGRect(x: 0, y: 200, width: 100, height: 0))
+        #expect(StripDragGeometry.dropTarget(at: CGPoint(x: 0, y: 900), index: 3, boundaries: [trailing], horizontal: false)
+            == StripDropTarget(index: 3, boundarySide: .between))
+    }
+
+    @Test("グループの枠とアイコンが混ざった格子では、横に並んだアイコンの間だけ左右で位置を決める")
+    func blockDropIndex() {
+        let frames = [0: CGRect(x: 0, y: 0, width: 100, height: 60), 1: CGRect(x: 0, y: 70, width: 45, height: 40),
+                      2: CGRect(x: 55, y: 70, width: 45, height: 40), 3: CGRect(x: 0, y: 120, width: 100, height: 60)]
+        func index(_ x: CGFloat, _ y: CGFloat) -> Int { ListReorder.blockDropIndex(for: CGPoint(x: x, y: y), frames: frames, count: 4) }
+        #expect(index(90, 20) == 0)
+        #expect(index(5, 40) == 1)
+        #expect(index(50, 90) == 2)
+        #expect(index(95, 90) == 3)
+        #expect(index(50, 115) == 3)
+        #expect(index(50, 170) == 4)
     }
 
     @Test("同じディスプレイでは少しはみ出しても並べ替え、境界の先では隣のディスプレイへの移動になる")

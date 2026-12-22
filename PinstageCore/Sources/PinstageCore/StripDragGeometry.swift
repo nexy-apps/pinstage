@@ -1,8 +1,12 @@
 import CoreGraphics
 
-/// 区切り線の両側では、同じ行番号でも所属先が違う。
+/// 境目では、同じ行番号でも所属先が違う（前のまとまりの末尾・グループの枠の外・次のまとまりの先頭）。
 public struct StripDropTarget: Equatable, Sendable {
-    public enum BoundarySide: Equatable, Sendable { case previous, following }
+    public enum BoundarySide: Equatable, Sendable {
+        case previous, following
+        /// グループの枠の外（単独で固定する）
+        case between
+    }
 
     public let index: Int
     public let boundarySide: BoundarySide?
@@ -13,19 +17,58 @@ public struct StripDropTarget: Equatable, Sendable {
     }
 }
 
+/// まとまりの境目（枠は一覧の座標）
+public struct StripBoundary: Equatable, Sendable {
+    public enum Kind: Equatable, Sendable {
+        /// 固定したまとまり同士の隙間
+        case gap
+        /// 固定なしの前の点線。手前の半分は単独で固定、先の半分は固定なし
+        case divider
+        /// 先頭のグループの前・末尾のグループの後ろ（その先もずっと枠の外）
+        case leading, trailing
+    }
+
+    /// 境目のすぐ後ろの行の番号
+    public let index: Int
+    public let kind: Kind
+    public let frame: CGRect
+
+    public init(index: Int, kind: Kind, frame: CGRect) {
+        self.index = index
+        self.kind = kind
+        self.frame = frame
+    }
+
+    /// 隙間は狭くて狙いにくいので、グループの枠の余白の分だけ、判定を両側へ広げる
+    static let slop: CGFloat = 6
+
+    /// グループの枠の外として扱う範囲
+    func outsideRange(horizontal: Bool) -> ClosedRange<CGFloat> {
+        let lower = horizontal ? frame.minX : frame.minY
+        let upper = horizontal ? frame.maxX : frame.maxY
+        return switch kind {
+        case .gap: (lower - Self.slop)...(upper + Self.slop)
+        case .divider: (lower - Self.slop)...((lower + upper) / 2)
+        case .leading: -CGFloat.infinity...(upper + Self.slop)
+        case .trailing: (lower - Self.slop)...CGFloat.infinity
+        }
+    }
+}
+
 /// ドラッグ中の判定と、ポインタについて動く見本の位置。座標は AppKit と同じ（左下が原点）。
 public enum StripDragGeometry {
-    /// 区切り線の枠は一覧の座標で測る。格子でも境目では上と下で判定する。
-    public static func dropTarget(at point: CGPoint, index: Int, boundaries: [Int: CGRect], horizontal: Bool) -> StripDropTarget {
+    /// 境目の枠は一覧の座標で測る。格子でも境目では上と下で判定する。
+    public static func dropTarget(at point: CGPoint, index: Int, boundaries: [StripBoundary], horizontal: Bool) -> StripDropTarget {
         let position = horizontal ? point.x : point.y
-        let boundary = boundaries.first { _, frame in
-            horizontal ? (frame.minX...frame.maxX).contains(position) : (frame.minY...frame.maxY).contains(position)
+        if let outside = boundaries.first(where: { $0.outsideRange(horizontal: horizontal).contains(position) }) {
+            return StripDropTarget(index: outside.index, boundarySide: .between)
         }
-        guard let (index, frame) = boundary ?? boundaries[index].map({ (index, $0) }) else {
-            return StripDropTarget(index: index)
+        let touching = boundaries.first {
+            horizontal ? ($0.frame.minX...$0.frame.maxX).contains(position) : ($0.frame.minY...$0.frame.maxY).contains(position)
         }
-        let middle = horizontal ? frame.midX : frame.midY
-        return StripDropTarget(index: index, boundarySide: position < middle ? .previous : .following)
+        guard let boundary = touching ?? boundaries.first(where: { $0.index == index }) else { return StripDropTarget(index: index) }
+        let middle = horizontal ? boundary.frame.midX : boundary.frame.midY
+        return StripDropTarget(index: boundary.index, boundarySide: position < middle ? .previous : .following)
     }
 
     /// 並べ替えのはみ出しを許す。ただし隣のディスプレイまで並べ替えの範囲にはしない。

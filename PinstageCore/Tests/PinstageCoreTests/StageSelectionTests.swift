@@ -82,26 +82,28 @@ struct RecentOrderTests {
         #expect(RecentOrder.clustered(["a1", "b", "c", "a2"], app: app) == ["a1", "a2", "b", "c"])
         // アプリが分からないものは、その位置のまま
         #expect(RecentOrder.clustered(["x", "a1", "b", "a2"], app: app) == ["x", "a1", "a2", "b"])
-        // 読み直すたびにまとめる（オフなら、そのまま）
-        #expect(RecentOrder.syncing(["a1", "b", "a2"], with: ["a1", "b", "a2"], clusters: true, app: app) == ["a1", "a2", "b"])
-        #expect(RecentOrder.syncing(["a1", "b", "a2"], with: ["a1", "b", "a2"], clusters: false, app: app) == ["a1", "b", "a2"])
+        // 覚えている並びは、読み直してもまとめない（まとめるのは、並べるとき）
+        #expect(RecentOrder.syncing(["a1", "b", "a2"], with: ["a1", "b", "a2"], app: app) == ["a1", "b", "a2"])
     }
 
-    @Test("同じアプリをまとめるときのドラッグ: ほかのアプリの間へはまとめて動かし、同じアプリの中では順番を変える")
-    func movesCluster() {
-        let apps = ["a1": "A", "a2": "A", "b": "B", "c": "C"]
-        let app: (String) -> String? = { apps[$0] }
-        let all = ["a1", "a2", "b", "c"]
-        // a2 を c の後ろへ → A がまとめて c の後ろへ
-        #expect(ListReorder.movedSubset(all: all, visible: all, from: 1, dropIndex: 4, clusteringBy: app) == ["b", "c", "a1", "a2"])
-        // a1 を b と c の間へ → A がまとめて動く
-        #expect(ListReorder.movedSubset(all: all, visible: all, from: 0, dropIndex: 3, clusteringBy: app) == ["b", "a1", "a2", "c"])
-        // a2 を a1 の前へ → A の中で入れ替わる
-        #expect(ListReorder.movedSubset(all: all, visible: all, from: 1, dropIndex: 0, clusteringBy: app) == ["a2", "a1", "b", "c"])
-        // c を先頭へ → c だけ動く
-        #expect(ListReorder.movedSubset(all: all, visible: all, from: 3, dropIndex: 0, clusteringBy: app) == ["c", "a1", "a2", "b"])
-        // 動かないところに落としたら、そのまま
-        #expect(ListReorder.movedSubset(all: all, visible: all, from: 2, dropIndex: 3, clusteringBy: app) == all)
+    @Test("ディスプレイを移ったウインドウは、移った先の同じアプリのとなりへ寄せる。前からあったものは動かさない")
+    func rejoinsOnNewDisplay() {
+        // a1・p は左、b・a2・c は右のディスプレイ
+        let apps = ["a1": "A", "p": "P", "b": "B", "a2": "A", "c": "C", "n": "A", "m": "A"]
+        var displays = ["a1": "左", "p": "左", "b": "右", "a2": "右", "c": "右", "n": "右", "m": "右"]
+        func rejoin(_ moved: [String], in order: [String]) -> [String] {
+            RecentOrder.rejoining(moved, in: order, app: { apps[$0] }, display: { displays[$0] })
+        }
+        // 新しい n・m は、左の a1 のとなりではなく、右の a2 の後ろへ（開いた順）
+        #expect(rejoin(["n", "m"], in: ["a1", "n", "m", "p", "b", "a2", "c"]) == ["a1", "p", "b", "a2", "n", "m", "c"])
+        // すでに同じアプリのとなりに落としたものは、その位置のまま（間にほかのディスプレイのものがあっても）
+        #expect(rejoin(["n"], in: ["a1", "b", "n", "p", "a2", "c"]) == ["a1", "b", "n", "p", "a2", "c"])
+        // 移った先に同じアプリがなければ、落とした位置のまま
+        displays["a2"] = "左"
+        #expect(rejoin(["n"], in: ["a1", "p", "b", "n", "c", "a2"]) == ["a1", "p", "b", "n", "c", "a2"])
+        // ディスプレイが分からないものは動かさない
+        displays["n"] = nil
+        #expect(rejoin(["n"], in: ["n", "p", "a1"]) == ["n", "p", "a1"])
     }
 
     @Test("別のウインドウバーから持ってきたものを、落とした位置に入れる")
@@ -119,17 +121,6 @@ struct RecentOrderTests {
         #expect(ListReorder.inserted(["x"], all: all, visible: [], dropIndex: 0) == all)
         // 範囲の外も、そのまま
         #expect(ListReorder.inserted(["x"], all: all, visible: visible, dropIndex: 4) == all)
-    }
-
-    @Test("同じアプリをまとめるとき、別のウインドウバーから持ってきたものは、同じアプリのまとまりに入る")
-    func insertsIntoCluster() {
-        let apps = ["a1": "A", "a2": "A", "b": "B", "x": "A"]
-        let app: (String) -> String? = { apps[$0] }
-        let visible = ["a1", "a2", "b"]
-        // まとまりの中（a1 と a2 の間）へ
-        #expect(ListReorder.inserted(["x"], all: ["x"] + visible, visible: visible, dropIndex: 1, clusteringBy: app) == ["a1", "x", "a2", "b"])
-        // まとまりのすぐ後ろへ
-        #expect(ListReorder.inserted(["x"], all: visible + ["x"], visible: visible, dropIndex: 2, clusteringBy: app) == ["a1", "a2", "x", "b"])
     }
 
     @Test("同じアプリをまとめるとき、別のウインドウバーから持ってきたものを落とせる位置")

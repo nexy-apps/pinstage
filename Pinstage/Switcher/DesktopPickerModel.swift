@@ -11,15 +11,23 @@ struct DesktopPickerAppGroupKey: Hashable {
 
 /// スイッチャー内でウインドウをドラッグして並び順・アプリグループを変えるときの移動先
 enum DesktopPickerReorderTarget: Equatable {
-    /// アプリグループ枠（または空グループ用ドロップ帯）へ追加
-    case appGroup(UUID)
+    /// アプリグループ枠・下の帯の落とし先に落として、所属だけを変える
+    case assign(StripAppOrder.Section)
+    /// アプリグループ枠のすぐ外（前か後ろ）に、単独で固定する
+    case besideGroup(DesktopPickerAppGroupKey, before: Bool)
     /// ウインドウ項目の前（before: true）または後ろ（before: false）へ移動
     case window(row: DesktopPickerRowID, before: Bool)
 }
 
-/// スイッチャーの各デスクトップ（またはまとめて表示）の中で、アプリグループ・未所属・未登録を分けるまとまり。
+/// ウインドウの項目の前か後ろ（挿入線を引く場所）
+struct DesktopPickerRowEdge: Equatable {
+    let row: DesktopPickerRowID
+    let before: Bool
+}
+
+/// スイッチャーの各デスクトップ（またはまとめて表示）の中で、アプリグループ・単独で固定・固定なしを分けるまとまり。
 struct DesktopPickerAppGroup: Identifiable {
-    let id: StripAppOrder.Section
+    let id: StripAppOrder.SpanID
     let title: String?
     let isFramedGroup: Bool
     let hasDivider: Bool
@@ -39,6 +47,9 @@ struct DesktopPickerSection: Identifiable {
     var windowSets: [WindowSet] = []
     /// 欄のいちばん下に、アイコンだけで並べるアプリの一覧（選ぶと、このデスクトップに揃える）
     var appSets: [AppSet] = []
+
+    /// 固定した並び（グループと単独で固定したアプリ）と、その行の番号の範囲（windows の中での番号）
+    var fixedItems: [StripFixedItem] { StripFixedItem.items(in: appGroups.map { ($0.id, $0.windows) }) }
 
     /// ウインドウ・グループ・アプリ一覧のすべてが空か（絞り込み結果が 0 件かの判定に使う）
     var isEmpty: Bool { windows.isEmpty && windowSets.isEmpty && appSets.isEmpty }
@@ -174,7 +185,7 @@ final class DesktopPickerModel {
     /// アプリグループ枠ごとの座標（ウインドウ追加・グループごと並べ替え用。DesktopPickerDrop.space の座標）
     @ObservationIgnored var appGroupDropFrames: [DesktopPickerAppGroupKey: CGRect] = [:]
     /// ドラッグ中だけ下の帯に出す、画面未表示の作成済みグループチップの枠
-    @ObservationIgnored var hiddenAppGroupTrayFrames: [UUID: CGRect] = [:]
+    @ObservationIgnored var dropTrayFrames: [StripAppOrder.Section: CGRect] = [:]
     /// 各デスクトップ欄の枠（別ディスプレイへの移動・別の仮想デスクトップへの移動不可の判定用。DesktopPickerDrop.space の座標）
     @ObservationIgnored var sectionDropFrames: [DesktopPickerSection.ID: CGRect] = [:]
     /// 禁止ポインターに替えている間か（元の矢印へ戻すかの判断に使う）
@@ -495,13 +506,22 @@ final class DesktopPickerModel {
         drag?.isBlockedDesktopDrop == true || groupDrag?.isBlockedDesktopDrop == true
     }
 
-    /// 画面のどの欄にも表示されていない作成済みアプリグループ（ドラッグ中だけ下の帯にドロップ先を出す）
-    var hiddenAppGroups: [StripAppOrder.Group] {
+    /// ドラッグ中だけ下の帯に出す行き先（画面のどの欄にも表示されていない作成済みグループと、ドラッグ元の欄に見えていない「単独で固定」「固定なし」）
+    var trayTargets: [StripAppOrder.Section] {
+        guard let drag, drag.items.contains(where: { $0.bundleID != nil }) else { return [] }
+        let order = stage.stripAppOrder
+        let sections = sections
         let visibleIDs = Set(sections.flatMap(\.appGroups).compactMap { group -> UUID? in
             if case .group(let id) = group.id { return id }
             return nil
         })
-        return stage.stripAppOrder.groups.filter { !visibleIDs.contains($0.id) }
+        var targets = order.groups.filter { !visibleIDs.contains($0.id) }.map { StripAppOrder.Section.group($0.id) }
+        let source = sections.first { $0.id == drag.sourceSectionID }?.windows ?? []
+        let isUnregistered: (WindowItem) -> Bool = { ($0.bundleID.map(order.section(of:)) ?? .unregistered) == .unregistered }
+        // グループの枠のすぐ外や、単独で固定したウインドウの前後に落とせるときは、専用の行き先を出さない
+        if source.allSatisfy(isUnregistered) { targets.append(.solo) }
+        if !source.contains(where: isUnregistered) { targets.append(.unregistered) }
+        return targets
     }
 
     /// いま運んでいるウインドウか（元の項目を薄く描く。すべてのデスクトップのウインドウは、どの欄のものも）
@@ -547,8 +567,8 @@ final class DesktopPickerModel {
                                      canMoveToDisplay: drag.canDropOnStageOrWindowSet)
         if case .blockedDesktop = hit { return DragResolution(isBlocked: true) }
         if let target = acceptedTarget(at: point, for: drag) { return DragResolution(target: target) }
-        if let trayID = hiddenAppGroupTray(at: point), drag.items.contains(where: { $0.bundleID != nil }) {
-            return DragResolution(reorder: .appGroup(trayID))
+        if let section = trayTarget(at: point), drag.items.contains(where: { $0.bundleID != nil }) {
+            return DragResolution(reorder: .assign(section))
         }
         switch hit {
         case .otherDisplay(let id, let screen):
@@ -613,12 +633,12 @@ final class DesktopPickerModel {
     /// アプリグループの見出しをつかんで並べ替え・別ディスプレイ移動を始める
     func beginGroupDrag(
         _ groupID: UUID, name: String, items: [WindowItem], in sectionID: DesktopPickerSection.ID,
-        visibleGroupIDs: [UUID], at location: CGPoint
+        visibleItems: [StripAppOrder.ItemID], at location: CGPoint
     ) {
         clearDragNotice()
         groupDrag = DesktopPickerGroupDragSession(
             groupID: groupID, groupName: name, items: items, sectionID: sectionID,
-            visibleGroupIDs: visibleGroupIDs, location: location
+            visibleItems: visibleItems, location: location
         )
         moveGroupDrag(to: location)
     }
@@ -630,6 +650,8 @@ final class DesktopPickerModel {
         let displaySectionID = resolved.section.displaySectionID
         if groupDrag.targetDisplaySectionID != displaySectionID { groupDrag.targetDisplaySectionID = displaySectionID }
         if groupDrag.dropIndex != resolved.index { groupDrag.dropIndex = resolved.index }
+        let edge = resolved.index.flatMap { soloEdge(at: $0, in: groupDrag.targetSectionID) }
+        if groupDrag.soloEdge != edge { groupDrag.soloEdge = edge }
         if groupDrag.isBlockedDesktopDrop != resolved.section.isBlocked {
             groupDrag.isBlockedDesktopDrop = resolved.section.isBlocked
         }
@@ -641,7 +663,7 @@ final class DesktopPickerModel {
         let resolved = resolveGroupDrop(at: location, for: groupDrag)
         cancelDrag()
         if let index = resolved.index {
-            stage.stripAppOrder.moveGroup(groupDrag.groupID, toDropIndex: index, visibleGroupIDs: resolved.visibleGroupIDs)
+            stage.stripAppOrder.moveItem(.group(groupDrag.groupID), toDropIndex: index, visible: resolved.visibleItems)
         }
         if case .otherDisplay(let sectionID, let screen) = resolved.section {
             stage.move(groupDrag.items, to: screen, dropIndex: nil, visible: [], raise: false)
@@ -655,21 +677,21 @@ final class DesktopPickerModel {
     /// 挿入線を出すときと、実際に離したときで同じ位置を使う
     private func resolveGroupDrop(
         at point: CGPoint, for drag: DesktopPickerGroupDragSession
-    ) -> (section: SectionDrop, visibleGroupIDs: [UUID], index: Int?) {
+    ) -> (section: SectionDrop, visibleItems: [StripAppOrder.ItemID], index: Int?) {
         let section = sectionDropOutcome(at: point, sourceSection: drag.sectionID, canMoveToDisplay: !drag.items.isEmpty)
         let sectionID: DesktopPickerSection.ID
-        let visible: [UUID]
+        let visible: [StripAppOrder.ItemID]
         switch section {
         case .otherDisplay(let id, _):
             sectionID = id
-            visible = visibleGroupIDs(in: id)
+            visible = fixedItems(in: id).map(\.id)
         case .sameSection:
             sectionID = drag.sectionID
-            visible = drag.visibleGroupIDs
+            visible = drag.visibleItems
         case .blockedDesktop, .none:
             return (section, [], nil)
         }
-        return (section, visible, groupDropIndex(at: point, dragging: drag.groupID, in: sectionID, visibleGroupIDs: visible))
+        return (section, visible, groupDropIndex(at: point, dragging: drag.groupID, in: sectionID))
     }
 
     private enum SectionDrop {
@@ -728,12 +750,18 @@ final class DesktopPickerModel {
         }
     }
 
-    private func visibleGroupIDs(in sectionID: DesktopPickerSection.ID) -> [UUID] {
-        guard let section = sections.first(where: { $0.id == sectionID }) else { return [] }
-        return section.appGroups.compactMap { group in
-            if group.isFramedGroup, case .group(let id) = group.id { return id }
-            return nil
-        }
+    private func fixedItems(in sectionID: DesktopPickerSection.ID) -> [StripFixedItem] {
+        sections.first { $0.id == sectionID }?.fixedItems ?? []
+    }
+
+    /// グループを落とす位置が、単独で固定したアプリの前（最後なら後ろ）のとき、線を引くウインドウ
+    private func soloEdge(at dropIndex: Int, in sectionID: DesktopPickerSection.ID) -> DesktopPickerRowEdge? {
+        guard let section = sections.first(where: { $0.id == sectionID }) else { return nil }
+        let items = section.fixedItems
+        let before = dropIndex < items.count
+        guard let item = before ? items[dropIndex] : items.last, case .app = item.id else { return nil }
+        let window = section.windows[before ? item.rows.lowerBound : item.rows.upperBound - 1]
+        return DesktopPickerRowEdge(row: section.rowID(window), before: before)
     }
 
     private func notifyMovedToDisplay(_ sectionID: DesktopPickerSection.ID) {
@@ -745,26 +773,33 @@ final class DesktopPickerModel {
     }
 
     private func groupDropIndex(
-        at point: CGPoint, dragging groupID: UUID, in sectionID: DesktopPickerSection.ID, visibleGroupIDs: [UUID]
+        at point: CGPoint, dragging groupID: UUID, in sectionID: DesktopPickerSection.ID
     ) -> Int? {
-        guard !visibleGroupIDs.isEmpty else { return nil }
-        let rects: [(Int, CGRect)] = visibleGroupIDs.enumerated().compactMap { offset, id in
-            guard let frame = appGroupDropFrames[DesktopPickerAppGroupKey(section: sectionID, groupID: id)] else { return nil }
-            return (offset, frame)
+        guard let section = sections.first(where: { $0.id == sectionID }) else { return nil }
+        let items = section.fixedItems
+        let rects: [(Int, CGRect)] = items.enumerated().compactMap { offset, item in
+            switch item.id {
+            case .group(let id):
+                return appGroupDropFrames[DesktopPickerAppGroupKey(section: sectionID, groupID: id)].map { (offset, $0) }
+            case .app:
+                let frame = section.windows[item.rows].compactMap { windowDropFrames[section.rowID($0)] }
+                    .reduce(CGRect.null) { $0.union($1) }
+                return frame.isNull ? nil : (offset, frame)
+            }
         }
         guard !rects.isEmpty else { return nil }
         let index: Int
         if appearance == .list {
-            index = rects.first(where: { point.y < $0.1.midY })?.0 ?? visibleGroupIDs.count
+            index = rects.first(where: { point.y < $0.1.midY })?.0 ?? items.count
         } else {
             let sameRow = rects.filter { point.y >= $0.1.minY - 6 && point.y <= $0.1.maxY + 6 }
             if let last = sameRow.last {
                 index = sameRow.first(where: { point.x < $0.1.midX })?.0 ?? (last.0 + 1)
             } else {
-                index = rects.first(where: { point.y < $0.1.minY })?.0 ?? visibleGroupIDs.count
+                index = rects.first(where: { point.y < $0.1.minY })?.0 ?? items.count
             }
         }
-        if let from = visibleGroupIDs.firstIndex(of: groupID), index == from || index == from + 1 {
+        if let from = items.firstIndex(where: { $0.id == .group(groupID) }), index == from || index == from + 1 {
             return nil
         }
         return index
@@ -778,9 +813,9 @@ final class DesktopPickerModel {
         return id
     }
 
-    /// 下の帯の空グループチップ（スクロール外なので、欄より先に判定する）
-    private func hiddenAppGroupTray(at point: CGPoint) -> UUID? {
-        hiddenAppGroupTrayFrames.first(where: { $0.value.contains(point) })?.key
+    /// 下の帯の行き先（スクロール外なので、欄より先に判定する）
+    private func trayTarget(at point: CGPoint) -> StripAppOrder.Section? {
+        dropTrayFrames.first(where: { $0.value.contains(point) })?.key
     }
 
     /// スイッチャー内のウインドウ並び替え・アプリグループ追加の移動先を判定する（ドラッグ元と同じ欄の中だけ）
@@ -791,12 +826,51 @@ final class DesktopPickerModel {
         if let (row, frame) = windowDropFrames.first(where: { $0.key.section == sectionID && $0.value.contains(point) }) {
             if case .window(let targetID) = row.item, !drag.ids.contains(targetID) {
                 let before = appearance == .list ? point.y < frame.midY : point.x < frame.midX
+                guard canDrop(drag.items, besideWindow: targetID, before: before, in: sectionID) else { return nil }
                 return .window(row: row, before: before)
             }
             return nil
         }
+        guard drag.items.contains(where: { $0.bundleID != nil }) else { return nil }
+        if let beside = groupEdge(at: point, in: sectionID) { return beside }
         if let key = appGroupDropFrames.first(where: { $0.key.section == sectionID && $0.value.contains(point) })?.key {
-            return drag.items.contains { $0.bundleID != nil } ? .appGroup(key.groupID) : nil
+            return .assign(.group(key.groupID))
+        }
+        return nil
+    }
+
+    /// 固定なしの行では、同じアプリをまとめているとき、ほかのアプリのまとまりの中には落とせない
+    /// （落としてもまとまりの外に並び、線の位置とずれるため。ウインドウバーと同じ）
+    private func canDrop(
+        _ items: [WindowItem], besideWindow targetID: AXUIElement, before: Bool, in sectionID: DesktopPickerSection.ID
+    ) -> Bool {
+        guard stage.stripSettings.groupsSameApp,
+              let windows = sections.first(where: { $0.id == sectionID })?.windows,
+              let index = windows.firstIndex(where: { $0.id == targetID }),
+              (windows[index].bundleID.map(stage.stripAppOrder.section(of:)) ?? .unregistered) == .unregistered,
+              !items.contains(where: { $0.appKey == windows[index].appKey }) else { return true }
+        return ListReorder.canDrop(at: before ? index : index + 1, keys: windows.map(\.appKey), cluster: nil)
+    }
+
+    /// グループ枠のすぐ外（枠どうしの隙間と、枠の縁の余白）なら、単独で固定する位置を返す
+    private func groupEdge(at point: CGPoint, in sectionID: DesktopPickerSection.ID) -> DesktopPickerReorderTarget? {
+        let outside = WindowSwitcherLayout.appGroupSpacing
+        let inside = WindowSwitcherLayout.appGroupInset - 2
+        // 隙間では前後の 2 つの枠に当たるので、いつも後ろの枠の前にそろえる（線がちらつかないように）
+        for item in fixedItems(in: sectionID).reversed() {
+            guard case .group(let id) = item.id else { continue }
+            let key = DesktopPickerAppGroupKey(section: sectionID, groupID: id)
+            guard let frame = appGroupDropFrames[key], frame.insetBy(dx: -outside, dy: -outside).contains(point),
+                  !frame.insetBy(dx: inside, dy: inside).contains(point) else { continue }
+            let before: Bool
+            if appearance != .list, point.x <= frame.minX + inside {
+                before = true
+            } else if appearance != .list, point.x >= frame.maxX - inside {
+                before = false
+            } else {
+                before = point.y < frame.midY
+            }
+            return .besideGroup(key, before: before)
         }
         return nil
     }
@@ -804,12 +878,15 @@ final class DesktopPickerModel {
     private func applyReorderDrop(_ target: DesktopPickerReorderTarget, items: [WindowItem]) {
         let movingApps = uniqueBundleIDs(of: items)
         switch target {
-        case .appGroup(let groupID):
+        case .assign(let destination):
             guard !movingApps.isEmpty else { return }
-            stage.stripAppOrder.addApps(movingApps, toGroup: groupID)
-            if let name = stage.stripAppOrder.groups.first(where: { $0.id == groupID })?.name {
-                dragNotice = String(localized: "「\(name)」に入れました")
-            }
+            stage.stripAppOrder.assign(movingApps, to: destination)
+            let label = stage.stripAppOrder.label(for: destination)
+            dragNotice = label.isGroup ? String(localized: "「\(label.name)」に入れました") : String(localized: "「\(label.name)」にしました")
+            onLayoutChange()
+        case .besideGroup(let key, let before):
+            guard !movingApps.isEmpty else { return }
+            stage.stripAppOrder.move(movingApps, to: .solo, at: before ? .beforeGroup(key.groupID) : .afterGroup(key.groupID))
             onLayoutChange()
         case .window(let row, let before):
             guard case .window(let targetID) = row.item,
@@ -825,13 +902,26 @@ final class DesktopPickerModel {
             } else {
                 let hasRegistered = movingApps.contains { stage.stripAppOrder.section(of: $0) != .unregistered }
                 if hasRegistered {
-                    stage.stripAppOrder.remove(movingApps)
+                    unregister(movingApps, relativeTo: targetWindow, in: section, before: before)
                 } else if items.count == 1 {
                     reorderSingleWindow(items[0], relativeTo: targetWindow, in: section, before: before, withinApp: false)
                 }
             }
             onLayoutChange()
         }
+    }
+
+    /// アプリの固定をやめて、そのウインドウを、固定なしの行の、線の位置に並べる（ウインドウバーで固定なしの欄に落としたときと同じ）
+    private func unregister(_ apps: [String], relativeTo target: WindowItem, in section: DesktopPickerSection, before: Bool) {
+        let isMoving: (WindowItem) -> Bool = { $0.bundleID.map(apps.contains) ?? false }
+        let isStaying: (WindowItem) -> Bool = { [stage] window in
+            (window.bundleID.map(stage.stripAppOrder.section(of:)) ?? .unregistered) == .unregistered && !isMoving(window)
+        }
+        guard let targetIndex = section.windows.firstIndex(where: { $0.id == target.id }) else { return }
+        let staying = section.windows.filter(isStaying).map(\.id)
+        let dropIndex = section.windows.prefix(before ? targetIndex : targetIndex + 1).filter(isStaying).count
+        stage.stripAppOrder.remove(apps)
+        stage.insertWindows(section.windows.filter(isMoving).map(\.id), on: stage.windowDisplays[target.id], dropIndex: dropIndex, visible: staying)
     }
 
     private func reorderSingleWindow(
@@ -844,7 +934,7 @@ final class DesktopPickerModel {
         guard let source = subset.firstIndex(where: { $0.id == moved.id }),
               let targetIndex = subset.firstIndex(where: { $0.id == target.id }) else { return }
         let dropIndex = before ? targetIndex : targetIndex + 1
-        stage.moveWindow(from: source, dropIndex: dropIndex, visible: subset.map(\.id), withinApp: withinApp)
+        stage.moveWindow(from: source, dropIndex: dropIndex, visible: subset.map(\.id))
     }
 
     private func uniqueBundleIDs(of items: [WindowItem]) -> [String] {
@@ -895,8 +985,8 @@ final class DesktopPickerModel {
         if grouping == .byDesktop, spaces.isEmpty {
             // デスクトップを見分けられない場合、分かる範囲だけを出す。
             let (here, other) = (
-                windows.filter { stage.currentSpaceIDs.contains($0.id) },
-                windows.filter { !stage.currentSpaceIDs.contains($0.id) }
+                stage.groupingSameApp(windows.filter { stage.currentSpaceIDs.contains($0.id) }),
+                stage.groupingSameApp(windows.filter { !stage.currentSpaceIDs.contains($0.id) })
             )
             let current = DesktopPickerSection(
                 id: .current, title: String(localized: "現在のデスクトップ"), isCurrent: true, windows: here,
@@ -910,7 +1000,7 @@ final class DesktopPickerModel {
         let items = Dictionary(windows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let membership = stage.windowSpaces ?? [:]
         if grouping == .flat {
-            let ordered = usesAppOrder ? windows : focusHistory.ordered(ids).compactMap { items[$0] }
+            let ordered = usesAppOrder ? stage.groupingSameApp(windows) : focusHistory.ordered(ids).compactMap { items[$0] }
             var section = flatSection(ordered, spaces: spaces, membership: membership)
             // まとめて表示では、開いたディスプレイのいまのデスクトップのグループ（下の帯と同じ）を、最下部に並べる
             section.windowSets = shownWindowSets(dropWindowSets, filter: filter)
@@ -923,7 +1013,7 @@ final class DesktopPickerModel {
         let appSets = shownAppSets(filter: filter)
         let desktopGroups: [DesktopPickerDisplayGroup] = spaceGroups.compactMap { displayGroup in
             displayGroup.compactMapItems { space in
-                let windows = (index.byDesktop[space.id] ?? []).compactMap { items[$0] }
+                let windows = stage.groupingSameApp((index.byDesktop[space.id] ?? []).compactMap { items[$0] })
                 let windowSets = shownWindowSets(stage.windowSets(onDesktop: space.id), filter: filter)
                 // 絞り込み中は、合うもののないデスクトップやディスプレイの枠を出さない。
                 guard query.isEmpty || !windows.isEmpty || !windowSets.isEmpty || !appSets.isEmpty else { return nil }
@@ -932,7 +1022,7 @@ final class DesktopPickerModel {
                                             windowSets: windowSets, appSets: appSets)
             }
         }
-        let unassigned = unassignedSection(index.unassigned.compactMap { items[$0] })
+        let unassigned = unassignedSection(stage.groupingSameApp(index.unassigned.compactMap { items[$0] }))
         if let displayGroup = desktopGroups.first, displayGroup.id == nil {
             // 一画面で枠がないときは、所属不明の項目も同じグループに置く。
             return unlabelledWindowSet(displayGroup.items + unassigned)
@@ -980,24 +1070,24 @@ final class DesktopPickerModel {
                                      windows: windows, appGroups: appGroups(for: windows))]
     }
 
-    /// 固定順が登録されているとき、表示対象のウインドウをアプリグループ・未所属・未登録のまとまりに分ける。
-    /// アプリグループが 1 つもなく、登録済みと未登録の混在もない場合は空を返して従来の表示を保つ。
+    /// 固定順が登録されているとき、表示対象のウインドウをアプリグループ・単独で固定・固定なしのまとまりに分ける。
+    /// アプリグループが 1 つもなく、固定したものと固定なしの混在もない場合は空を返して従来の表示を保つ。
     private func appGroups(for windows: [WindowItem]) -> [DesktopPickerAppGroup] {
         let appOrder = stage.stripAppOrder
         guard appOrder.hasRegisteredApps, !windows.isEmpty else { return [] }
         let spans = appOrder.sections(for: windows, app: \.bundleID)
-        let hasAppGroup = spans.contains { if case .group = $0.section { true } else { false } }
+        let hasAppGroup = spans.contains { if case .group = $0.id { true } else { false } }
         let hasBoundary = spans.count > 1
         guard hasAppGroup || hasBoundary else { return [] }
         return spans.enumerated().map { index, span in
-            switch span.section {
+            switch span.id {
             case .group(let id):
                 let name = appOrder.groups.first(where: { $0.id == id })?.name
-                return DesktopPickerAppGroup(id: span.section, title: name, isFramedGroup: true, hasDivider: false, windows: span.windows)
-            case .ungrouped:
-                return DesktopPickerAppGroup(id: span.section, title: nil, isFramedGroup: false, hasDivider: false, windows: span.windows)
+                return DesktopPickerAppGroup(id: span.id, title: name, isFramedGroup: true, hasDivider: false, windows: span.windows)
+            case .solo:
+                return DesktopPickerAppGroup(id: span.id, title: nil, isFramedGroup: false, hasDivider: false, windows: span.windows)
             case .unregistered:
-                return DesktopPickerAppGroup(id: span.section, title: nil,
+                return DesktopPickerAppGroup(id: span.id, title: nil,
                                              isFramedGroup: false, hasDivider: index > 0, windows: span.windows)
             }
         }
@@ -1287,7 +1377,8 @@ final class DesktopPickerGroupDragSession {
     let groupName: String
     let items: [WindowItem]
     let sectionID: DesktopPickerSection.ID
-    let visibleGroupIDs: [UUID]
+    /// 元の欄に表示中の固定した並び（グループと単独で固定したアプリ）
+    let visibleItems: [StripAppOrder.ItemID]
     var location: CGPoint
     /// 挿入線を出す対象の欄（元の欄、または別ディスプレイの現在デスクトップ欄）
     var targetSectionID: DesktopPickerSection.ID { targetDisplaySectionID ?? sectionID }
@@ -1296,16 +1387,18 @@ final class DesktopPickerGroupDragSession {
     /// 別の仮想デスクトップ欄の上をドラッグ中（移動できない。禁止ポインターと案内を出す）
     var isBlockedDesktopDrop = false
     var dropIndex: Int?
+    /// 挿入線を、単独で固定したアプリのウインドウの前後に引くとき、そのウインドウ
+    var soloEdge: DesktopPickerRowEdge?
 
     init(
         groupID: UUID, groupName: String, items: [WindowItem], sectionID: DesktopPickerSection.ID,
-        visibleGroupIDs: [UUID], location: CGPoint
+        visibleItems: [StripAppOrder.ItemID], location: CGPoint
     ) {
         self.groupID = groupID
         self.groupName = groupName
         self.items = items
         self.sectionID = sectionID
-        self.visibleGroupIDs = visibleGroupIDs
+        self.visibleItems = visibleItems
         self.location = location
     }
 }
