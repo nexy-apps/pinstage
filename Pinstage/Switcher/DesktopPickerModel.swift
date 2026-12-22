@@ -826,6 +826,7 @@ final class DesktopPickerModel {
         if let (row, frame) = windowDropFrames.first(where: { $0.key.section == sectionID && $0.value.contains(point) }) {
             if case .window(let targetID) = row.item, !drag.ids.contains(targetID) {
                 let before = appearance == .list ? point.y < frame.midY : point.x < frame.midX
+                guard canDrop(drag.items, besideWindow: targetID, before: before, in: sectionID) else { return nil }
                 return .window(row: row, before: before)
             }
             return nil
@@ -836,6 +837,19 @@ final class DesktopPickerModel {
             return .assign(.group(key.groupID))
         }
         return nil
+    }
+
+    /// 固定なしの行では、同じアプリをまとめているとき、ほかのアプリのまとまりの中には落とせない
+    /// （落としてもまとまりの外に並び、線の位置とずれるため。ウインドウバーと同じ）
+    private func canDrop(
+        _ items: [WindowItem], besideWindow targetID: AXUIElement, before: Bool, in sectionID: DesktopPickerSection.ID
+    ) -> Bool {
+        guard stage.stripSettings.groupsSameApp,
+              let windows = sections.first(where: { $0.id == sectionID })?.windows,
+              let index = windows.firstIndex(where: { $0.id == targetID }),
+              (windows[index].bundleID.map(stage.stripAppOrder.section(of:)) ?? .unregistered) == .unregistered,
+              !items.contains(where: { $0.appKey == windows[index].appKey }) else { return true }
+        return ListReorder.canDrop(at: before ? index : index + 1, keys: windows.map(\.appKey), cluster: nil)
     }
 
     /// グループ枠のすぐ外（枠どうしの隙間と、枠の縁の余白）なら、単独で固定する位置を返す
@@ -888,13 +902,26 @@ final class DesktopPickerModel {
             } else {
                 let hasRegistered = movingApps.contains { stage.stripAppOrder.section(of: $0) != .unregistered }
                 if hasRegistered {
-                    stage.stripAppOrder.remove(movingApps)
+                    unregister(movingApps, relativeTo: targetWindow, in: section, before: before)
                 } else if items.count == 1 {
                     reorderSingleWindow(items[0], relativeTo: targetWindow, in: section, before: before, withinApp: false)
                 }
             }
             onLayoutChange()
         }
+    }
+
+    /// アプリの固定をやめて、そのウインドウを、固定なしの行の、線の位置に並べる（ウインドウバーで固定なしの欄に落としたときと同じ）
+    private func unregister(_ apps: [String], relativeTo target: WindowItem, in section: DesktopPickerSection, before: Bool) {
+        let isMoving: (WindowItem) -> Bool = { $0.bundleID.map(apps.contains) ?? false }
+        let isStaying: (WindowItem) -> Bool = { [stage] window in
+            (window.bundleID.map(stage.stripAppOrder.section(of:)) ?? .unregistered) == .unregistered && !isMoving(window)
+        }
+        guard let targetIndex = section.windows.firstIndex(where: { $0.id == target.id }) else { return }
+        let staying = section.windows.filter(isStaying).map(\.id)
+        let dropIndex = section.windows.prefix(before ? targetIndex : targetIndex + 1).filter(isStaying).count
+        stage.stripAppOrder.remove(apps)
+        stage.insertWindows(section.windows.filter(isMoving).map(\.id), on: stage.windowDisplays[target.id], dropIndex: dropIndex, visible: staying)
     }
 
     private func reorderSingleWindow(
