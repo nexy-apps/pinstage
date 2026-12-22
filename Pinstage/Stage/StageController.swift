@@ -284,13 +284,8 @@ final class StageController {
     /// ディスプレイを移ったウインドウ・新しいウインドウを、いまのディスプレイの同じアプリのとなりへ寄せる
     /// （寄せないと、並べるときに、前からあったほうが新しいウインドウの位置へ引き寄せられて動いてしまう）
     private func rejoinSameApp(displaysBefore previous: [AXUIElement: String]) {
-        guard stripSettings.groupsSameApp, separatesDisplays, !previous.isEmpty, previous != windowDisplays else { return }
-        let ids = windows.map(\.id)
-        let moved = ids.filter { windowDisplays[$0] != nil && windowDisplays[$0] != previous[$0] }
-        guard !moved.isEmpty else { return }
-        let byID = Dictionary(windows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let order = RecentOrder.rejoining(moved, in: ids, app: { byID[$0]?.appKey }, display: { windowDisplays[$0] })
-        if order != ids { windows = order.compactMap { byID[$0] } }
+        guard separatesDisplays, previous != windowDisplays else { return }
+        updateWindowOrder { $0.rejoining(displaysBefore: previous, in: $1) }
     }
 
     /// 前に並べていて、いまアクセシビリティの一覧に出てこないウインドウを残すか（決まりは PinstageCore の OtherSpaceWindows）。
@@ -520,7 +515,7 @@ final class StageController {
     ///   - raise: 移動したウインドウを前面に出すか（スイッチャー内からの移動では false にしてパネルを閉じない）
     func move(_ items: [WindowItem], to screen: NSScreen, dropIndex: Int?, visible: [AXUIElement], raise: Bool = true) {
         let ids = items.map(\.id)
-        if let dropIndex { insertWindows(ids, on: screen, dropIndex: dropIndex, visible: visible) }
+        if let dropIndex { insertWindows(ids, on: Self.displayKey(screen), dropIndex: dropIndex, visible: visible) }
         present(items, on: screen, raise: raise)
         if !raise {
             refresh()
@@ -757,52 +752,32 @@ final class StageController {
     /// ウインドウバーのウインドウを並べ替える（ドラッグ。dropIndex はその番号の行の前。並びはアプリを終了するまで残る）
     /// - Parameter visible: ウインドウバーに並べている行（index・dropIndex は、この中での番号）。
     ///   いまのデスクトップのウインドウだけを並べているときも、ほかのデスクトップのウインドウの並びは崩さない
-    func moveWindow(from index: Int, dropIndex: Int, visible: [AXUIElement], withinApp: Bool = false) {
-        let home = visible.indices.contains(index) ? windowDisplays[visible[index]] : nil
-        reorderWindows(display: home, shown: visible) { order, app in
-            // 同じアプリをまとめているときは、ほかのアプリの間へ落としたら、同じアプリのウインドウをまとめて動かす
-            stripSettings.groupsSameApp && !withinApp
-                ? ListReorder.movedSubset(all: order, visible: visible, from: index, dropIndex: dropIndex, clusteringBy: app)
-                : ListReorder.movedSubset(all: order, visible: visible, from: index, dropIndex: dropIndex)
-        }
+    func moveWindow(from index: Int, dropIndex: Int, visible: [AXUIElement]) {
+        if updateWindowOrder({ $0.moving(from: index, to: dropIndex, visible: visible, in: $1) }) { saveWindowOrder() }
     }
 
     /// ウインドウを、行き先の一覧の落とす位置へまとめて入れる（別のディスプレイのウインドウバーへ移したとき・固定をやめて、固定なしの欄に落としたとき）
     /// - Parameters:
-    ///   - screen: 行き先のディスプレイ
-    ///   - visible: 行き先に並んでいる行（dropIndex は、この中での番号）
-    func insertWindows(_ ids: [AXUIElement], on screen: NSScreen, dropIndex: Int, visible: [AXUIElement]) {
-        reorderWindows(display: Self.displayKey(screen), shown: visible + ids) { order, app in
-            // 同じアプリをまとめているときは、行き先の同じアプリのまとまりに入れる
-            stripSettings.groupsSameApp
-                ? ListReorder.inserted(ids, all: order, visible: visible, dropIndex: dropIndex, clusteringBy: app)
-                : ListReorder.inserted(ids, all: order, visible: visible, dropIndex: dropIndex)
-        }
+    ///   - display: 行き先のディスプレイの鍵（displayKey。分からなければ nil）
+    ///   - visible: 行き先に並んでいる行（dropIndex は、この中での番号。入れるウインドウは含めない）
+    func insertWindows(_ ids: [AXUIElement], on display: String?, dropIndex: Int, visible: [AXUIElement]) {
+        if updateWindowOrder({ $0.inserting(ids, on: display, at: dropIndex, visible: visible, in: $1) }) { saveWindowOrder() }
     }
 
-    /// ウインドウバーのウインドウの並び順を変えて覚える（並べ替え・別のディスプレイのウインドウバーへの移動）
-    /// - Parameters:
-    ///   - display: 並べ替えるウインドウバーのディスプレイ
-    ///   - shown: 並べ替えるウインドウバーのウインドウ（移している途中で、まだ元のディスプレイにあるものも入れる）
-    ///   - change: いまの並びと、ウインドウのアプリを引く関数から、新しい並びを決める。
-    ///     ほかのディスプレイのウインドウは別のアプリとして扱う（同じアプリでも、一緒に動かさない・まとめない）
-    private func reorderWindows(
-        display: String?, shown: [AXUIElement],
-        _ change: (_ order: [AXUIElement], _ app: (AXUIElement) -> String?) -> [AXUIElement]
-    ) {
+    /// 覚えているウインドウの並びを変える（決まりは PinstageCore の StripWindowOrder）
+    /// - Returns: 並びが変わったか
+    @discardableResult
+    private func updateWindowOrder(_ change: (StripWindowOrder<AXUIElement>, [AXUIElement]) -> [AXUIElement]) -> Bool {
         let byID = Dictionary(windows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let here = Set(shown)
-        let app: (AXUIElement) -> String? = { [separatesDisplays, windowDisplays] id in
-            guard let key = byID[id]?.appKey else { return nil }
-            guard separatesDisplays, !here.contains(id), let other = windowDisplays[id], other != display else { return key }
-            return "\(other)\n\(key)"
-        }
+        let displays = separatesDisplays ? windowDisplays : [:]
+        let rules = StripWindowOrder<AXUIElement>(
+            groupsSameApp: stripSettings.groupsSameApp, app: { byID[$0]?.appKey }, display: { displays[$0] }
+        )
         let current = windows.map(\.id)
-        // まとめて並べているときは、見えている並びにそろえてから動かす
-        let order = change(stripSettings.groupsSameApp ? RecentOrder.clustered(current, app: app) : current, app)
-        guard order != current else { return }
+        let order = change(rules, current)
+        guard order != current else { return false }
         windows = order.compactMap { byID[$0] }
-        saveWindowOrder()
+        return true
     }
 
     /// ウインドウバーのウインドウの並び順を覚える（再起動のあとも残すため。並べ替えたとき・終了するとき）

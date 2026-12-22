@@ -1045,7 +1045,7 @@ private struct WindowRow: View {
             let subset = rows.filter(predicate)
             guard let source = subset.firstIndex(where: { $0.id == item.id }) else { return }
             let drop = rows.prefix(target.index).filter(predicate).count
-            stage.moveWindow(from: source, dropIndex: drop, visible: subset.map(\.id), withinApp: withinApp)
+            stage.moveWindow(from: source, dropIndex: drop, visible: subset.map(\.id))
         case .unregister:
             // 固定をやめたアプリのウインドウを、固定なしの欄の、線の位置に並べる
             let apps = Set(targetAppsOnStrip)
@@ -1054,7 +1054,7 @@ private struct WindowRow: View {
             let staying = rows.filter(isStaying)
             let drop = rows.prefix(target.index).filter(isStaying).count
             stage.stripAppOrder.remove(Array(apps))
-            stage.insertWindows(rows.filter(isMoving).map(\.id), on: strip.screen, dropIndex: drop, visible: staying.map(\.id))
+            stage.insertWindows(rows.filter(isMoving).map(\.id), on: StageController.displayKey(strip.screen), dropIndex: drop, visible: staying.map(\.id))
         case nil: break
         }
     }

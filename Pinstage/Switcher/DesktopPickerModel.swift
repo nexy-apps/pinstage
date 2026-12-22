@@ -907,7 +907,7 @@ final class DesktopPickerModel {
         guard let source = subset.firstIndex(where: { $0.id == moved.id }),
               let targetIndex = subset.firstIndex(where: { $0.id == target.id }) else { return }
         let dropIndex = before ? targetIndex : targetIndex + 1
-        stage.moveWindow(from: source, dropIndex: dropIndex, visible: subset.map(\.id), withinApp: withinApp)
+        stage.moveWindow(from: source, dropIndex: dropIndex, visible: subset.map(\.id))
     }
 
     private func uniqueBundleIDs(of items: [WindowItem]) -> [String] {
