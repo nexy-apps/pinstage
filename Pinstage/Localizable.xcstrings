@@ -4731,6 +4731,16 @@
         }
       }
     },
+    "ここへ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop here"
+          }
+        }
+      }
+    },
     "ここに落として入れる" : {
       "localizations" : {
         "en" : {
