@@ -2,23 +2,55 @@ import AppKit
 import PinstageCore
 import SwiftUI
 
-/// ドラッグでアプリグループへ入れるときの、グループ見出しとドロップ帯の位置。
+/// ドラッグで所属を変えるときの、グループ見出しとドロップ帯の位置。
 @Observable
 final class AppGroupDropTargets {
     /// スクロール内のグループ見出しごとの枠（座標は WindowSetDropTargets.space）
     var frames: [UUID: CGRect] = [:]
     /// ウインドウ一覧の見えている範囲（スクロールで隠れた見出しには落とさない）
     var viewport: CGRect = .null
-    /// ドラッグ中だけ表示する、未表示グループ用ドロップ帯の枠（スクロール外）
-    var trayFrames: [UUID: CGRect] = [:]
-    /// いま重ねているアプリグループ（光らせる）
-    var hovered: UUID?
+    /// ドラッグ中だけ表示する、一覧に見えていない行き先（グループ・単独で固定・固定なし）のドロップ帯の枠（スクロール外）
+    var trayFrames: [StripAppOrder.Section: CGRect] = [:]
+    /// いま重ねている行き先（光らせる）
+    var hovered: StripAppOrder.Section?
 
-    /// その位置にあるアプリグループ（ドロップ帯を優先し、見出しは見えている範囲だけ）
-    func group(at point: CGPoint) -> UUID? {
+    /// その位置にある行き先（ドロップ帯を優先し、見出しは見えている範囲だけ）
+    func section(at point: CGPoint) -> StripAppOrder.Section? {
         if let tray = trayFrames.first(where: { $0.value.contains(point) })?.key { return tray }
         guard viewport.isNull || viewport.contains(point) else { return nil }
-        return frames.first { $0.value.contains(point) }?.key
+        return frames.first { $0.value.contains(point) }.map { .group($0.key) }
+    }
+}
+
+/// ウインドウバーに見えている、固定した並びの 1 つ分（グループか、単独で固定したアプリ）と、その行の番号の範囲
+struct StripFixedItem: Equatable {
+    let id: StripAppOrder.ItemID
+    let rows: Range<Int>
+
+    static func items(in sections: [(id: StripAppOrder.SpanID, windows: [WindowItem])]) -> [StripFixedItem] {
+        var items: [StripFixedItem] = []
+        var start = 0
+        for (id, windows) in sections {
+            let end = start + windows.count
+            switch id {
+            case .group(let group):
+                items.append(StripFixedItem(id: .group(group), rows: start..<end))
+            case .solo:
+                // 同じアプリのウインドウは続いて並ぶので、アプリが変わるところで区切る
+                for (offset, window) in windows.enumerated() {
+                    guard let app = window.bundleID else { continue }
+                    let row = start + offset
+                    if let last = items.last, last.id == .app(app) {
+                        items[items.count - 1] = StripFixedItem(id: last.id, rows: last.rows.lowerBound..<(row + 1))
+                    } else {
+                        items.append(StripFixedItem(id: .app(app), rows: row..<(row + 1)))
+                    }
+                }
+            case .unregistered: break
+            }
+            start = end
+        }
+        return items
     }
 }
 
@@ -31,18 +63,28 @@ final class GroupReorderState {
     var draggedGroupID: UUID?
     /// ドラッグしているグループのずらし量
     var dragOffset: CGSize = .zero
-    /// 表示中のグループ一覧上の挿入位置（0...visibleGroupIDs.count。動かない位置は nil）
+    /// 表示中の固定した並び（グループと単独で固定したアプリ）の上の挿入位置（0...数。動かない位置は nil）
     var dropIndex: Int?
 
-    func targetDropIndex(for point: CGPoint, dragging id: UUID, visibleGroupIDs: [UUID], horizontal: Bool) -> Int? {
-        let position = horizontal ? point.x : point.y
-        let measured = visibleGroupIDs.enumerated().compactMap { offset, id -> (index: Int, midpoint: CGFloat)? in
-            guard let frame = frames[id] else { return nil }
-            return (offset, horizontal ? frame.midX : frame.midY)
+    func targetDropIndex(
+        for point: CGPoint, dragging id: UUID, items: [StripFixedItem], rowFrames: [Int: CGRect], layout: ReorderLayout
+    ) -> Int? {
+        var measured: [Int: CGRect] = [:]
+        for (offset, item) in items.enumerated() {
+            switch item.id {
+            case .group(let group): measured[offset] = frames[group]
+            case .app:
+                let frame = item.rows.compactMap { rowFrames[$0] }.reduce(CGRect.null) { $0.union($1) }
+                if !frame.isNull { measured[offset] = frame }
+            }
         }
         guard !measured.isEmpty else { return nil }
-        let index = measured.first(where: { position < $0.midpoint })?.index ?? visibleGroupIDs.count
-        if let from = visibleGroupIDs.firstIndex(of: id), index == from || index == from + 1 {
+        let index = switch layout {
+        case .rows: ListReorder.dropIndex(forY: point.y, frames: measured, count: items.count)
+        case .columns: ListReorder.dropIndex(forX: point.x, frames: measured, count: items.count)
+        case .grid: ListReorder.blockDropIndex(for: point, frames: measured, count: items.count)
+        }
+        if let from = items.firstIndex(where: { $0.id == .group(id) }), ListReorder.isNoOp(from: from, dropIndex: index) {
             return nil
         }
         return index
@@ -52,10 +94,9 @@ final class GroupReorderState {
         if dropIndex != index { dropIndex = index }
     }
 
-    func update(dragging id: UUID, offset: CGSize, point: CGPoint, visibleGroupIDs: [UUID], horizontal: Bool, allowsDrop: Bool) {
+    func update(dragging id: UUID, offset: CGSize, dropIndex next: Int?) {
         if draggedGroupID != id { draggedGroupID = id }
         if dragOffset != offset { dragOffset = offset }
-        let next = allowsDrop ? targetDropIndex(for: point, dragging: id, visibleGroupIDs: visibleGroupIDs, horizontal: horizontal) : nil
         setDropIndex(next)
     }
 
@@ -66,6 +107,20 @@ final class GroupReorderState {
         dropIndex = nil
         return drop
     }
+}
+
+/// まとまりの境目の見分け
+enum StripBoundaryID: Hashable {
+    /// そのまとまりのすぐ前
+    case before(StripAppOrder.SpanID)
+    /// 末尾のグループのすぐ後ろ
+    case end
+}
+
+/// まとまりの境目の、行の番号と種類（枠は画面で測って足す）
+struct StripBoundarySpec: Equatable {
+    let index: Int
+    let kind: StripBoundary.Kind
 }
 
 /// 一覧の並べ替えの途中の状態（行の枠と、どこへ落とそうとしているか）
@@ -92,8 +147,8 @@ final class ReorderState {
     /// 行ごとの鍵（ウインドウならアプリ。同じ鍵のとなり合った行がまとまりになる）。ReorderList が一覧を描くたびに覚える。
     /// 行の数と、落とせる位置の決まりに使う（ドラッグの途中で、行の一覧を作り直さずに済むように）
     @ObservationIgnored var keys: [String] = []
-    @ObservationIgnored var boundaryIndices: [StripAppOrder.Section: Int] = [:]
-    @ObservationIgnored var boundaryFrames: [StripAppOrder.Section: CGRect] = [:]
+    @ObservationIgnored var boundarySpecs: [StripBoundaryID: StripBoundarySpec] = [:]
+    @ObservationIgnored var boundaryFrames: [StripBoundaryID: CGRect] = [:]
     @ObservationIgnored var refreshLocalTarget: (() -> Void)?
 
     /// ドラッグで動いている行か（ドラッグしている行と、一緒に動く行）。
@@ -137,9 +192,9 @@ final class ReorderState {
 
     func dropTarget(for point: CGPoint, layout: ReorderLayout, count: Int) -> StripDropTarget {
         let index = dropIndex(for: point, layout: layout, count: count)
-        let boundaries = Dictionary(uniqueKeysWithValues: boundaryIndices.compactMap { key, index in
-            boundaryFrames[key].map { (index, $0) }
-        })
+        let boundaries = boundarySpecs.compactMap { key, spec in
+            boundaryFrames[key].map { StripBoundary(index: spec.index, kind: spec.kind, frame: $0) }
+        }
         return StripDragGeometry.dropTarget(at: point, index: index, boundaries: boundaries, horizontal: layout == .columns)
     }
 
@@ -273,7 +328,7 @@ struct ReorderDrag: ViewModifier {
     /// ウインドウセットの行の上で離した（ウインドウの行だけ。nil ならウインドウセットには入れない）
     var onDropOnWindowSet: ((UUID) -> Void)?
     /// アプリグループの見出し・ドロップ帯の上で離した（ウインドウの行だけ）
-    var onDropOnAppGroup: ((UUID) -> Void)?
+    var onDropOnAppGroup: ((StripAppOrder.Section) -> Void)?
     /// ウインドウの行だけ: バーの外にポインタについて動く見本を出し、別のディスプレイのウインドウバーで離したら、そこへ移す
     var windowDrag: WindowDragInfo?
     @State private var offset: CGSize = .zero
@@ -284,10 +339,10 @@ struct ReorderDrag: ViewModifier {
         return strip.windowSetTargets.windowSet(at: point)
     }
 
-    /// いま重ねているアプリグループ（見出しまたはドロップ帯）
-    private func hoveredAppGroup(at pointer: CGPoint) -> UUID? {
+    /// いま重ねている行き先（グループの見出しまたはドロップ帯）
+    private func hoveredAppGroup(at pointer: CGPoint) -> StripAppOrder.Section? {
         guard onDropOnAppGroup != nil, strip.frame.contains(pointer), let point = strip.pointerInContent(at: pointer) else { return nil }
-        return strip.appGroupTargets.group(at: point)
+        return strip.appGroupTargets.section(at: point)
     }
 
     /// ウインドウバーから、この幅まではみ出しても並べ替えを続ける（pt）。
@@ -377,6 +432,8 @@ struct ReorderDrag: ViewModifier {
             trace(target == nil ? "落とせない位置 \(destination.index)" : "線 \(destination.index)")
         } else {
             reorder.setDropIndex(nil)
+            // 別のディスプレイのバーへは、つかんだ 1 つだけを移すので、同じアプリの行は元の位置に残す
+            if strip.windowDragFeedback?.isOverOtherStrip(from: strip) == true { followers = [] }
             trace("ウインドウバーの外")
         }
         reorder.drag(index, followers: followers, offset: value.translation)
@@ -434,7 +491,7 @@ struct ReorderList: ViewModifier {
     let layout: ReorderLayout
     /// 一覧の外に、線を引ける隙間（DropLine.margin）
     var margin: CGFloat = 0
-    var boundaryIndices: [StripAppOrder.Section: Int] = [:]
+    var boundarySpecs: [StripBoundaryID: StripBoundarySpec] = [:]
     var onScroll: (() -> Void)?
 
     func body(content: Content) -> some View {
@@ -447,7 +504,7 @@ struct ReorderList: ViewModifier {
             }
             .onChange(of: layout, initial: true) { reorder.layout = layout }
             .onChange(of: keys, initial: true) { reorder.keys = keys }
-            .onChange(of: boundaryIndices, initial: true) { reorder.boundaryIndices = boundaryIndices }
+            .onChange(of: boundarySpecs, initial: true) { reorder.boundarySpecs = boundarySpecs }
             .overlay(alignment: .topLeading) { DropLine(reorder: reorder, count: keys.count, layout: layout, margin: margin) }
     }
 }
@@ -464,7 +521,7 @@ struct DropLine: View {
     private var drawsVerticalLine: Bool { layout != .rows }
 
     var body: some View {
-        // 境目の挿入線はウインドウバーの区切り線のビューが描く。
+        // 境目の挿入線は、ウインドウバーの境目のビュー（枠の外）と行（まとまりの端）が描く。
         if let target = reorder.target, target.boundarySide == nil {
             // 一覧の大きさ（線を一覧の内側に収めるのに使う）
             GeometryReader { geometry in

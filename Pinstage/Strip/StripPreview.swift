@@ -34,8 +34,10 @@ enum StripPreview {
         case desktopButtons
         /// 2 つのディスプレイの個別ボタンを、メインのバーにまとめて出す
         case desktopDisplayGroups
-        /// 固定順のアプリグループと未登録のアプリが並ぶ
+        /// アプリグループと固定なしのアプリが並ぶ
         case appOrder
+        /// アプリグループの前・間・後ろに、単独で固定したアプリが並ぶ
+        case mixedOrder
 
         var desktopPreview: StageController.PreviewDesktops {
             switch self {
@@ -60,6 +62,8 @@ enum StripPreview {
         case desktopOverviewThumbnails
         case desktopOverviewAppOrder
         case desktopOverviewIconsAppOrder
+        case desktopOverviewMixedOrder
+        case desktopOverviewIconsMixedOrder
         case desktopDisplayGroups
         /// 設定の「並べ方の型」のタブ
         case layouts
@@ -111,7 +115,8 @@ enum StripPreview {
     }
 
     static func render(to url: URL, look: Look, width: CGFloat? = nil, scenario: Scenario = .normal, edge: StripEdge = .left,
-                       appearance: NSAppearance.Name = .darkAqua, insertionSide: StripDropTarget.BoundarySide? = nil) {
+                       appearance: NSAppearance.Name = .darkAqua, insertionTarget: StripDropTarget? = nil, dragsRow: Bool = false,
+                       groupDropIndex: Int? = nil) {
         withSample(scenario: scenario) { sample in
             let stage = sample.stage
             stage.stripSettings.itemSize = look.format
@@ -131,8 +136,9 @@ enum StripPreview {
                 .frame(width: size.width, height: size.height)
                 .background(Color(white: 0.45))
             let bitmap = snapshot(view, size: size, appearance: appearance) {
-                guard let insertionSide, let index = strip.windowReorder.boundaryIndices[.unregistered] else { return }
-                strip.windowReorder.setTarget(StripDropTarget(index: index, boundarySide: insertionSide))
+                if let insertionTarget { strip.windowReorder.setTarget(insertionTarget) }
+                if dragsRow { strip.windowReorder.drag(0, followers: [], offset: .zero) }
+                strip.appGroupReorder.setDropIndex(groupDropIndex)
             }
             try? bitmap?.representation(using: .png, properties: [:])?.write(to: url)
         }
@@ -146,11 +152,12 @@ enum StripPreview {
         ]
         let isDesktopPicker = [
             Screen.desktopPicker, .desktopOverview, .desktopOverviewIcons, .desktopOverviewThumbnails,
-            .desktopOverviewAppOrder, .desktopOverviewIconsAppOrder,
+            .desktopOverviewAppOrder, .desktopOverviewIconsAppOrder, .desktopOverviewMixedOrder, .desktopOverviewIconsMixedOrder,
         ].contains(screen)
         let scenario: Scenario = switch screen {
         case .desktopDisplayGroups: .desktopDisplayGroups
         case .strip: .appOrder
+        case .appOrder: .mixedOrder
         default: isDesktopPicker ? .desktopList : .normal
         }
         withSample(scenario: scenario, customLayouts: layouts) { sample in
@@ -162,6 +169,7 @@ enum StripPreview {
                 stage.stripAppOrder.move("com.apple.mail", to: .group(communication), at: .last)
                 stage.stripAppOrder.move("com.apple.Safari", to: .group(communication), at: .last)
             }
+            if screen == .desktopOverviewMixedOrder || screen == .desktopOverviewIconsMixedOrder { stage.stripAppOrder = mixedOrder }
             switch screen {
             case .windowSetEditor:
                 write(WindowSetEditorView(windowSet: sample.windowSets[1], stage: stage, onSave: { _ in }, onCancel: {}), size: nil, to: url)
@@ -170,16 +178,17 @@ enum StripPreview {
             case .search:
                 write(SearchView(model: SearchModel(stage: stage, screen: sample.screen)), size: SearchController.size, to: url)
             case .desktopPicker, .desktopOverview, .desktopOverviewIcons, .desktopOverviewThumbnails,
-                 .desktopOverviewAppOrder, .desktopOverviewIconsAppOrder, .desktopDisplayGroups:
+                 .desktopOverviewAppOrder, .desktopOverviewIconsAppOrder, .desktopOverviewMixedOrder, .desktopOverviewIconsMixedOrder,
+                 .desktopDisplayGroups:
                 let anchored = screen == .desktopPicker
                 let appearance: WindowSwitcherSettings.Appearance = switch screen {
-                case .desktopOverviewIcons, .desktopOverviewIconsAppOrder, .desktopDisplayGroups: .icons
+                case .desktopOverviewIcons, .desktopOverviewIconsAppOrder, .desktopOverviewIconsMixedOrder, .desktopDisplayGroups: .icons
                 case .desktopOverviewThumbnails: .thumbnails
                 // ウインドウバーのボタンから開いたときは、初期設定の見た目（アイコンだけ）
                 case .desktopPicker: .icons
                 default: .list
                 }
-                if screen == .desktopOverviewIcons || screen == .desktopOverviewIconsAppOrder {
+                if screen == .desktopOverviewIcons || screen == .desktopOverviewIconsAppOrder || screen == .desktopOverviewIconsMixedOrder {
                     stage.windowSwitcherSettings.grouping = .flat
                 }
                 // 画面の上の切り替えに、描いている見た目が選ばれているように
@@ -219,6 +228,16 @@ enum StripPreview {
         }
     }
 
+    /// グループの前・間に、単独で固定したアプリを混ぜた並び
+    private static var mixedOrder: StripAppOrder {
+        var order = StripAppOrder()
+        order.addGroup(name: "ファイル管理", apps: ["com.apple.finder"])
+        let communication = order.addGroup(name: "連絡", apps: ["com.apple.mail", "com.apple.Safari"])
+        order.move("com.apple.iCal", to: .solo, at: .first)
+        order.move("com.apple.Notes", to: .solo, at: .beforeGroup(communication))
+        return order
+    }
+
     /// 見本のデータを入れた本体を作って、描く（本物の設定は読まない・書き換えない）
     static func withSample(scenario: Scenario, customLayouts: [CustomLayout] = [], _ body: (Sample) -> Void) {
         guard let screen = NSScreen.primary ?? NSScreen.screens.first,
@@ -231,6 +250,7 @@ enum StripPreview {
             stage.stripSettings.desktopButtons = .menuAndButtons
         }
         if scenario.desktopPreview == .multipleDisplays { stage.stripSettings.displays = .mainOnly }
+        if scenario == .mixedOrder { stage.stripAppOrder = mixedOrder }
         if scenario == .appOrder {
             let files = stage.stripAppOrder.addGroup(name: "ファイル管理")
             let communication = stage.stripAppOrder.addGroup(name: "連絡")

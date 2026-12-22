@@ -296,7 +296,7 @@ struct WindowSwitcherTests {
         #expect(entries.last == .keyList)
     }
 
-    @Test("アプリグループ枠や未登録区切りがある欄は、枠・見出し・区切りの分だけ高くなる")
+    @Test("アプリグループ枠や固定なし区切りがある欄は、枠・見出し・区切りの分だけ高くなる")
     func appGroupBlocksHeight() {
         typealias Layout = WindowSwitcherLayout
         let flat = Layout.overviewHeight(
@@ -315,7 +315,7 @@ struct WindowSwitcherTests {
             - Layout.listRowSpacing
         #expect(grouped == flat + expectedDelta)
 
-        // アイコン表示では、未登録も含めて横幅に収まる間は同じ行に横並びになり、収まりきらないときだけ改行される
+        // アイコン表示では、固定なしも含めて横幅に収まる間は同じ行に横並びになり、収まりきらないときだけ改行される
         let withUnregisteredBlocks: [[Layout.AppGroupBlock]] = [[
             .init(count: 2, isFramedGroup: true, hasDivider: false),
             .init(count: 1, isFramedGroup: true, hasDivider: false),
@@ -338,5 +338,15 @@ struct WindowSwitcherTests {
         let wrappedPlacement = Layout.flowPlacement(blocks: withUnregisteredBlocks[0], columns: 8, availableWidth: 820)
         #expect(!wrappedPlacement.inlineUnregistered)
         #expect(!wrappedPlacement.alignsToGroupHeader)
+
+        // グループの間の単独で固定したアプリは、同じ行にグループ枠があるときだけ高さを揃える
+        let mixed: [Layout.AppGroupBlock] = [
+            .init(count: 1, isFramedGroup: false, hasDivider: false),
+            .init(count: 1, isFramedGroup: true, hasDivider: false),
+            .init(count: 1, isFramedGroup: false, hasDivider: false),
+            .init(count: 1, isFramedGroup: false, hasDivider: true),
+        ]
+        #expect(Layout.flowPlacement(blocks: mixed, columns: 10, availableWidth: 1120).alignedBlocks == [true, false, true, true])
+        #expect(Layout.flowPlacement(blocks: Array(mixed.prefix(1)), columns: 10, availableWidth: 1120).alignedBlocks == [false])
     }
 }

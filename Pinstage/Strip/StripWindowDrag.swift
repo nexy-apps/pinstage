@@ -45,8 +45,8 @@ struct StripWindowDragPreview: View {
 
 /// ウインドウの行またはアプリグループをドラッグするときの情報
 struct WindowDragInfo {
-    /// バーの外で、ポインタについて動く見本
-    let preview: () -> StripWindowDragPreview
+    /// バーの外で、ポインタについて動く見本（別のディスプレイのバーに重ねているかで、動かす枚数が変わる）
+    let preview: (_ isOverOtherStrip: Bool) -> StripWindowDragPreview
     /// 別のディスプレイのバーの、その位置に落とせるか（ウインドウ行のドラッグ時）
     let canDropOnOtherStrip: (StripDropTarget, StripController) -> Bool
     /// アプリグループごとドラッグしている場合のグループ ID（nil ならウインドウ行ドラッグ）
@@ -62,11 +62,17 @@ final class StripWindowDragFeedback {
     private weak var source: StripController?
     private weak var target: StripController?
     private var panel: NSPanel?
+    private var hosting: NSHostingView<StripWindowDragPreview>?
     /// いまドラッグしている行の情報
     private var drag: WindowDragInfo?
 
     init(dropTarget: @escaping (StripController, CGPoint) -> StripController?) {
         self.dropTarget = dropTarget
+    }
+
+    /// そのバーからのドラッグを、別のディスプレイのバーに重ねているか
+    func isOverOtherStrip(from strip: StripController) -> Bool {
+        source === strip && target != nil
     }
 
     func update(from strip: StripController, pointer: CGPoint, drag: WindowDragInfo) {
@@ -92,7 +98,7 @@ final class StripWindowDragFeedback {
         if let panel {
             previewPanel = panel
         } else {
-            previewPanel = makePanel(drag.preview())
+            previewPanel = makePanel(drag.preview(target != nil))
             panel = previewPanel
         }
         if previewPanel.frame.size == frame.size {
@@ -127,6 +133,8 @@ final class StripWindowDragFeedback {
             if target === strip { setTarget(nil) }
             return
         }
+        // 消す直前に、見本の枚数を書き換えない
+        hosting = nil
         setTarget(nil)
         panel?.orderOut(nil)
         panel = nil
@@ -139,7 +147,9 @@ final class StripWindowDragFeedback {
         target?.spaceState.isWindowDropTarget = false
         target?.windowReorder.setDropIndex(nil)
         target?.appGroupReorder.setDropIndex(nil)
+        let changesPreview = (target == nil) != (strip == nil)
         target = strip
+        if changesPreview, let hosting, let drag { hosting.rootView = drag.preview(strip != nil) }
         strip?.spaceState.isWindowDropTarget = true
     }
 
@@ -156,15 +166,12 @@ final class StripWindowDragFeedback {
         }
     }
 
-    /// そのバーのグループ一覧での、ポインタの位置に対応する挿入位置（グループがない・位置が取れないときは nil）
+    /// そのバーの固定した並びでの、ポインタの位置に対応する挿入位置（固定したものがない・位置が取れないときは nil）
     private func groupDropPosition(in target: StripController, dragging groupID: UUID, at pointer: CGPoint) -> Int? {
         let listFrame = target.windowReorder.listFrame
         guard !listFrame.isNull, let contentPoint = target.pointerInContent(at: pointer) else { return nil }
         let localPoint = CGPoint(x: contentPoint.x - listFrame.minX, y: contentPoint.y - listFrame.minY)
-        return target.appGroupReorder.targetDropIndex(
-            for: localPoint, dragging: groupID,
-            visibleGroupIDs: target.visibleAppGroupIDs, horizontal: target.isHorizontal
-        )
+        return target.groupDropIndex(at: localPoint, dragging: groupID)
     }
 
     /// そのバーの一覧の、ポインタの位置での落とす位置（行がない・落とせない位置なら nil）
@@ -190,6 +197,7 @@ final class StripWindowDragFeedback {
         let hosting = NSHostingView(rootView: preview)
         hosting.sizingOptions = []
         panel.contentView = hosting
+        self.hosting = hosting
         return panel
     }
 }

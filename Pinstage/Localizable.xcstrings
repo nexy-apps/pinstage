@@ -1295,16 +1295,6 @@
         }
       }
     },
-    "すべてのデスクトップで共通の並び順です。" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This order is shared across all desktops."
-          }
-        }
-      }
-    },
     "すべてのデスクトップに割り当てたウインドウ" : {
       "localizations" : {
         "en" : {
@@ -1691,16 +1681,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add to App Group (%lld)"
-          }
-        }
-      }
-    },
-    "アプリグループを編集" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Edit App Group"
           }
         }
       }
@@ -2145,12 +2125,12 @@
         }
       }
     },
-    "オンのときは、同じアプリのウインドウを、いつもとなりに並べて 1 つの枠でつなぎます。ドラッグすると、同じアプリのウインドウがまとまったまま動きます（ステージやウインドウセットの上で離すと、まとまりのウインドウをすべて足します）。オフのときは、新しく開いたウインドウを同じアプリのウインドウのすぐ後ろに入れるだけで、ドラッグで 1 つずつ離して置けます。" : {
+    "オンのときは、同じアプリのウインドウを、いつもとなりに並べて 1 つの枠でつなぎます。ウインドウバーの中でドラッグすると、同じアプリのウインドウがまとまったまま動きます（ステージやウインドウセットの上で離すと、まとまりのウインドウをすべて足します）。別のディスプレイのウインドウバーへドラッグしたときは、つかんだウインドウ 1 つだけを移します。オフのときは、新しく開いたウインドウを同じアプリのウインドウのすぐ後ろに入れるだけで、ドラッグで 1 つずつ離して置けます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When on, windows from the same app are always placed next to each other and joined in one frame. Dragging moves them together (dropping them on the Stage or a window set adds all of them). When off, a newly opened window is simply placed right after the other windows of the same app, and you can drag windows apart one by one."
+            "value" : "When on, windows from the same app are always placed next to each other and joined in one frame. Dragging within the window bar moves them together (dropping them on the Stage or a window set adds all of them). Dragging to the window bar on another display moves only the window you grabbed. When off, a newly opened window is simply placed right after the other windows of the same app, and you can drag windows apart one by one."
           }
         }
       }
@@ -2411,16 +2391,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Group Name"
-          }
-        }
-      }
-    },
-    "グループ未所属" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ungrouped"
           }
         }
       }
@@ -3127,26 +3097,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preview"
-          }
-        }
-      }
-    },
-    "並び順に追加" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add to Fixed Order"
-          }
-        }
-      }
-    },
-    "並び順の固定を解除" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remove from Fixed Order"
           }
         }
       }
@@ -4661,16 +4611,6 @@
         }
       }
     },
-    "グループに入れる" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add to Group"
-          }
-        }
-      }
-    },
     "前へ移動" : {
       "localizations" : {
         "en" : {
@@ -4751,22 +4691,142 @@
         }
       }
     },
-    "未固定" : {
+    "単独で固定" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unfixed"
+            "value" : "Fixed on Its Own"
           }
         }
       }
     },
-    "並び順が未固定のアプリ" : {
+    "固定なし" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Fixed"
+          }
+        }
+      }
+    },
+    "固定を解除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from Fixed Order"
+          }
+        }
+      }
+    },
+    "固定なしのアプリ（並び順を決めていないアプリ）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps without a fixed order"
+          }
+        }
+      }
+    },
+    "ここに落として入れる" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop here"
+          }
+        }
+      }
+    },
+    "「%@」にしました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set to “%@”"
+          }
+        }
+      }
+    },
+    "すべてのデスクトップで共通の並び順です。アプリグループと、単独で固定したアプリを、好きな順に混ぜて並べられます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This order applies to all desktops. You can mix app groups and apps fixed on their own in any order."
+          }
+        }
+      }
+    },
+    "左の ＋ から、アプリグループか、単独で固定するアプリを足せます。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click + on the left to add an app group or an app fixed on its own."
+          }
+        }
+      }
+    },
+    "アプリグループを追加…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add App Group…"
+          }
+        }
+      }
+    },
+    "アプリを単独で固定…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fix an App on Its Own…"
+          }
+        }
+      }
+    },
+    "アプリグループか、単独で固定するアプリを追加" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add an app group or an app fixed on its own"
+          }
+        }
+      }
+    },
+    "選んだ項目を編集" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Selected Item"
+          }
+        }
+      }
+    },
+    "グループに入れず、単独で固定しています。" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed on its own, outside any group."
+          }
+        }
+      }
+    },
+    "移動・解除" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move or Remove"
           }
         }
       }

@@ -35,6 +35,14 @@ public enum ListReorder {
         return count
     }
 
+    /// 幅いっぱいのまとまり（グループの枠）とアイコンが混ざった格子での、まとまりを落とす位置。
+    /// 横に並んだアイコンの間では左右で、それ以外では上下で決める。
+    public static func blockDropIndex(for point: CGPoint, frames: [Int: CGRect], count: Int) -> Int {
+        let line = (0..<count).filter { index in frames[index].map { ($0.minY...$0.maxY).contains(point.y) } ?? false }
+        guard line.count > 1, let last = line.last else { return dropIndex(forY: point.y, frames: frames, count: count) }
+        return line.first { point.x < frames[$0]!.midX } ?? last + 1
+    }
+
     /// from の要素を、落とす位置 dropIndex へ移す（同じ位置なら、そのまま）
     public static func moved<T>(_ array: [T], from: Int, dropIndex: Int) -> [T] {
         guard array.indices.contains(from), (0...array.count).contains(dropIndex) else { return array }
@@ -85,9 +93,17 @@ public enum ListReorder {
         return result
     }
 
-    /// 同じアプリをまとめているときの inserted（inserted と同じ引数。入れたあとも、同じアプリはまとまったまま。RecentOrder.clustered）
+    /// 同じアプリをまとめているときの inserted（inserted と同じ引数。入れたあとも、同じアプリはまとまったまま。RecentOrder.clustered）。
+    /// 行き先に見えている同じアプリがなければ、見えていない同じアプリ（行き先のほかのデスクトップのもの）も連れていく
+    /// （連れていかないと、まとめたときに、見えていないほうの位置へ引き寄せられて、落とした位置からずれる）
     public static func inserted<ID: Equatable>(_ moving: [ID], all: [ID], visible: [ID], dropIndex: Int, clusteringBy app: (ID) -> String?) -> [ID] {
-        RecentOrder.clustered(inserted(moving, all: all, visible: visible, dropIndex: dropIndex), app: app)
+        let movingApps = Set(moving.compactMap(app))
+        let visibleApps = Set(visible.filter { !moving.contains($0) }.compactMap(app))
+        let companions = all.filter { item in
+            guard !moving.contains(item), !visible.contains(item), let key = app(item) else { return false }
+            return movingApps.contains(key) && !visibleApps.contains(key)
+        }
+        return RecentOrder.clustered(inserted(moving + companions, all: all, visible: visible, dropIndex: dropIndex), app: app)
     }
 
     /// 同じアプリをまとめているときに、ほかの一覧から持ってきたものを、その位置（その番号の行の前）に落とせるか

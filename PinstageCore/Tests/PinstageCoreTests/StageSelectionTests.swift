@@ -82,9 +82,40 @@ struct RecentOrderTests {
         #expect(RecentOrder.clustered(["a1", "b", "c", "a2"], app: app) == ["a1", "a2", "b", "c"])
         // アプリが分からないものは、その位置のまま
         #expect(RecentOrder.clustered(["x", "a1", "b", "a2"], app: app) == ["x", "a1", "a2", "b"])
-        // 読み直すたびにまとめる（オフなら、そのまま）
-        #expect(RecentOrder.syncing(["a1", "b", "a2"], with: ["a1", "b", "a2"], clusters: true, app: app) == ["a1", "a2", "b"])
-        #expect(RecentOrder.syncing(["a1", "b", "a2"], with: ["a1", "b", "a2"], clusters: false, app: app) == ["a1", "b", "a2"])
+        // 覚えている並びは、読み直してもまとめない（まとめるのは、並べるとき）
+        #expect(RecentOrder.syncing(["a1", "b", "a2"], with: ["a1", "b", "a2"], app: app) == ["a1", "b", "a2"])
+    }
+
+    @Test("ディスプレイを移ったウインドウは、移った先の同じアプリのとなりへ寄せる。前からあったものは動かさない")
+    func rejoinsOnNewDisplay() {
+        // a1・p は左、b・a2・c は右のディスプレイ
+        let apps = ["a1": "A", "p": "P", "b": "B", "a2": "A", "c": "C", "n": "A", "m": "A"]
+        var displays = ["a1": "左", "p": "左", "b": "右", "a2": "右", "c": "右", "n": "右", "m": "右"]
+        func rejoin(_ moved: [String], in order: [String]) -> [String] {
+            RecentOrder.rejoining(moved, in: order, app: { apps[$0] }, display: { displays[$0] })
+        }
+        // 新しい n・m は、左の a1 のとなりではなく、右の a2 の後ろへ（開いた順）
+        #expect(rejoin(["n", "m"], in: ["a1", "n", "m", "p", "b", "a2", "c"]) == ["a1", "p", "b", "a2", "n", "m", "c"])
+        // すでに同じアプリのとなりに落としたものは、その位置のまま（間にほかのディスプレイのものがあっても）
+        #expect(rejoin(["n"], in: ["a1", "b", "n", "p", "a2", "c"]) == ["a1", "b", "n", "p", "a2", "c"])
+        // 移った先に同じアプリがなければ、落とした位置のまま
+        displays["a2"] = "左"
+        #expect(rejoin(["n"], in: ["a1", "p", "b", "n", "c", "a2"]) == ["a1", "p", "b", "n", "c", "a2"])
+        // ディスプレイが分からないものは動かさない
+        displays["n"] = nil
+        #expect(rejoin(["n"], in: ["n", "p", "a1"]) == ["n", "p", "a1"])
+    }
+
+    @Test("同じアプリをまとめていても、1 つだけ別のディスプレイへ移せて、残りの並びは変わらない")
+    func movesOnlyOneToOtherDisplay() {
+        // a1・a2・p は左、b・c は右。a2 を右の b と c の間へ（右から見た鍵: 左に残るものは別のアプリとして扱う）
+        let keys = ["a1": "左 A", "p": "左 P", "a2": "A", "b": "B", "c": "C", "a3": "A"]
+        let app: (String) -> String? = { keys[$0] }
+        #expect(ListReorder.inserted(["a2"], all: ["a1", "a2", "p", "b", "c"], visible: ["b", "c"], dropIndex: 1, clusteringBy: app)
+            == ["a1", "p", "b", "a2", "c"])
+        // 右のほかのデスクトップにある a3 は連れていく（a3 の位置へ引き寄せられず、線の位置に並ぶ）
+        #expect(ListReorder.inserted(["a2"], all: ["a3", "a1", "a2", "p", "b", "c"], visible: ["b", "c"], dropIndex: 1, clusteringBy: app)
+            == ["a1", "p", "b", "a2", "a3", "c"])
     }
 
     @Test("同じアプリをまとめるときのドラッグ: ほかのアプリの間へはまとめて動かし、同じアプリの中では順番を変える")
