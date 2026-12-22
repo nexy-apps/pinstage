@@ -180,10 +180,11 @@ dist-in-vault:
 #
 # 入れてもらったアプリに更新を届けるため、zip に金庫の中の鍵で署名して、版の一覧（appcast.xml）を作り、
 # 置き場所のリポジトリ（nexy-apps/nexy-apps.github.io）の pinstage/appcast.xml に書き込んで送る（アプリの main には何も送らない）。
-# 金庫は最初に 1 回だけ開ける（パスワードを聞く）。先に、main が GitHub と同じか・この版をまだ出していないかを確かめ、
+# 金庫は最初に 1 回だけ開ける（パスワードを聞く）。先に、main が GitHub と同じか・この版をまだ出していないか・この版の変更に日本語と英語がそろっているかを確かめ、
 # 版の一覧の置き場所を取ってくる（通信で失敗したときに、金庫を開けてビルドしたあとで止まらないように）
 publish: $(SPARKLE_STAMP)
 	./scripts/publish-check.sh git "$(RELEASE_NAME)"
+	./scripts/publish-check.sh notes scripts/release-changes.md "$(VERSION)"
 	$(MAKE) appcast-site
 	./scripts/vault.sh $(MAKE) publish-in-vault
 

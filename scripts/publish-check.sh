@@ -7,13 +7,16 @@
 #       （Release のタグは GitHub の main に付くため）
 #     - この版（タグ v<版>）を、まだ GitHub に公開していない（版を上げ忘れたまま流すと、DMG と zip を作り、
 #       版の一覧を作ったところで、Release を作れずに止まるため）
+#   publish-check.sh notes <この版の変更.md> <版（例: 0.1.0。-beta.1 は付けない）>
+#     - この版の変更（scripts/release-changes.md）に、日本語の変更点と英語の説明がそろっていて、見出しの版が合っている
+#       （説明が欠けたまま公開すると、GitHub の Release とアプリの中の更新の画面に、そのまま出てしまうため）
 #   publish-check.sh key <project.yml の公開鍵> <金庫の中の鍵のアカウント名>
 #     - 金庫の中の、更新ファイルに署名する鍵が、アプリに入れる公開鍵と合っている
 #       （合わない鍵で署名すると、入れてもらったアプリが更新を受け付けなくなる）。金庫を開けたあとに流す
 set -euo pipefail
 
 BIN="Vendor/Sparkle/bin"
-USAGE="使い方: publish-check.sh git <版> | key <公開鍵> <アカウント名>"
+USAGE="使い方: publish-check.sh git <版> | notes <この版の変更.md> <版> | key <公開鍵> <アカウント名>"
 
 case "${1:-}" in
   git)
@@ -34,6 +37,39 @@ case "${1:-}" in
     fi
     if [ -n "$(git ls-remote --tags origin "refs/tags/v${RELEASE_NAME}")" ]; then
       echo "v${RELEASE_NAME} は、もう公開しています。版とビルド番号を上げた変更（PR）を main に入れてから、公開してください。" >&2
+      exit 1
+    fi
+    ;;
+  notes)
+    [ "$#" -eq 3 ] || { echo "${USAGE}" >&2; exit 1; }
+    NOTES="$2"
+    VERSION="$3"
+    [ -f "${NOTES}" ] || { echo "${NOTES} がありません。" >&2; exit 1; }
+    # 足りないものを、まとめて出してから止める（grep -q はパイプで受けない。先に読み終えると前のコマンドが失敗し、pipefail で結果が変わるため）
+    PROBLEMS=""
+    problem() { PROBLEMS="${PROBLEMS}  - $1"$'\n'; }
+    # HTML のコメント（書き方の覚え書き）は 1 行ずつ閉じる。閉じていないと、GitHub ではそこから後ろがすべて隠れ、更新の画面には覚え書きが出る
+    BODY="$(grep -v '^<!--.*-->$' "${NOTES}" || true)"
+    if grep -qF -e '<!--' -e '-->' <<< "${BODY}"; then
+      problem "HTML のコメントが、1 行の中で閉じていません（<!-- で始めて、同じ行の終わりを --> にする）"
+    fi
+    # 「**English:**」の行から前が日本語、後ろが英語（make-appcast.sh と同じ分け方）
+    JAPANESE="$(sed '/^\*\*English:\*\*/,$d' <<< "${BODY}")"
+    if ! grep -qxF "## この版の変更（${VERSION}）" <<< "${JAPANESE}"; then
+      problem "見出し「## この版の変更（${VERSION}）」がありません（前の版の説明のままになっていないか、確かめてください）"
+    fi
+    if ! grep -qxE '### (新しいこと|変えたこと|直したこと)' <<< "${JAPANESE}"; then
+      problem "日本語の小見出し（### 新しいこと・### 変えたこと・### 直したこと）が、1 つもありません"
+    fi
+    if ! grep -qE '^- .' <<< "${JAPANESE}"; then
+      problem "日本語の変更点（「- 」で始まる行）が、1 つもありません"
+    fi
+    if ! grep -qE '^\*\*English:\*\* *[^ ]' <<< "${BODY}"; then
+      problem "英語の説明（行の頭が「**English:**」の行）がありません"
+    fi
+    if [ -n "${PROBLEMS}" ]; then
+      echo "${NOTES} が、公開できる形になっていません。直した変更を main に入れてから、公開してください。" >&2
+      printf '%s' "${PROBLEMS}" >&2
       exit 1
     fi
     ;;
