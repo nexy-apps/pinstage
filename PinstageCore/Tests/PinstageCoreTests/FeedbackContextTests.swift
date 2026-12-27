@@ -22,7 +22,7 @@ struct FeedbackContextTests {
     func order() {
         let rows = FeedbackContext.rows(
             always: [Row(name: "ウインドウバー：出し方", value: "自動で隠す")],
-            usage: [Row(name: "ウインドウの数", value: "12 個")],
+            usage: [Row(name: "ウインドウの数", value: "12 枚")],
             changed: [
                 Setting(name: "変えた設定", value: "B", initial: "A"),
                 Setting(name: "変えていない設定", value: "A", initial: "A"),
@@ -30,7 +30,7 @@ struct FeedbackContextTests {
         )
         #expect(rows == [
             Row(name: "ウインドウバー：出し方", value: "自動で隠す"),
-            Row(name: "ウインドウの数", value: "12 個"),
+            Row(name: "ウインドウの数", value: "12 枚"),
             Row(name: "変えた設定", value: "B（初期値：A）"),
         ])
     }
@@ -39,8 +39,8 @@ struct FeedbackContextTests {
     func valueWords() {
         #expect(FeedbackContext.onOff(true) == "オン")
         #expect(FeedbackContext.onOff(false) == "オフ")
-        #expect(FeedbackContext.allowed(true) == "許可している")
-        #expect(FeedbackContext.allowed(false) == "許可していない")
+        #expect(FeedbackContext.allowed(true) == "許可済み")
+        #expect(FeedbackContext.allowed(false) == "未許可")
         #expect(FeedbackContext.count(3) == "3 個")
         #expect(FeedbackContext.count(2, unit: "枚") == "2 枚")
         #expect(FeedbackContext.countOrNone(0) == "なし")
@@ -53,7 +53,7 @@ struct FeedbackContextTests {
         #expect(FeedbackContext.displaysAndDesktops(displays: 2, desktops: (total: 4, fullScreen: 0)) == "ディスプレイ 2 枚・デスクトップ 4 個")
         #expect(FeedbackContext.displaysAndDesktops(displays: 1, desktops: (total: 5, fullScreen: 1))
             == "ディスプレイ 1 枚・デスクトップ 4 個（ほかにフルスクリーン 1 個）")
-        #expect(FeedbackContext.displaysAndDesktops(displays: 1, desktops: nil) == "ディスプレイ 1 枚・デスクトップは読めない")
+        #expect(FeedbackContext.displaysAndDesktops(displays: 1, desktops: nil) == "ディスプレイ 1 枚・デスクトップ数は取得できません")
     }
 
     @Test("初期設定から変えたショートカットだけを数える（外したものも数える）")

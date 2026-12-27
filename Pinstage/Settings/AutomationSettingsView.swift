@@ -14,7 +14,7 @@ struct AutomationSettingsView: View {
         ("ウインドウバーを切り替える", "strip/toggle"),
         ("ウインドウバーを出す", "strip/show"),
         ("ウインドウバーを隠す", "strip/hide"),
-        ("検索の欄を出す", "search"),
+        ("検索欄を開く", "search"),
         ("次のウインドウセットを呼び出す", "group/next"),
         ("前のウインドウセットを呼び出す", "group/previous"),
         ("ウインドウセットとして保存", "save?name=\(String(localized: "名前"))"),
@@ -42,7 +42,7 @@ struct AutomationSettingsView: View {
                     SettingsNote("ウインドウセットを保存すると、ここにウインドウセットを呼び出す URL が並びます。")
                 }
             } header: {
-                SettingTitle("ウインドウセットを呼び出す URL", info: "ランチャーのアプリ・ボタン操作のデバイス・ターミナルの open コマンドなどから開くと、そのウインドウセットを呼び出します。ウインドウセットの名前を変えたら、URL も変わります。")
+                SettingTitle("ウインドウセットを呼び出す URL", info: "ランチャーアプリ・ショートカットキー付きデバイス・ターミナルの open コマンドなどから開くと、そのウインドウセットを呼び出します。ウインドウセットの名前を変えたら、URL も変わります。")
             }
 
             Section {
@@ -53,7 +53,7 @@ struct AutomationSettingsView: View {
                     SettingsNote("アプリ一覧を登録すると、ここにアプリ一覧を呼び出す URL が並びます（ウインドウバーのデスクトップのボタンの右クリックで登録します）。")
                 }
             } header: {
-                SettingTitle("アプリ一覧を呼び出す URL", info: "開くと、ポインタのあるディスプレイの、いま見ているデスクトップにアプリを揃えます。一覧の名前を変えたら、URL も変わります。")
+                SettingTitle("アプリ一覧を呼び出す URL", info: "開くと、ポインタのあるディスプレイの、いま見ているデスクトップにアプリを揃えます。アプリ一覧の名前を変えたら、URL も変わります。")
             }
 
             Section("そのほかの操作の URL") {

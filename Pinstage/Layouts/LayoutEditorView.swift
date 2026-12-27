@@ -12,6 +12,8 @@ struct LayoutEditorView: View {
     @State private var selection: Int?
     @State private var snaps = true
     private let layoutID: UUID
+    /// 開いたときの名前（名前欄を空にして保存したときは、番号なしの先頭語ではなくこの名前を維持する）
+    private let initialName: String
     /// 画面（ステージ）の縦横の比。編集する枠の地を、実際のステージと同じ形にする
     private let aspectRatio: CGFloat
     private let onSave: (CustomLayout) -> Void
@@ -22,6 +24,7 @@ struct LayoutEditorView: View {
         _slots = State(initialValue: layout.slots)
         _selection = State(initialValue: layout.slots.isEmpty ? nil : layout.slots.count - 1)
         layoutID = layout.id
+        initialName = layout.name
         self.aspectRatio = aspectRatio
         self.onSave = onSave
         self.onCancel = onCancel
@@ -63,7 +66,7 @@ struct LayoutEditorView: View {
                     slots.remove(at: index)
                     selection = slots.isEmpty ? nil : min(index, slots.count - 1)
                 } label: {
-                    Label("枠を消す", systemImage: "minus.rectangle")
+                    Label("枠を削除", systemImage: "minus.rectangle")
                 }
                 .disabled(selection == nil)
                 Button {
@@ -90,7 +93,9 @@ struct LayoutEditorView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             EditorFooter(canSave: !slots.isEmpty, onCancel: onCancel) {
-                let finalName = SavedItemNaming.normalized(name) ?? SavedItemNaming.Prefix.layout.current
+                let finalName = SavedItemNaming.normalized(name)
+                    ?? SavedItemNaming.normalized(initialName)
+                    ?? SavedItemNaming.Prefix.layout.current
                 onSave(CustomLayout(id: layoutID, name: finalName, slots: slots))
             }
         }

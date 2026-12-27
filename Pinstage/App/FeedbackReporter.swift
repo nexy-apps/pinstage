@@ -45,7 +45,7 @@ struct FeedbackReporter {
             .init(name: "一般：ステージマネージャ", value: FeedbackContext.onOff(stage.isSystemStageManagerOn)),
             .init(name: "ウインドウバー：位置", value: strip.edge.reportName),
             .init(name: "ウインドウバー：出し方", value: strip.mode.reportName),
-            .init(name: "ウインドウバー：形式", value: strip.itemSize.reportName),
+            .init(name: "ウインドウバー：表示形式", value: strip.itemSize.reportName),
         ]
     }
 
@@ -71,12 +71,12 @@ struct FeedbackReporter {
             fromStrip("大きさ") { $0.iconSize.reportName },
             fromStrip("同じアプリのウインドウをまとめる") { onOff($0.groupsSameApp) },
             // 画面では「デスクトップボタン」の節の「表示する」「並べ方」
-            fromStrip("デスクトップボタンを表示する") { onOff($0.showsDesktopList) },
+            fromStrip("デスクトップボタンを表示") { onOff($0.showsDesktopList) },
             fromStrip("デスクトップボタンの種類") { $0.desktopButtons.reportName },
             // 一般（言語・ステージ・グループ）
             .init(name: "一般：言語", value: InterfaceLanguage.setting.value.reportName, initial: AppLanguage.automatic.reportName),
-            .init(name: "一般：ウインドウ 1 つのときの大きさ", value: stage.singleWindowSize.reportName, initial: SingleWindowSize.default.reportName),
-            .init(name: "一般：ウインドウセットを解消する前に確かめる", value: onOff(stage.confirmsWindowSetDissolution),
+            .init(name: "一般：ウインドウ 1 枚のときの大きさ", value: stage.singleWindowSize.reportName, initial: SingleWindowSize.default.reportName),
+            .init(name: "一般：ウインドウセットを解消する前に確認する", value: onOff(stage.confirmsWindowSetDissolution),
                   initial: onOff(WindowSetDissolutionSetting.initialValue)),
             // ウインドウスイッチャー
             fromSwitcher("確定のしかた") { $0.confirmation.reportName },
@@ -86,14 +86,14 @@ struct FeedbackReporter {
             fromSwitcher("ウインドウセットを表示") { onOff($0.showsWindowSets) },
             fromSwitcher("アプリ一覧を表示") { onOff($0.showsAppSets) },
             // ショートカット（キーそのものは送らず、件数だけ）
-            .init(name: "ショートカット：初期設定から変えたもの",
+            .init(name: "ショートカット：初期設定から変更したもの",
                   value: FeedbackContext.countOrNone(shortcuts.bindings.changedActions.count), initial: FeedbackContext.countOrNone(0)),
             // 不具合に関わりにくいので最後。初めて入れたときは、ログイン項目に入っていない
             .init(name: "一般：ログイン時に起動", value: onOff(launchAtLogin.isRegistered), initial: onOff(false)),
         ]
         // 更新の機能を使えるビルドだけ（設定の画面にも、このときだけ出る）
         if updates.isAvailable {
-            settings.append(.init(name: "一般：新しい版を自動で確かめる", value: onOff(updates.checksAutomatically),
+            settings.append(.init(name: "一般：アップデートを自動で確認", value: onOff(updates.checksAutomatically),
                                   initial: onOff(Bundle.main.checksForUpdatesAutomaticallyByDefault)))
         }
         return settings
@@ -110,14 +110,14 @@ struct FeedbackReporter {
             )),
             .init(name: "macOS：Dock とメニューバー", value: Self.systemBars()),
             // ほかのデスクトップのもの・最小化したものも含む（アクセシビリティの許可がないと 0）
-            .init(name: "ウインドウの数", value: FeedbackContext.count(stage.windows.count)),
+            .init(name: "ウインドウの数", value: FeedbackContext.count(stage.windows.count, unit: "枚")),
             .init(name: "ウインドウセット・型・アプリ一覧の数",
                   value: "ウインドウセット \(FeedbackContext.count(stage.library.windowSets.count))・型 \(FeedbackContext.count(stage.library.customLayouts.count))・アプリ一覧 \(FeedbackContext.count(stage.library.appSets.count))"),
         ]
         // 効かないショートカットは、あるときだけ（操作の名前を添える。キーそのものは送らない）
         let unavailable = ShortcutAction.allCases.filter(shortcuts.unavailable.contains)
         if !unavailable.isEmpty {
-            rows.append(.init(name: "ショートカット：ほかのアプリが使っていて効かないもの",
+            rows.append(.init(name: "ショートカット：ほかのアプリで使用中のため使えないもの",
                               value: FeedbackContext.countWithNames(unavailable.map(\.reportName))))
         }
         return rows

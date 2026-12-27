@@ -170,7 +170,7 @@ extension WindowSwitcherKeyGuide.Entry {
         switch self {
         case .select: "↑↓←→・Tab"
         case .open: "↩"
-        case .pick: "space・⌘クリック"
+        case .pick: "スペース・⌘クリック"
         case .drag: "ドラッグ"
         case .filter: "文字を入力"
         case .desktop: "1〜9"
@@ -208,7 +208,7 @@ extension WindowSwitcherKeyGuide.Entry {
         case .select: "選ぶ（⇧Tab で戻る）"
         case .open: "選んだウインドウに切り替える"
         case .pick: "✓ を付けて、↩ でまとめてステージに並べる（もう一度で外す）"
-        case .drag: "ウインドウをステージかウインドウセットへ運ぶ"
+        case .drag: "ウインドウをステージやウインドウセットへドロップ"
         case .filter: "名前で絞り込む（⌫ で 1 文字戻す）"
         case .desktop: "そのデスクトップへ移る（デスクトップ別のとき）"
         case .close: "閉じる"

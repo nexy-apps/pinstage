@@ -95,7 +95,7 @@ struct WindowSetSection: View {
             }
             if visible.isEmpty, !isIconOnly {
                 Text(stage.library.windowSets.isEmpty
-                    ? String(localized: "ステージに出したウインドウを、見出しの ＋ から「セットとして保存…」で保存すると、ここに並びます")
+                    ? String(localized: "ステージに出したウインドウは、見出しの ＋ の「ウインドウセットとして保存…」から保存すると、ここに並びます")
                     : String(localized: "このデスクトップのウインドウセットはありません。ここで ＋ から保存すると、このデスクトップのウインドウセットになります"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -376,13 +376,18 @@ private struct WindowSetRow: View {
         let status = desktopStatus
         let lines = windowSet.members.enumerated().map { index, member in
             let note = running.contains(member.bundleID) ? "" : String(localized: "（起動していません。呼び出すと起動します）")
-            let desktop = status.isSplit ? desktopLabel(status, at: index).map { String(localized: "・\($0)") } ?? "" : ""
+            let isNotRunningUnknown = !running.contains(member.bundleID)
+                && status.members.indices.contains(index)
+                && status.members[index] == .unknown
+            let desktop = status.isSplit && !isNotRunningUnknown
+                ? desktopLabel(status, at: index).map { String(localized: "・\($0)") } ?? ""
+                : ""
             return "\(index + 1). \(memberLabel(member))\(note)\(desktop)"
         }
         var header = [String(localized: "\(windowSet.name)・\(stage.layoutTitle(windowSet.layout))")]
         if let badge = status.badge {
             let here = status.desktopID.flatMap(stage.desktopName(forDesktopID:)) ?? String(localized: "このウインドウセットのデスクトップ")
-            header.append(String(localized: "メンバーが別のデスクトップに分かれています（\(here)にいるのは \(badge)）。右クリックか印から、別のデスクトップのメンバーを外せます"))
+            header.append(String(localized: "メンバーが別のデスクトップに分かれています（\(here)にいるのは \(badge)）。右クリックまたは数のバッジから、別のデスクトップのメンバーを外せます"))
         }
         return (header + lines).joined(separator: "\n")
     }
@@ -399,7 +404,7 @@ private struct WindowSetRow: View {
         return switch status.members[index] {
         case .desktop(let id): stage.desktopName(forDesktopID: id) ?? String(localized: "別のデスクトップ")
         case .allDesktops: String(localized: "すべてのデスクトップ")
-        case .unknown: String(localized: "開いていないか、場所が分からない")
+        case .unknown: String(localized: "開いていないか、デスクトップ不明")
         }
     }
 
@@ -533,6 +538,6 @@ private struct WindowSetSplitBadge: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help("メンバーが別のデスクトップに分かれています（このデスクトップにいる数 / 開いている数）。押すと、別のデスクトップのメンバーを外せます")
+        .help("メンバーが別のデスクトップに分かれています（このデスクトップにいる数 / 開いている数）。クリックすると、別のデスクトップのメンバーを外せます")
     }
 }

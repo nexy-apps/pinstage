@@ -30,7 +30,7 @@ struct DesktopPickerView: View {
                 Text("ウインドウを表示するには、アクセシビリティの許可が必要です。")
                     .foregroundStyle(.secondary)
             } else if sections.isEmpty || (sections.allSatisfy(\.isEmpty) && !model.query.isEmpty) {
-                Text(model.query.isEmpty ? String(localized: "このデスクトップの一覧を表示できません。") : String(localized: "「\(model.query)」に合うものはありません。"))
+                Text(model.query.isEmpty ? String(localized: "ウインドウの一覧を表示できません。") : String(localized: "「\(model.query)」に合うものはありません。"))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -191,7 +191,7 @@ struct DesktopPickerView: View {
             Image(systemName: "square.grid.2x2")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .help("アプリ一覧（押すと、このデスクトップにアプリを揃えます）")
+                .help("アプリ一覧（クリックすると、このデスクトップにアプリを揃えます）")
                 .accessibilityLabel(Text("アプリ一覧"))
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
@@ -329,22 +329,22 @@ struct DesktopPickerView: View {
                 } else if let groupDrag = model.groupDrag {
                     Image(systemName: "folder").foregroundStyle(Color.accentColor)
                     Text("「\(groupDrag.groupName)」を移動しています")
-                    Text("ほかのグループの前後で離すと並び替えます・esc でやめる").foregroundStyle(.secondary).lineLimit(1)
+                    Text("ほかのグループの前後で離すと並べ替えます・esc でキャンセル").foregroundStyle(.secondary).lineLimit(1)
                 } else if model.isDragging {
                     Image(systemName: "hand.draw").foregroundStyle(Color.accentColor)
-                    Text("\(model.drag?.items.count ?? 0) 個を運んでいます")
-                    Text("グループやほかのウインドウの上で並び替え・ステージやウインドウセットにも落とせます・esc でやめる").foregroundStyle(.secondary).lineLimit(1)
+                    Text("\(model.drag?.items.count ?? 0) 枚を移動しています")
+                    Text("グループやウインドウの上で並べ替え・ステージやウインドウセットへドロップ・esc でキャンセル").foregroundStyle(.secondary).lineLimit(1)
                 } else if let notice = model.dragNotice {
                     Image(systemName: "info.circle").foregroundStyle(.secondary)
                     Text(notice).lineLimit(1)
                 } else if !model.marked.isEmpty {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.accentColor)
-                    Text("\(model.marked.count) 個を選んでいます")
+                    Text("\(model.marked.count) 枚に ✓ を付けています")
                     Text("↩ でステージに並べる・esc で選び直す").foregroundStyle(.secondary).lineLimit(1)
                 } else if case .windowSet(let windowSet, _) = target {
                     Image(systemName: "square.stack.3d.up").foregroundStyle(.secondary)
                     Text(windowSet.name).lineLimit(1)
-                    Text("\(windowSet.members.count) 個のウインドウ・\(model.stage.layoutTitle(windowSet.layout))")
+                    Text("\(windowSet.members.count) 枚のウインドウ・\(model.stage.layoutTitle(windowSet.layout))")
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     Text("↩ で呼び出す")
@@ -911,7 +911,7 @@ private struct DesktopPickerKeyList: View {
                     }
                 }
             }
-            Text("✓ は、もう一度押すか、何もない所をクリックすると外れます。運べるのは、いまのデスクトップのウインドウだけです。")
+            Text("✓ は、もう一度押すか、何もない所をクリックすると外れます。ステージ・ウインドウセットへのドロップや別のディスプレイへの移動ができるのは、いまのデスクトップのウインドウだけです。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -991,7 +991,7 @@ private struct DesktopPickerControls: View {
                     .labelsHidden()
                 }
                 .fixedSize()
-                .help("ショートカットで開いたときの確定方法。⌥ を離して確定するか、Enter またはクリックで確定するかを選びます。")
+                .help("ショートカットで開いたときの確定方法。修飾キー（⌥ など）を離して確定するか、Enter またはクリックで確定するかを選びます。")
             }
         }
         .controlSize(.small)
@@ -1039,7 +1039,7 @@ private struct DesktopPickerEntry: View {
         .opacity(isCarried ? 0.45 : 1)
         .onHover { hovering = $0 }
         // クリックとドラッグは、少し動かしたかで見分ける（動かさずに離したらクリック。ウインドウバーの行と同じ部品）。
-        // ほかのデスクトップのウインドウは、つかもうとしたときにモデルが断る（そのあとの動きは何もしない）
+        // ほかのデスクトップのウインドウは、固定順・アプリグループの変更だけ運べる（ステージ帯・ウインドウセット・別ディスプレイへの移動はモデルが現在デスクトップのみ許可する）
         .modifier(TapOrDrag(
             space: DesktopPickerDrop.space,
             onTap: action,
@@ -1137,7 +1137,7 @@ private struct DesktopPickerEntry: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 16))
                 .foregroundStyle(.white, Color.accentColor)
-                .help("選んでいます（↩ でステージに並べる）")
+                .help("✓ を付けています（↩ でステージに並べる）")
         }
     }
 
@@ -1200,7 +1200,7 @@ private struct DesktopPickerDropBar: View {
                     .font(.callout)
                     .padding(.horizontal, 10)
             }
-            .help("ここに落とすと ✓ が付きます。↩ で、✓ を付けたウインドウをまとめてステージに並べます")
+            .help("ここにドロップすると ✓ が付きます。↩ で、✓ を付けたウインドウをまとめてステージに並べます")
             // ✓ を付けたウインドウ（ここに集めたもの。space・⌘＋クリックで付けたものも）を、並べる順にアイコンだけで並べる
             if !model.marked.isEmpty {
                 DesktopPickerMarkedIcons(model: model)
@@ -1245,9 +1245,9 @@ private struct DesktopPickerDropBar: View {
     }
 
     private var usage: LocalizedStringKey {
-        if model.isDragging { return "ここに落とすと ✓ を付ける（↩ でまとめて並べる）" }
-        if !model.marked.isEmpty { return "↩ でステージに並べる・ドラッグ・⌘＋クリック・space で足す" }
-        return "ドラッグ・⌘＋クリック・space で ✓ を付けて、↩ でまとめてステージに並べる"
+        if model.isDragging { return "ここにドロップすると ✓ が付きます（↩ でまとめて並べる）" }
+        if !model.marked.isEmpty { return "↩ でステージに並べる　ドラッグ・⌘＋クリック・スペースで追加" }
+        return "ドラッグ・⌘＋クリック・スペースで ✓ を付けて、↩ でまとめてステージに並べる"
     }
 }
 
@@ -1269,7 +1269,7 @@ private struct DesktopPickerMarkedIcons: View {
                     WindowAppIcon(image: item.icon, size: Self.iconSize, badges: [], showsFallback: true)
                 }
                 .buttonStyle(.plain)
-                .help(String(localized: "\(item.displayTitle)（押すと ✓ を外す）"))
+                .help(String(localized: "\(item.displayTitle)（クリックで ✓ を外す）"))
                 .transition(.scale.combined(with: .opacity))
             }
             if items.count > Self.maximumIcons {

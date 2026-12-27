@@ -18,9 +18,9 @@ struct StageLibraryWindowSetTests {
         let first = library.addWindowSet(name: nil, defaultPrefix: .testWindowSet, content: content([safari]))
         let second = library.addWindowSet(name: "  開発  ", defaultPrefix: .testWindowSet, content: content([notes], layout: .builtIn(.rows)))
         let third = library.addWindowSet(name: "   ", defaultPrefix: .testWindowSet, content: content([safari]))
-        #expect(first.name == "グループ 1")
+        #expect(first.name == "ウインドウセット 1")
         #expect(second.name == "開発")
-        #expect(third.name == "グループ 2")
+        #expect(third.name == "ウインドウセット 2")
         #expect(library.windowSets.map(\.id) == [first.id, second.id, third.id])
         #expect(library.windowSet(id: second.id)?.content == content([notes], layout: .builtIn(.rows)))
     }
@@ -106,13 +106,13 @@ struct StageLibraryLayoutTests {
         var library = StageLibrary()
         let first = library.addCustomLayout(slots: [slot], defaultPrefix: .testLayout)
         let second = library.addCustomLayout(slots: [slot], defaultPrefix: .testLayout)
-        #expect(first.name == "マイ型 1")
-        #expect(second.name == "マイ型 2")
-        #expect(library.nextCustomLayoutName(prefix: .testLayout) == "マイ型 3")
+        #expect(first.name == "並べ方の型 1")
+        #expect(second.name == "並べ方の型 2")
+        #expect(library.nextCustomLayoutName(prefix: .testLayout) == "並べ方の型 3")
         #expect(library.customLayout(id: second.id) == second)
     }
 
-    @Test("同じ ID の型は置き換え、なければ足す")
+    @Test("同じ ID の型は置き換え、なければ足す（空の名前で更新しても前の名前を維持する）")
     func saveCustomLayout() {
         var library = StageLibrary()
         var layout = library.addCustomLayout(slots: [slot], defaultPrefix: .testLayout)
@@ -120,8 +120,15 @@ struct StageLibraryLayoutTests {
         library.saveCustomLayout(layout)
         #expect(library.customLayouts.count == 1)
         #expect(library.customLayouts[0].slots.count == 2)
+        // 空文字・空白のみで更新しても前の名前を維持する
+        layout.name = ""
+        library.saveCustomLayout(layout)
+        #expect(library.customLayouts[0].name == "並べ方の型 1")
+        layout.name = "   "
+        library.saveCustomLayout(layout)
+        #expect(library.customLayouts[0].name == "並べ方の型 1")
         library.saveCustomLayout(CustomLayout(name: "新しい型", slots: [slot]))
-        #expect(library.customLayouts.map(\.name) == ["マイ型 1", "新しい型"])
+        #expect(library.customLayouts.map(\.name) == ["並べ方の型 1", "新しい型"])
     }
 
     @Test("名前を変える（空の名前には変えない）")

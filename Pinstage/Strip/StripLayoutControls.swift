@@ -87,7 +87,7 @@ struct WindowSetAddButton: View {
 
     var body: some View {
         Menu {
-            Button("セットとして保存…") { stage.promptAndSaveStageAsWindowSet(on: screen) }
+            Button("ウインドウセットとして保存…") { stage.promptAndSaveStageAsWindowSet(on: screen) }
                 .disabled(isStageEmpty)
             Button("見えている画面を記録") { stage.recordScreenAsWindowSet(on: screen) }
         } label: {

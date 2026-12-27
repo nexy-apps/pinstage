@@ -17,12 +17,12 @@ struct ShortcutSettingsView: View {
                 Section {
                     rows(for: ShortcutAction.stageActions)
                 } header: {
-                    SettingTitle("操作", info: "ボタンを押してからキーを押すと割り当てられます（⌘・⌥・⌃ のどれかと一緒に）。どのアプリを使っていても効きます。")
+                    SettingTitle("操作", info: "ボタンをクリックしてからキーを押すと割り当てられます（⌘・⌥・⌃ のいずれかと組み合わせます）。どのアプリを使っていても有効です。")
                 }
                 Section {
                     rows(for: ShortcutAction.cycleActions)
                 } header: {
-                    SettingTitle("切り替え", info: "ウインドウセットは、最後に呼び出したウインドウセットの次・前を呼び出します。ウインドウは、ポインタのあるディスプレイで、いま前に出しているウインドウの次・前（ウインドウバーの並び順）だけを出します。端まで行ったら反対の端に戻ります。")
+                    SettingTitle("切り替え", info: "「次／前のウインドウセット」は、最後に呼び出したウインドウセットの前後を順に呼び出します。「次／前のウインドウ」は、ポインタのあるディスプレイで、いま前に出ているウインドウの前後（ウインドウバーの並び順）だけを出します。先頭と末尾はつながっています。")
                 }
                 Section {
                     rows(for: ShortcutAction.windowSetActions)
@@ -108,7 +108,7 @@ struct ShortcutRecorder: View {
                         .foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-                .help("ショートカットを外す")
+                .help("ショートカットを解除")
                 .disabled(current == nil)
                 .opacity(current == nil ? 0.3 : 1)
             }
@@ -118,7 +118,7 @@ struct ShortcutRecorder: View {
                     .foregroundStyle(.secondary)
             } else if shortcuts.unavailable.contains(action), !isRecording {
                 // ほかのアプリが同じキーを使っていると、登録できない
-                Label("ほかのアプリが使っているため、効きません", systemImage: "exclamationmark.triangle.fill")
+                Label("ほかのアプリで使用中のため使えません", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
@@ -154,7 +154,7 @@ final class ShortcutRecorderModel {
         shortcuts.recordingAction = action
         // いま割り当てているキーを押しても、ここに届くよう、記録している間は止める
         shortcuts.pause()
-        message = (action, "esc でやめる")
+        message = (action, "esc でキャンセル")
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             // キーを受け取ったら nil を返して、ほかへは渡さない
             let consumed = MainActor.assumeIsolated { self?.handle(event, for: action) ?? false }
@@ -170,12 +170,12 @@ final class ShortcutRecorderModel {
             return true
         }
         guard let shortcut = Shortcut(event: event) else {
-            message = (action, "⌘・⌥・⌃ のどれかと一緒に押してください")
+            message = (action, "⌘・⌥・⌃ のいずれかと一緒に押してください")
             return true
         }
         stop()
         if let removed = shortcuts.set(shortcut, for: action) {
-            message = (action, "「\(String(localized: removed.title))」から外して、ここに割り当てました")
+            message = (action, "「\(String(localized: removed.title))」から解除して、ここに割り当てました")
         }
         return true
     }

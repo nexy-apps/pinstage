@@ -15,7 +15,7 @@ struct GeneralSettingsView: View {
             Section("言語") {
                 OptionPicker(
                     "言語",
-                    info: "Pinstage の画面の言語です。「自動」なら、Mac の言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で出ます。",
+                    info: "Pinstage の表示言語です。「自動」にすると、Mac の優先言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で表示されます。",
                     selection: $language
                 )
                 // macOS は起動したときに言語を決めるので、開き直すまでは変わらない（選んだ言語がいまの言語と違えば、開き直すボタンを出す）。
@@ -23,7 +23,7 @@ struct GeneralSettingsView: View {
                 let next = InterfaceLanguage.next(for: language)
                 if next != InterfaceLanguage.current {
                     HStack(alignment: .firstTextBaseline) {
-                        Label(LocalizedStringResource("Pinstage を開き直すと、選んだ言語になります。").localized(in: next),
+                        Label(LocalizedStringResource("Pinstage を開き直すと、選んだ言語に切り替わります。").localized(in: next),
                               systemImage: "arrow.clockwise.circle.fill")
                             .font(.callout)
                         Spacer()
@@ -44,12 +44,12 @@ struct GeneralSettingsView: View {
                 )) {
                     SettingTitle(
                         "ログイン時に起動",
-                        info: "Mac にログインしたときに、Pinstage を起動してウインドウバーを出します。システム設定の「一般」→「ログイン項目」でも切り替えられます。"
+                        info: "Mac にログインしたときに、Pinstage を自動で起動します。システム設定の「一般」→「ログイン項目と機能拡張」でも切り替えられます。"
                     )
                 }
                 if launchAtLogin.needsApproval {
                     NoticeRow(
-                        text: "システム設定の「ログイン項目」で許可すると、ログイン時に起動します。",
+                        text: "システム設定の「ログイン項目と機能拡張」で許可すると、ログイン時に起動します。",
                         button: "ログイン項目を開く",
                         action: launchAtLogin.openSystemSettings
                     )
@@ -63,8 +63,8 @@ struct GeneralSettingsView: View {
 
             Section("ステージ") {
                 OptionPicker(
-                    "ウインドウ 1 つのときの大きさ",
-                    info: "ウインドウバーでウインドウを 1 つだけクリックしたときの大きさです（登録した型・記録した配置のときは、型の大きさになります）。ダブルクリックすると、いつもステージいっぱいに広げます。広げたままもう一度ダブルクリックすると、元の大きさに戻ります。",
+                    "ウインドウ 1 枚のときの大きさ",
+                    info: "ウインドウバーでウインドウを 1 枚だけクリックしたときの大きさです（登録した型・記録した配置のときは、型の大きさになります）。ダブルクリックすると、いつもステージいっぱいに広げます。広げたままもう一度ダブルクリックすると、元の大きさに戻ります。",
                     selection: Binding(get: { stage.singleWindowSize }, set: { stage.singleWindowSize = $0 })
                 )
             }
@@ -75,8 +75,8 @@ struct GeneralSettingsView: View {
                     set: { stage.confirmsWindowSetDissolution = $0 }
                 )) {
                     SettingTitle(
-                        "ウインドウセットを解消する前に確かめる",
-                        info: "ウインドウセットからウインドウを外して、ウインドウが 1 つ以下になると、ウインドウセットを解消します（ウインドウは閉じません）。オンなら、その前に確認します。確認のダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。"
+                        "ウインドウセットを解消する前に確認する",
+                        info: "ウインドウを外して残りが 1 枚以下になると、ウインドウセットを解消します（ウインドウは閉じません）。オンのときは、解消する前に確認します。確認ダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。"
                     )
                 }
             }
@@ -86,7 +86,7 @@ struct GeneralSettingsView: View {
                     title: "アクセシビリティ",
                     note: "ほかのアプリのウインドウを動かす・前に出すために使います。",
                     isOK: stage.isTrusted,
-                    okLabel: "許可しています",
+                    okLabel: "許可済み",
                     button: "システム設定を開く",
                     action: AccessibilityPermission.openSettings
                 )
@@ -94,7 +94,7 @@ struct GeneralSettingsView: View {
                     title: "画面収録",
                     note: "ウインドウバー・ウインドウスイッチャーをサムネイルで表示するときだけ、ウインドウの中身を映すために使います。",
                     isOK: thumbnails.hasPermission,
-                    okLabel: "許可しています",
+                    okLabel: "許可済み",
                     button: "システム設定を開く",
                     action: ThumbnailStore.openSettings
                 )
@@ -102,7 +102,7 @@ struct GeneralSettingsView: View {
                     title: "ステージマネージャ",
                     note: "オンだと、macOS がウインドウの位置と大きさを決めてしまうので、Pinstage で並べたとおりになりません。",
                     isOK: !stage.isSystemStageManagerOn,
-                    okLabel: "オフです",
+                    okLabel: "オフ",
                     button: "オフにする（システム設定を開く）",
                     action: SystemStageManager.openSettings
                 )
@@ -116,8 +116,8 @@ struct GeneralSettingsView: View {
                         set: { updates.setChecksAutomatically($0) }
                     )) {
                         SettingTitle(
-                            "新しい版を自動で確かめる",
-                            info: "1 時間に 1 回、GitHub に新しい版がないかを確かめます。見つかると、メニューバーのアイコンの右下に下向きの矢印の印が付き、メニューのいちばん上から更新できます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」でいつでも確かめられます。"
+                            "アップデートを自動で確認",
+                            info: "1 時間に 1 回、GitHub に新しいバージョンがないか確認します。見つかるとメニューバーアイコンの右下に下向き矢印の印が付き、メニューのいちばん上からアップデートできます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」からいつでも確認できます。"
                         )
                     }
                 }
@@ -137,7 +137,7 @@ struct GeneralSettingsView: View {
                 if updates.isAvailable {
                     SettingsNote(Self.lastCheckNote(updates.lastCheckDate))
                 } else {
-                    SettingsNote("このビルドには、更新ファイルを確かめる鍵が入っていないので、アップデートの確認は使えません。")
+                    SettingsNote("このビルドにはアップデートを検証する鍵が含まれていないため、アップデートの確認は使えません。")
                 }
             }
         }
@@ -158,8 +158,8 @@ struct GeneralSettingsView: View {
 
     /// 最後に確かめた日時の説明
     private static func lastCheckNote(_ date: Date?) -> LocalizedStringResource {
-        guard let date else { return "まだ確かめていません。" }
-        return "最後に確かめた日時：\(date.formatted(date: .abbreviated, time: .shortened))"
+        guard let date else { return "まだ確認していません。" }
+        return "最後に確認した日時：\(date.formatted(date: .abbreviated, time: .shortened))"
     }
 
 }
