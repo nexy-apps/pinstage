@@ -188,17 +188,25 @@ struct RecentOrderTests {
 struct GroupNamingTests {
     @Test("使っていないいちばん小さい番号")
     func nextName() {
-        #expect(SavedItemNaming.nextName(prefix: .testWindowSet, existing: []) == "グループ 1")
-        #expect(SavedItemNaming.nextName(prefix: .testWindowSet, existing: ["グループ 1", "グループ 3"]) == "グループ 2")
+        #expect(SavedItemNaming.nextName(prefix: .testWindowSet, existing: []) == "ウインドウセット 1")
+        #expect(SavedItemNaming.nextName(prefix: .testWindowSet, existing: ["ウインドウセット 1", "ウインドウセット 3"]) == "ウインドウセット 2")
     }
 
     @Test("ほかの言語の頭で付いた名前の番号も、使っている番号として数える")
     func nextNameCountsOtherLanguages() {
         let english = SavedItemNaming.Prefix(current: "Group", counted: ["グループ", "Group"])
         #expect(SavedItemNaming.nextName(prefix: english, existing: ["グループ 1", "Group 2"]) == "Group 3")
-        #expect(SavedItemNaming.nextName(prefix: .testWindowSet, existing: ["Group 1"]) == "グループ 2")
+        #expect(SavedItemNaming.nextName(prefix: .testWindowSet, existing: ["Group 1"]) == "ウインドウセット 2")
         // 頭が違うだけの名前（「グループ1」「Groups 1」）は数えない
         #expect(SavedItemNaming.nextName(prefix: english, existing: ["グループ1", "Groups 1"]) == "Group 1")
+    }
+
+    @Test("並べ方の型の採番では、旧称（マイ型・My Layout）と英語の番号も数える")
+    func nextLayoutNameCountsLegacyAndEnglish() {
+        let englishLayout = SavedItemNaming.Prefix(current: "Layout", counted: ["並べ方の型", "Layout", "マイ型", "My Layout"])
+        #expect(SavedItemNaming.nextName(prefix: .testLayout, existing: ["マイ型 1", "My Layout 2"]) == "並べ方の型 3")
+        #expect(SavedItemNaming.nextName(prefix: englishLayout, existing: ["並べ方の型 1", "マイ型 2"]) == "Layout 3")
+        #expect(SavedItemNaming.nextName(prefix: .testLayout, existing: ["マイ型1", "Layouts 1"]) == "並べ方の型 1")
     }
 
     @Test("空白だけの名前は使わない")
@@ -537,6 +545,6 @@ struct DisplayAssignmentTests {
 
 extension SavedItemNaming.Prefix {
     /// テストで使う仮の名前の頭（アプリでは、画面の言語に訳したものを渡す）
-    static let testWindowSet = SavedItemNaming.Prefix(current: "グループ", counted: ["グループ", "Group"])
-    static let testLayout = SavedItemNaming.Prefix(current: "マイ型", counted: ["マイ型", "My Layout"])
+    static let testWindowSet = SavedItemNaming.Prefix(current: "ウインドウセット", counted: ["ウインドウセット", "Window Set", "グループ", "Group"])
+    static let testLayout = SavedItemNaming.Prefix(current: "並べ方の型", counted: ["並べ方の型", "Layout", "マイ型", "My Layout"])
 }

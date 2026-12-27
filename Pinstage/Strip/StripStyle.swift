@@ -246,15 +246,15 @@ struct StripModeButton: View {
     private var help: LocalizedStringResource {
         switch (mode, stage.stripSettings.edge) {
         // 常に隠すときは、どの辺でも同じ（辺の名前を使わない）
-        case (.alwaysHidden, _): "ショートカット・メニューで出したときだけ出しています。押すと、常に出します"
-        case (.alwaysShown, .left): "常に出しています。押すと、画面の左の端に寄せたときだけ出します"
-        case (.alwaysShown, .right): "常に出しています。押すと、画面の右の端に寄せたときだけ出します"
-        case (.alwaysShown, .top): "常に出しています。押すと、画面の上の端に寄せたときだけ出します"
-        case (.alwaysShown, .bottom): "常に出しています。押すと、画面の下の端に寄せたときだけ出します"
-        case (.autoHide, .left): "画面の左の端に寄せたときだけ出しています。押すと、常に出します"
-        case (.autoHide, .right): "画面の右の端に寄せたときだけ出しています。押すと、常に出します"
-        case (.autoHide, .top): "画面の上の端に寄せたときだけ出しています。押すと、常に出します"
-        case (.autoHide, .bottom): "画面の下の端に寄せたときだけ出しています。押すと、常に出します"
+        case (.alwaysHidden, _): "常に隠しています（ショートカット・メニューから一時表示）。クリックすると常に出します"
+        case (.alwaysShown, .left): "常に出しています。クリックすると、ポインタを画面の左端に寄せたときだけ出します"
+        case (.alwaysShown, .right): "常に出しています。クリックすると、ポインタを画面の右端に寄せたときだけ出します"
+        case (.alwaysShown, .top): "常に出しています。クリックすると、ポインタを画面の上端に寄せたときだけ出します"
+        case (.alwaysShown, .bottom): "常に出しています。クリックすると、ポインタを画面の下端に寄せたときだけ出します"
+        case (.autoHide, .left): "ポインタを画面の左端に寄せたときだけ出します。クリックすると常に出します"
+        case (.autoHide, .right): "ポインタを画面の右端に寄せたときだけ出します。クリックすると常に出します"
+        case (.autoHide, .top): "ポインタを画面の上端に寄せたときだけ出します。クリックすると常に出します"
+        case (.autoHide, .bottom): "ポインタを画面の下端に寄せたときだけ出します。クリックすると常に出します"
         }
     }
 }

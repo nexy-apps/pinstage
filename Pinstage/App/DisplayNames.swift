@@ -46,21 +46,28 @@ extension AppIconBadge {
     }
 }
 
-/// 1 つのグループを指す「グループ」（英語は Group）。見出しの「グループ」（英語は複数の Groups）と訳し分けるため、別のキーにする
+/// 1 つのウインドウセットを指す「ウインドウセット」（英語は Window Set）。見出しの「ウインドウセット」（英語は複数の Window Sets）と訳し分けるため、別のキーにする
 let singleWindowSetName = LocalizedStringResource("ウインドウセット（1 つ）", defaultValue: "ウインドウセット")
+/// 1 つの型を指す「並べ方の型」（英語は Layout）。タブ名の「並べ方の型」（英語は複数の Layouts）と訳し分けるため、別のキーにする
+let singleLayoutName = LocalizedStringResource("並べ方の型（1 つ）", defaultValue: "並べ方の型")
+/// 1 つのアプリ一覧を指す「アプリ一覧」（英語は App Set）。見出しの「アプリ一覧」（英語は複数の App Sets）と訳し分けるため、別のキーにする
+let singleAppSetName = LocalizedStringResource("アプリ一覧（1 つ）", defaultValue: "アプリ一覧")
 
 extension SavedItemNaming.Prefix {
-    /// グループの仮の名前の頭（「グループ 1」「Group 1」。付けたときの言語で付け、あとで言語を変えても名前は変えない）
+    /// ウインドウセットの仮の名前の頭（「ウインドウセット 1」「Window Set 1」。付けたときの言語で付け、あとで言語を変えても名前は変えない）
     static var windowSet: Self {
         let windowSet = prefix(singleWindowSetName)
         return Self(current: windowSet.current, counted: windowSet.counted + ["グループ", "Group"])
     }
 
-    /// 登録した型の仮の名前の頭（「マイ型 1」「My Layout 1」）
-    static var layout: Self { prefix("マイ型") }
+    /// 登録した型の仮の名前の頭（「並べ方の型 1」「Layout 1」。保存済みの「マイ型 N」「My Layout N」も数える）
+    static var layout: Self {
+        let layout = prefix(singleLayoutName)
+        return Self(current: layout.current, counted: layout.counted + ["マイ型", "My Layout"])
+    }
 
-    /// アプリの一覧の仮の名前の頭（「アプリ一覧 1」「App Set 1」）
-    static var appSet: Self { prefix("アプリ一覧") }
+    /// アプリ一覧の仮の名前の頭（「アプリ一覧 1」「App Set 1」）
+    static var appSet: Self { prefix(singleAppSetName) }
 
     /// いまの言語の頭で付け、番号は、どの言語の頭で付いた名前も数える（頭の言葉は、言語ごとに翻訳表から引く）
     private static func prefix(_ word: LocalizedStringResource) -> Self {

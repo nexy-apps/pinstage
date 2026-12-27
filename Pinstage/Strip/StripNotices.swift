@@ -69,7 +69,7 @@ extension StripNotice {
             symbol: "exclamationmark.triangle.fill",
             title: "アクセシビリティの許可が必要です",
             message: "ほかのアプリのウインドウを動かすために使います。システム設定で Pinstage をオンにしてください。",
-            compactHelp: "アクセシビリティの許可が必要です。押すとシステム設定を開きます",
+            compactHelp: "アクセシビリティの許可が必要です。クリックするとシステム設定を開きます",
             openSettings: AccessibilityPermission.openSettings
         )
     }
@@ -81,7 +81,7 @@ extension StripNotice {
             symbol: "rectangle.stack.badge.minus",
             title: "ステージマネージャがオンです",
             message: "macOS のステージマネージャがウインドウの位置と大きさを決めてしまうので、Pinstage で並べたとおりになりません。コントロールセンターか、システム設定の「デスクトップと Dock」でオフにしてください。",
-            compactHelp: "macOS のステージマネージャがオンです。オンのままだと、Pinstage で並べたとおりになりません。押すとシステム設定を開きます",
+            compactHelp: "macOS のステージマネージャがオンです。オンのままだと、Pinstage で並べたとおりになりません。クリックするとシステム設定を開きます",
             openSettings: SystemStageManager.openSettings,
             onDismiss: onDismiss
         )

@@ -595,7 +595,7 @@ final class DesktopPickerModel {
             let added = stage.addWindows(drag.items, toWindowSet: id)
             if added > 0 {
                 flash(id)
-                dragNotice = String(localized: "「\(name)」に \(added) 個足しました（↩ か esc で閉じる）")
+                dragNotice = String(localized: "「\(name)」に \(added) 枚追加しました（↩ または esc で閉じる）")
             } else {
                 dragNotice = String(localized: "もう「\(name)」に入っています")
             }
@@ -882,7 +882,11 @@ final class DesktopPickerModel {
             guard !movingApps.isEmpty else { return }
             stage.stripAppOrder.assign(movingApps, to: destination)
             let label = stage.stripAppOrder.label(for: destination)
-            dragNotice = label.isGroup ? String(localized: "「\(label.name)」に入れました") : String(localized: "「\(label.name)」にしました")
+            dragNotice = switch destination {
+            case .group: String(localized: "「\(label.name)」に入れました")
+            case .solo: String(localized: "単独で固定しました")
+            case .unregistered: String(localized: "固定を解除しました")
+            }
             onLayoutChange()
         case .besideGroup(let key, let before):
             guard !movingApps.isEmpty else { return }

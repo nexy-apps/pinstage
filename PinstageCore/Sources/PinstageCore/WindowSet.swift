@@ -238,7 +238,7 @@ extension StageLibrary {
 }
 
 extension StageLibrary {
-    /// 仮の型の名前（マイ型 1・マイ型 2 …）
+    /// 仮の型の名前（並べ方の型 1・並べ方の型 2 …）
     /// - Parameter prefix: 仮の名前の頭（アプリの側で、画面の言語に訳したもの）
     public func nextCustomLayoutName(prefix: SavedItemNaming.Prefix) -> String {
         SavedItemNaming.nextName(prefix: prefix, existing: customLayouts.map(\.name))
@@ -252,10 +252,12 @@ extension StageLibrary {
         return layout
     }
 
-    /// 作った・直した型を入れる（同じ ID があれば置き換える）
+    /// 作った・直した型を入れる（同じ ID があれば置き換える。名前が空なら、前の名前のまま）
     public mutating func saveCustomLayout(_ layout: CustomLayout) {
         if let index = customLayouts.firstIndex(where: { $0.id == layout.id }) {
-            customLayouts[index] = layout
+            var edited = layout
+            edited.name = SavedItemNaming.normalized(layout.name) ?? customLayouts[index].name
+            customLayouts[index] = edited
         } else {
             customLayouts.append(layout)
         }

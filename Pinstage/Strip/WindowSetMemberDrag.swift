@@ -117,7 +117,7 @@ struct MemberDrag: ViewModifier {
                     context.strip.windowSetTargets.memberFrames[key] = $0
                 }
                 .onDisappear { context.strip.windowSetTargets.memberFrames[key] = nil }
-                .help("同じウインドウセットのアイコンへドラッグで並び順を変える・ウインドウセットの外へドラッグで外す・ほかのウインドウセットへドラッグで移す")
+                .help("ほかのアイコンへドラッグで並べ替え・枠の外へドラッグで外す・ほかのウインドウセットへドラッグで移動")
         } else {
             content
         }

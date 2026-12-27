@@ -203,7 +203,7 @@ enum ReadmeImages {
             let menuOrigin = CGPoint(x: plus.x - 10, y: plus.y - 14)
             let saveItem = Canvas.menuItemCenter(0, origin: menuOrigin)
             func menu(highlighted: Int?) -> (Canvas) -> Void {
-                { $0.menu(["ウインドウセットとして保存", "見えている画面を記録"], highlighted: highlighted, origin: menuOrigin) }
+                { $0.menu(["ウインドウセットとして保存…", "見えている画面を記録"], highlighted: highlighted, origin: menuOrigin) }
             }
             let developRow = afterSave.center(ofWindowSet: develop.id)
             let shortcut = "⌃⌥\(sample.stage.library.windowSets.firstIndex { $0.id == saved.id }.map { $0 + 1 } ?? 3)"
@@ -213,7 +213,7 @@ enum ReadmeImages {
             let start = CGPoint(x: desk.stage.midX - 60, y: desk.stage.midY)
             film.add(before, windows: pairWindows, cursor: start, delay: 0.8)
             for t in steps(10) { film.add(before, windows: pairWindows, cursor: lerp(start, plus, t), delay: 0.04) }
-            // 2. ＋ を押すとメニューが開き、「ステージをグループとして保存」を選ぶ
+            // 2. ＋ を押すとメニューが開き、「ウインドウセットとして保存…」を選ぶ
             film.add(before, windows: pairWindows, cursor: plus, delay: 0.5, above: menu(highlighted: nil))
             for t in steps(5) {
                 film.add(before, windows: pairWindows, cursor: lerp(plus, saveItem, t), delay: 0.04, above: menu(highlighted: t == 1 ? 0 : nil))

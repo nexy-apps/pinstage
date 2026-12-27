@@ -279,8 +279,8 @@ export CLANG_MODULE_CACHE_PATH ?= $(or $(TMPDIR),/tmp)/clang-module-cache
 test:
 	cd PinstageCore && swift test $(SWIFT_TEST_FLAGS)
 
-# 画面の言葉の訳の抜けを確かめる（開発用にビルドしてから、翻訳表 Pinstage/Localizable.xcstrings と比べる）。
-# 言葉を足したり変えたりしたら流す。make build（xcodebuild）では翻訳表に言葉が自動で足されないので、出てきた言葉を英語の訳と一緒に書き足す。
+# 画面の言葉の訳の抜け・既定値との食い違いを確かめる（開発用にビルドしてから、翻訳表 Pinstage/Localizable.xcstrings と比べる）。
+# 未登録キー・英語の未翻訳（空訳／空白のみ／state != translated／variations・substitutions・%#@name@ 不整合）・ファイル間の defaultValue 食い違い・ja 上書きの食い違い・未使用キーを検出する。
 # 「ショートカット」アプリ・Siri の言い方（Pinstage/AppShortcuts.xcstrings）は、引数のある言い方がビルドの一覧に出ないので、ここでは見ない（言い方を変えたら手で直す）
 L10N_TOOL := $(DERIVED_DATA)/l10n-tool/check-localizations
 l10n-check: build $(L10N_TOOL)

@@ -59,7 +59,7 @@ public enum FeedbackContext {
 
     /// macOS の許可の値の言葉
     public static func allowed(_ isAllowed: Bool) -> String {
-        isAllowed ? "許可している" : "許可していない"
+        isAllowed ? "許可済み" : "未許可"
     }
 
     /// 数の値の言葉（例：「3 個」）
@@ -76,7 +76,7 @@ public enum FeedbackContext {
     /// - Parameter desktops: すべてのデスクトップの数と、そのうちフルスクリーンのものの数。読めないときは nil
     public static func displaysAndDesktops(displays: Int, desktops: (total: Int, fullScreen: Int)?) -> String {
         let head = "ディスプレイ \(count(displays, unit: "枚"))・"
-        guard let desktops else { return head + "デスクトップは読めない" }
+        guard let desktops else { return head + "デスクトップ数は取得できません" }
         let text = head + "デスクトップ \(count(desktops.total - desktops.fullScreen))"
         return desktops.fullScreen == 0 ? text : "\(text)（ほかにフルスクリーン \(count(desktops.fullScreen))）"
     }

@@ -10,7 +10,7 @@ struct LayoutsSettingsView: View {
         SettingsPane {
             Section {
                 if stage.library.customLayouts.isEmpty {
-                    SettingsNote("まだ型がありません。「新しい型…」で作るか、ウインドウバーの上の帯の、ステージの並べ方のメニューで「ステージの並びを型として登録」を選んでください。")
+                    SettingsNote("まだ型がありません。「新しい型…」で作るか、ウインドウバー上部の「ステージの並べ方」メニューで「ステージの並びを型として登録」を選んでください。")
                 }
                 ForEach(stage.library.customLayouts) { layout in
                     HStack(spacing: 12) {
@@ -48,7 +48,7 @@ struct LayoutsSettingsView: View {
             } header: {
                 SettingTitle(
                     "登録した型",
-                    info: "型は並べ方の形だけを覚えます（どのアプリかは覚えません）。重ねたり、間を空けたりした形も作れます。消した型を使っていたウインドウセットは「自動（枚数に合わせる）」になります。"
+                    info: "型は並べ方の形だけを覚えます（どのアプリかは覚えません）。重ねたり、間を空けたりした形も作れます。削除した型を使っていたウインドウセットは「自動（枚数に合わせる）」になります。"
                 )
             } footer: {
                 HStack {

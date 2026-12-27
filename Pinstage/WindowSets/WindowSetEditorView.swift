@@ -60,7 +60,7 @@ struct WindowSetEditorView: View {
     /// 中身の一覧（並べ替え・外す・足す）
     private var members: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("中身（上から順に並べる。下ほど前面）").font(.caption).foregroundStyle(.secondary)
+            Text("中身（上から枠の番号順に配置・重なると下ほど前面）").font(.caption).foregroundStyle(.secondary)
             List {
                 ForEach(Array(windowSet.members.enumerated()), id: \.offset) { index, member in
                     HStack(spacing: 8) {
@@ -115,7 +115,7 @@ struct WindowSetEditorView: View {
                 Label("ウインドウを足す", systemImage: "plus")
             }
             .fixedSize()
-            Text("ドラッグで並べ替えられます。閉じているアプリのウインドウは、呼び出したときに起動し直します。")
+            Text("ドラッグで並べ替えられます。閉じているアプリは、呼び出したときに起動します。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

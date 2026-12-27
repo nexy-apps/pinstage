@@ -473,7 +473,7 @@ struct WindowSection: View {
         } else {
             VStack(alignment: .leading, spacing: 4) {
                 // 狭い帯でも、落とす場所だと分かるように、短い見出しを付ける
-                Text(strip.isCompact ? "ここへ" : "ここに落として入れる")
+                Text(strip.isCompact ? "ここへ" : "ここにドロップして追加")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -897,8 +897,8 @@ private struct WindowRow: View {
 
     /// ポインタを乗せたときの説明（名前は行に収まらないことがあるので、ここにすべて出す。アプリの名前も添える）
     private var helpText: String {
-        var operations = String(localized: "クリックで出す・ダブルクリックで画面いっぱいに広げる（もう一度ダブルクリックで元の大きさ）・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・ウインドウセットの上へドラッグでウインドウセットに入れる")
-        if let desktopName { operations = String(localized: "\(desktopName.title)のウインドウです（クリックで、そのデスクトップへ移って出す）") + "\n" + operations }
+        var operations = String(localized: "クリックで出す・ダブルクリックでステージいっぱいに広げる（もう一度で元の大きさ）・⌘＋クリックで追加／外す・ステージへドラッグで追加・別のディスプレイのウインドウバーへドラッグで移動・ウインドウセットへドラッグで追加")
+        if let desktopName { operations = String(localized: "\(desktopName.title)のウインドウです（クリックすると、そのデスクトップへ移って前に出します）") + "\n" + operations }
         if isOnAllDesktops { operations = String(localized: "すべてのデスクトップに割り当てたウインドウです（どのデスクトップのウインドウバーにも並びます）") + "\n" + operations }
         if item.isMinimized { operations = String(localized: "しまってあるウインドウです") + "\n" + operations }
         let name = item.title.isEmpty ? item.appName : String(localized: "\(item.title)（\(item.appName)）")

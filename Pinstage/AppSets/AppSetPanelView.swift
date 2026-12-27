@@ -33,7 +33,7 @@ struct AppSetPanelView: View {
                 VStack(spacing: 6) {
                     Text("アプリ一覧はまだありません")
                         .font(.headline)
-                    Text("下の「登録…」で、このデスクトップのウインドウバーに並ぶアプリを一覧にできます。")
+                    Text("下の「登録…」から、このデスクトップのウインドウバーに並んでいるアプリをアプリ一覧として登録できます。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

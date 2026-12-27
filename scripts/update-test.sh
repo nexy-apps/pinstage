@@ -1,18 +1,18 @@
 #!/bin/bash
 # 更新を、手元で通しで試す準備をする（make update-test。手順は docs/TESTING.md の「更新を通しで試す」。Pinshelf と同じ作り）。
 #
-# ふだんの Pinstage とは別の ID（app.nexy.Pinstage.updatetest）・別の名前（Pinstage UpdateTest）の試験用アプリを、古い版と新しい版の 2 つ作り、
-# 新しい版を手元のサーバー（http://localhost:8767）から配る。古い版を開くと、Sparkle が新しい版を見つけて入れ替える。
-# いちばん確かめたいのは、入れ替えたあとも、アクセシビリティ（と画面収録）の許可が外れないこと。
+# ふだんの Pinstage とは別の ID（app.nexy.Pinstage.updatetest）・別の名前（Pinstage UpdateTest）の試験用アプリを、古い版と新しいバージョンの 2 つ作り、
+# 新しいバージョンを手元のサーバー（http://localhost:8767）から配る。古い版を開くと、Sparkle が新しいバージョンを見つけて入れ替える。
+# いちばん確認したいのは、入れ替えたあとも、アクセシビリティ（と画面収録）の許可が外れないこと。
 # URL スキームも、配る版・開発のビルドとぶつからないよう pinstage-updatetest:// にする。
 #
 # 古い版の開き方は 2 通り:
 # - 手早く: 手元でビルドしたもの（build/update-test/old）を、そのまま開く
 # - 配る形に近づけて: サーバーからブラウザでダウンロードし、アプリケーションフォルダに入れて、macOS の確認を通してから開く
-#   （ダウンロードの印（quarantine）が付いたままの版から、更新できるかを確かめる）
+#   （ダウンロードの印（quarantine）が付いたままの版から、更新できるかを確認する）
 #
 # - 別の ID なので、ふだんの Pinstage の設定と許可には触れず、アプリケーションフォルダにも並べて置ける。
-#   ただし、グループと型（Application Support/Pinstage/library.json）は、ふだんの Pinstage と同じファイルを読み書きする
+#   ただし、ウインドウセット・登録した型・アプリ一覧（Application Support/Pinstage/library.json）は、ふだんの Pinstage と同じファイルを読み書きする
 # - 更新ファイルの署名の鍵は、その場で作る試験用のもの（キーチェーンは使わない。リリース用の鍵がなくても試せる）
 # - 試験用アプリだけ、手元のサーバー（暗号化なし）から読めるように、通信の例外を足す（配る版には入れない）
 #
@@ -26,14 +26,14 @@
 # 変数のすぐ後ろに全角の文字を続けるときは、${NAME} と波かっこで囲む（create-signing-cert.sh と同じ理由）。
 set -euo pipefail
 
-PORT="${UPDATE_TEST_PORT:?make update-test から流してください（UPDATE_TEST_PORT がありません）}"
-SIGN_IDENTITY="${SIGN_IDENTITY:?make update-test から流してください（SIGN_IDENTITY がありません）}"
+PORT="${UPDATE_TEST_PORT:?make update-test から実行してください（UPDATE_TEST_PORT がありません）}"
+SIGN_IDENTITY="${SIGN_IDENTITY:?make update-test から実行してください（SIGN_IDENTITY がありません）}"
 if [ "${SIGN_IDENTITY}" = "-" ]; then
   SIGN_LABEL="アドホック署名"
   PERMISSION_NOTE="アドホック署名なので、入れ替えると許可が外れるのが正しい動き（証明書で署名したときとの比べ用）"
 else
   SIGN_LABEL="証明書「${SIGN_IDENTITY}」で署名"
-  PERMISSION_NOTE="古い版と新しい版を同じ証明書で署名しているので、許可が外れないのが正しい動き"
+  PERMISSION_NOTE="古い版と新しいバージョンを同じ証明書で署名しているので、許可が外れないのが正しい動き"
 fi
 # 試験用アプリの ID・アプリのファイル名・画面に出る名前・URL スキーム（決まりは、共通のノート「Pinシリーズの決まり」の 3 の節）
 TEST_ID="app.nexy.Pinstage.updatetest"
@@ -50,11 +50,11 @@ PLIST_BUDDY=/usr/libexec/PlistBuddy
 
 # 試験用アプリが動いたままだと、作り直した古い版を開いても、動いているほうが前に出るだけになる
 if lsappinfo find bundleid="${TEST_ID}" 2>/dev/null | grep -q .; then
-  echo "試験用の Pinstage（${TEST_DISPLAY_NAME}）が動いています。終了してから、もう一度流してください。" >&2
+  echo "試験用の Pinstage（${TEST_DISPLAY_NAME}）が動いています。終了してから、もう一度実行してください。" >&2
   exit 1
 fi
 
-# サーバーを動かせるか（ポートが空いているか）を、ビルドの前に確かめる（ビルドには数分かかるので、作り終えてから止まらないように。Pinshot と同じ）。
+# サーバーを動かせるか（ポートが空いているか）を、ビルドの前に確認する（ビルドには数分かかるので、作り終えてから止まらないように。Pinshot と同じ）。
 # サーバーと同じく 127.0.0.1 のそのポートで受け口を開いてみて、開けなければ止める
 check_port() {
   python3 - "$1" <<'PY'
@@ -69,13 +69,13 @@ PY
 }
 if [ "${NO_SERVER:-}" != "1" ] && ! PORT_ERROR="$(check_port "${PORT}" 2>&1)"; then
   echo "手元のサーバーを、ポート ${PORT} で動かせません（${PORT_ERROR}）。" >&2
-  echo "Address already in use なら、ほかのものがそのポートを使っています（前に流した試験のサーバーが、別のターミナルで動いたままのことが多い）。" >&2
-  echo "何が使っているかは、別のターミナルで  lsof -nP -iTCP:${PORT} -sTCP:LISTEN  を流すと分かります。" >&2
-  echo "それを止めてから流し直すか、make update-test UPDATE_TEST_PORT=8800 のように、空いているポートを渡してください。" >&2
+  echo "Address already in use なら、ほかのものがそのポートを使っています（前に実行した試験のサーバーが、別のターミナルで動いたままのことが多い）。" >&2
+  echo "何が使っているかは、別のターミナルで  lsof -nP -iTCP:${PORT} -sTCP:LISTEN  を実行すると分かります。" >&2
+  echo "それを止めてから実行し直すか、make update-test UPDATE_TEST_PORT=8800 のように、空いているポートを渡してください。" >&2
   exit 1
 fi
 
-# プロジェクトが「書類」などの中にあると、手元でビルドした古い版を入れ替えるときに、macOS がそのフォルダへのアクセスを確かめる
+# プロジェクトが「書類」などの中にあると、手元でビルドした古い版を入れ替えるときに、macOS がそのフォルダへのアクセスを確認する
 # （入れ替えの部品が、そのフォルダの中のアプリを書き換えるため。配る版はアプリケーションフォルダに置くので、出ない）
 FOLDER_NOTE=""
 for folder in Documents Desktop Downloads; do
@@ -88,7 +88,7 @@ for folder in Documents Desktop Downloads; do
   esac
 done
 
-# いまの版（project.yml）を古い版にし、ビルド番号を 1 つ上げたものを新しい版にする
+# いまの版（project.yml）を古い版にし、ビルド番号を 1 つ上げたものを新しいバージョンにする
 VERSION="$(sed -n 's/.*CFBundleShortVersionString: *"\(.*\)"/\1/p' project.yml)"
 BUILD="$(sed -n 's/.*CFBundleVersion: *"\(.*\)"/\1/p' project.yml)"
 NEW_VERSION="${VERSION}.1"
@@ -111,7 +111,7 @@ PUBLIC_KEY="$(echo "${KEYS}" | sed -n 2p)"
 # 開発のビルドと同じく、ビルドの設定（project.yml の PINSTAGE_*）で渡す: build_app）。
 # 通信の決まり（NSAppTransportSecurity）は、もとの Info.plist の中身に左右されないよう、まるごと置き換える
 # （PlistBuddy の Add は、ある項目だと 1 で終わって止まるため。Info.plist には、不具合の報告の手元の中継のための項目がある）。
-# 自動で確かめる間隔は、配る版と同じ 1 時間（Info.plist のまま。Sparkle が受け付けるいちばん短い間隔）
+# 自動で確認する間隔は、配る版と同じ 1 時間（Info.plist のまま。Sparkle が受け付けるいちばん短い間隔）
 make_plist() {
   local output="$1" build="$2" version="$3"
   cp Pinstage/Info.plist "${output}"
@@ -153,7 +153,7 @@ ditto "${PRODUCT}" "${OLD_APP}"
 OLD_ZIP_NAME="${TEST_NAME}-${VERSION}.zip"
 zip_app "${OLD_APP}" "${SITE}/download/${OLD_ZIP_NAME}"
 
-echo "新しい版（${NEW_VERSION}・ビルド ${NEW_BUILD}・${SIGN_LABEL}）を作っています…"
+echo "新しいバージョン（${NEW_VERSION}・ビルド ${NEW_BUILD}・${SIGN_LABEL}）を作っています…"
 make_plist "${WORK}/plists/new.plist" "${NEW_BUILD}" "${NEW_VERSION}"
 build_app "${WORK}/plists/new.plist" "$@"
 ditto "${PRODUCT}" "${NEW_APP}"
@@ -169,7 +169,7 @@ cat > "${WORK}/notes.md" <<EOF
 ## 更新の試験
 
 - これは、更新を手元で試すための版です（${VERSION} → ${NEW_VERSION}）
-- 入れ替わったあと、アクセシビリティの許可が外れていないか、「ログイン時に起動」が入ったままかを確かめます
+- 入れ替わったあと、アクセシビリティの許可が外れていないか、「ログイン時に起動」が入ったままかを確認します
 EOF
 SPARKLE_KEY_FILE="${KEY_FILE}" ./scripts/make-appcast.sh "${NEW_ZIP}" "${WORK}/notes.md" "http://localhost:${PORT}/" "${SITE}/appcast.xml"
 
@@ -178,32 +178,32 @@ cat <<EOF
 準備ができました（${SIGN_LABEL}）。
 
   古い版（${VERSION}）: ${OLD_APP}
-  新しい版（${NEW_VERSION}）: 手元のサーバーから配ります
+  新しいバージョン（${NEW_VERSION}）: 手元のサーバーから配ります
 
   macOS が「同じアプリ」と見なす条件（許可などはこれにひも付く）:
     古い版: ${OLD_REQUIREMENT}
-    新しい版: ${NEW_REQUIREMENT}
+    新しいバージョン: ${NEW_REQUIREMENT}
   （${PERMISSION_NOTE}）
 
 どちらの試し方でも、先に、ふだんの Pinstage と Pinstage Dev を終了しておきます（Pinstage Dev は make stop で止まる。配る版の Pinstage は止まらない）。
 試験用アプリの名前は ${TEST_DISPLAY_NAME} です（アプリのファイルは ${TEST_NAME}.app。メニューバーのアイコンとウインドウバーは、ふだんの Pinstage と同じ）。
-グループと型は、ふだんの Pinstage と同じファイルを使うので、試験のあいだは書き換えないでおきます（設定と許可は別）。
+ウインドウセット・登録した型・アプリ一覧は、ふだんの Pinstage と同じファイルを使うので、試験のあいだは書き換えないでおきます（設定と許可は別）。
 
 ■ 手早く試す（手元でビルドした古い版から更新する）
   1. 別のターミナルで、古い版を開く:  open "${OLD_APP}"
   2. アクセシビリティの許可を求められたら、システム設定で ${TEST_DISPLAY_NAME} をオンにする。
-     設定の「一般」→「macOS の設定」で、アクセシビリティが「許可しています」になったのを確かめ、
+     設定の「一般」→「macOS の設定」で、アクセシビリティが「許可済み」になったのを確認し、
      「起動」の「ログイン時に起動」をオンにする
   3. メニューバーのアイコンの右下に下向きの矢印の印が付き、メニューのいちばん上に「新しいバージョン ${NEW_VERSION} があります…」と出る。
-     （印は、前に確かめてから 1 時間たっていないと付かない。そのときは、メニューの「アップデートを確認…」で進める）
-     印が消えないことを確かめる: それを選び、更新の画面を「あとで通知」で閉じても、印が残るか。
+     （印は、前に確認してから 1 時間たっていないと付かない。そのときは、メニューの「アップデートを確認…」で進める）
+     印が消えないことを確認する: それを選び、更新の画面を「あとで通知」で閉じても、印が残るか。
      メニューの「Pinstage を終了」で終了して、もう一度開いても、印が残るか
   4. もう一度「新しいバージョン ${NEW_VERSION} があります…」を選ぶ →「アップデートをインストール」→ ダウンロードのあと「インストールして再起動」
-${FOLDER_NOTE}  5. 入れ替わって開き直したら、次を確かめる:
+${FOLDER_NOTE}  5. 入れ替わって開き直したら、次を確認する:
      - アイコンの矢印の印が消え、ふだんのアイコンに戻っているか
      - アクセシビリティの許可を、もう一度求められないか（${PERMISSION_NOTE}）
-     - 設定の「一般」→「macOS の設定」のアクセシビリティが「許可しています」のままか。
-       ウインドウバーでほかのアプリのウインドウを押すと、前に出て並ぶか
+     - 設定の「一般」→「macOS の設定」のアクセシビリティが「許可済み」のままか。
+       ウインドウバーでほかのアプリのウインドウをクリックすると、前に出て並ぶか
      - 開き直すときに、macOS の確認の画面が出ないか（出たら、押す前にスクリーンショットを撮っておく）
      - 設定の「一般」のバージョンが ${NEW_VERSION} になっているか
      - 「ログイン時に起動」がオンのままか
@@ -222,14 +222,14 @@ ${FOLDER_NOTE}  5. 入れ替わって開き直したら、次を確かめる:
 
 終わったら:
   - 設定の「一般」で「ログイン時に起動」をオフに戻してから、試験用の Pinstage を終了する
-    （戻し忘れたときは、システム設定 →「一般」→「ログイン項目」で外す）
+    （戻し忘れたときは、システム設定 →「一般」→「ログイン項目と機能拡張」で外す）
   - 試験用アプリの許可と設定を消す（ふだんの Pinstage の許可には触れない）:
        tccutil reset Accessibility ${TEST_ID}
        tccutil reset ScreenCapture ${TEST_ID}
        defaults delete ${TEST_ID}
   - アプリケーションフォルダに入れた ${TEST_NAME}.app は、ゴミ箱に入れる
   - このサーバーを control + C で止める
-  - 別のターミナルで make update-test-log を流すと、試験のあいだの macOS の記録が
+  - 別のターミナルで make update-test-log を実行すると、試験のあいだの macOS の記録が
     ${WORK}/system.log に書き出される（許可が引き継がれたか・確認の画面が出たかの裏取りと、うまくいかないときの手がかり）
 EOF
 

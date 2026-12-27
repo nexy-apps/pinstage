@@ -341,33 +341,33 @@ extension StageController {
 
 /// ウインドウセットを解消する前の確かめの文（PinstageCore には画面の言葉を置かないので、ここで訳して作る）
 enum WindowSetDissolutionText {
-    /// 名前を並べる数の上限（多いときは、残りを「ほか 2 つ」にする）
+    /// 名前を並べる数の上限（多いときは、残りを「ほか 2 個」にする）
     static let nameLimit = 5
 
-    /// 題名（1 つ:「ウインドウセット「作業」を解消しますか？」。2 つ以上:「3 つのウインドウセットを解消しますか？」）
+    /// 題名（1 つ:「ウインドウセット「作業」を解消しますか？」。2 つ以上:「3 個のウインドウセットを解消しますか？」）
     static func title(for windowSets: [WindowSet]) -> String {
         if windowSets.count == 1 {
             return String(localized: "ウインドウセット「\(windowSets[0].name)」を解消しますか？")
         }
-        return String(localized: "\(windowSets.count) つのウインドウセットを解消しますか？")
+        return String(localized: "\(windowSets.count) 個のウインドウセットを解消しますか？")
     }
 
     /// 説明（2 つ以上のときは、解消するウインドウセットの名前を並べる）
     static func message(for windowSets: [WindowSet]) -> String {
         if windowSets.count <= 1 {
-            return String(localized: "外すと、ウインドウセットのウインドウが 1 つ以下になるので、ウインドウセットを解消します。ウインドウは閉じません。")
+            return String(localized: "外すと、ウインドウセットのウインドウが 1 枚以下になるので、ウインドウセットを解消します。ウインドウは閉じません。")
         }
-        return String(localized: "外すと、次のウインドウセットのウインドウが 1 つ以下になるので、ウインドウセットを解消します。ウインドウは閉じません。")
+        return String(localized: "外すと、次のウインドウセットのウインドウが 1 枚以下になるので、ウインドウセットを解消します。ウインドウは閉じません。")
             + "\n\n" + names(windowSets)
     }
 
-    /// ウインドウセットの名前の並び（「「作業」「調べもの」ほか 2 つ」。英語は「“Work”, “Research” and 2 more」）
+    /// ウインドウセットの名前の並び（「「作業」「調べもの」ほか 2 個」。英語は「“Work”, “Research” and 2 more」）
     static func names(_ windowSets: [WindowSet]) -> String {
         // かぎかっこで区切る日本語は、間に何も入れない。英語は「, 」で区切る
         let separator = InterfaceLanguage.current == "ja" ? "" : ", "
         let shown = windowSets.prefix(nameLimit).map { String(localized: "「\($0.name)」") }.joined(separator: separator)
         let rest = windowSets.count - nameLimit
-        return rest > 0 ? String(localized: "\(shown)ほか \(rest) つ") : shown
+        return rest > 0 ? String(localized: "\(shown)ほか \(rest) 個") : shown
     }
 
     /// 確かめのダイアログのボタン

@@ -1,12 +1,12 @@
 {
   "sourceLanguage" : "ja",
   "strings" : {
-    "${appSet} を揃える" : {
+    "${appSet} を呼び出す" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bring together ${appSet}"
+            "value" : "Open ${appSet}"
           }
         }
       }
@@ -81,7 +81,7 @@
         }
       }
     },
-    "%@のウインドウです（クリックで、そのデスクトップへ移って出す）" : {
+    "%@のウインドウです（クリックすると、そのデスクトップへ移って前に出します）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -91,7 +91,7 @@
         }
       }
     },
-    "%@ほか %lld つ" : {
+    "%@ほか %lld 個" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -141,7 +141,7 @@
         }
       }
     },
-    "%@（押すと ✓ を外す）" : {
+    "%@（クリックで ✓ を外す）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -181,7 +181,7 @@
         }
       }
     },
-    "%lld つのウインドウセットを解消しますか？" : {
+    "%lld 個のウインドウセットを解消しますか？" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -214,16 +214,29 @@
       }
     },
     "%lld 個" : {
+      "comment" : "アプリ一覧カードのアプリ数（アプリ専用。別の対象数に流用する場合は専用キーにする）",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld apps"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld app"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld apps"
+                }
+              }
+            }
           }
         }
       }
     },
-    "%lld 個のウインドウ・%@" : {
+    "%lld 枚のウインドウ・%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -255,7 +268,7 @@
         }
       }
     },
-    "%lld 個を運んでいます" : {
+    "%lld 枚を移動しています" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -277,7 +290,7 @@
         }
       }
     },
-    "%lld 個を選んでいます" : {
+    "%lld 枚に ✓ を付けています" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -383,7 +396,7 @@
         }
       }
     },
-    "1 時間に 1 回、GitHub に新しい版がないかを確かめます。見つかると、メニューバーのアイコンの右下に下向きの矢印の印が付き、メニューのいちばん上から更新できます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」でいつでも確かめられます。" : {
+    "1 時間に 1 回、GitHub に新しいバージョンがないか確認します。見つかるとメニューバーアイコンの右下に下向き矢印の印が付き、メニューのいちばん上からアップデートできます（画面には割り込みません）。オフにしても、メニューの「アップデートを確認…」からいつでも確認できます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -483,12 +496,12 @@
         }
       }
     },
-    "Mac にログインしたときに、Pinstage を起動してウインドウバーを出します。システム設定の「一般」→「ログイン項目」でも切り替えられます。" : {
+    "Mac にログインしたときに、Pinstage を自動で起動します。システム設定の「一般」→「ログイン項目と機能拡張」でも切り替えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens Pinstage and shows the Window Bar when you log in to your Mac. You can also change this in System Settings > General > Login Items."
+            "value" : "Opens Pinstage automatically when you log in to your Mac. You can also change this in System Settings > General > Login Items & Extensions."
           }
         }
       }
@@ -503,12 +516,12 @@
         }
       }
     },
-    "Pinstage に登録したアプリ一覧を、ポインタのあるディスプレイの、いま見ているデスクトップに揃えます。起動していないアプリは起動し、ほかのデスクトップで起動しているアプリは連れてきます。" : {
+    "Pinstage に登録したアプリ一覧を、ポインタのあるディスプレイの、いま見ているデスクトップに揃えます。起動していないアプリは起動し、ほかのデスクトップで起動しているアプリはこのデスクトップへ移します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brings the apps in a Pinstage app set to the current desktop of the display under the pointer. Apps that aren't running are opened, and apps running on another desktop are brought over."
+            "value" : "Brings the apps in a Pinstage app set to the current desktop of the display under the pointer. Closed apps are opened, and apps running on another desktop are moved here."
           }
         }
       }
@@ -523,17 +536,17 @@
         }
       }
     },
-    "Pinstage のウインドウセットのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。" : {
+    "Pinstage のウインドウセットのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brings the windows of a Pinstage window set to the front in their saved layout. Apps that are closed are opened again."
+            "value" : "Brings the windows of a Pinstage window set to the front in their saved layout. Closed apps open automatically."
           }
         }
       }
     },
-    "Pinstage の検索の欄を出します。" : {
+    "Pinstage の検索欄を開きます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -553,7 +566,7 @@
         }
       }
     },
-    "Pinstage の画面の言語です。「自動」なら、Mac の言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で出ます。" : {
+    "Pinstage の表示言語です。「自動」にすると、Mac の優先言語（システム設定の「一般」→「言語と地域」のいちばん上の言語）が日本語のときは日本語、それ以外のときは English で表示されます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -573,7 +586,7 @@
         }
       }
     },
-    "Pinstage を開き直すと、選んだ言語になります。" : {
+    "Pinstage を開き直すと、選んだ言語に切り替わります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -623,7 +636,7 @@
         }
       }
     },
-    "esc でやめる" : {
+    "esc でキャンセル" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -643,7 +656,7 @@
         }
       }
     },
-    "macOS のステージマネージャがオンです。オンのままだと、Pinstage で並べたとおりになりません。押すとシステム設定を開きます" : {
+    "macOS のステージマネージャがオンです。オンのままだと、Pinstage で並べたとおりになりません。クリックするとシステム設定を開きます" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -663,7 +676,7 @@
         }
       }
     },
-    "space・⌘クリック" : {
+    "スペース・⌘クリック" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -723,7 +736,7 @@
         }
       }
     },
-    "↩ でステージに並べる・ドラッグ・⌘＋クリック・space で足す" : {
+    "↩ でステージに並べる　ドラッグ・⌘＋クリック・スペースで追加" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -813,7 +826,7 @@
         }
       }
     },
-    "⌘・⌥・⌃ のどれかと一緒に押してください" : {
+    "⌘・⌥・⌃ のいずれかと一緒に押してください" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -823,12 +836,12 @@
         }
       }
     },
-    "✓ は、もう一度押すか、何もない所をクリックすると外れます。運べるのは、いまのデスクトップのウインドウだけです。" : {
+    "✓ は、もう一度押すか、何もない所をクリックすると外れます。ステージ・ウインドウセットへのドロップや別のディスプレイへの移動ができるのは、いまのデスクトップのウインドウだけです。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press again or click an empty area to uncheck. You can move only windows on the current desktop."
+            "value" : "Press again or click an empty area to uncheck. Only windows on the current desktop can be dropped onto the Stage or a window set, or moved to another display."
           }
         }
       }
@@ -853,7 +866,7 @@
         }
       }
     },
-    "「%@」から外して、ここに割り当てました" : {
+    "「%@」から解除して、ここに割り当てました" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -863,7 +876,7 @@
         }
       }
     },
-    "「%@」に %lld 個足しました（↩ か esc で閉じる）" : {
+    "「%@」に %lld 枚追加しました（↩ または esc で閉じる）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -935,12 +948,12 @@
         }
       }
     },
-    "「すべてのディスプレイ」では、ディスプレイごとにウインドウバーとステージを持ちます。ウインドウバーを押したディスプレイに並べます。" : {
+    "「すべてのディスプレイ」では、ディスプレイごとにウインドウバーとステージを持ち、クリックしたウインドウバーのあるディスプレイに並べます。「メインのディスプレイだけ」では、すべてのウインドウを 1 つのウインドウバーにまとめて並べます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With “All displays”, each display has its own Window Bar and Stage. Windows are arranged on the display whose Window Bar you click."
+            "value" : "With “All displays”, each display has its own Window Bar and Stage, and windows are arranged on the display whose Window Bar you click. With “Main display only”, all windows are collected in a single Window Bar."
           }
         }
       }
@@ -1000,7 +1013,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“By Desktop” groups windows by desktop and, on multiple displays, by display. “Combined” labels windows on other desktops with their desktop numbers. If you set a fixed app order, both views follow the Window Bar order. With no fixed app order, “Combined” sorts by recent use. Switch at the top right of the switcher or press ⌘G."
+            "value" : "“By desktop” groups windows by desktop and, on multiple displays, by display. “Combined” labels windows on other desktops with their desktop numbers. If you set a fixed app order, both views follow the Window Bar order. With no fixed app order, “Combined” sorts by recent use. Switch at the top right of the switcher or press ⌘G."
           }
         }
       }
@@ -1035,7 +1048,7 @@
         }
       }
     },
-    "「常に出す」のときの、ウインドウバーと、並べたウインドウ（ステージ）とのすき間です。0 にすると、ウインドウバーのすぐ横から並べます。ウインドウバーは、画面の端にはすき間なく付けます。" : {
+    "「常に出す」のときの、ウインドウバーと、並べたウインドウ（ステージ）とのすき間です。0 にすると、ウインドウバーのすぐ内側にすき間なく並べます。ウインドウバーは、画面の端にはすき間なく付けます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1065,7 +1078,7 @@
         }
       }
     },
-    "ここに落とすと ✓ が付きます。↩ で、✓ を付けたウインドウをまとめてステージに並べます" : {
+    "ここにドロップすると ✓ が付きます。↩ で、✓ を付けたウインドウをまとめてステージに並べます" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1075,7 +1088,7 @@
         }
       }
     },
-    "ここに落とすと ✓ を付ける（↩ でまとめて並べる）" : {
+    "ここにドロップすると ✓ が付きます（↩ でまとめて並べる）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1150,32 +1163,32 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No window sets on this desktop. Window Sets you save here with ＋ belong to this desktop"
+            "value" : "No window sets on this desktop. Window sets you save here with ＋ belong to this desktop"
           }
         }
       }
     },
-    "このデスクトップの一覧を表示できません。" : {
+    "ウインドウの一覧を表示できません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Can’t show the windows on this desktop."
+            "value" : "Can’t show the window list."
           }
         }
       }
     },
-    "このデスクトップへの割り当てが残っています。Dock のアイコンの右クリック →「オプション」で「なし」に戻せます。" : {
+    "このデスクトップへの割り当てが残っています。Dock アイコンを右クリック →「オプション」の「割り当て先」で「なし」に戻せます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It’s still assigned to this desktop. Right-click its Dock icon and choose Options to change it back."
+            "value" : "It’s still assigned to this desktop. Right-click its Dock icon and choose Options, then None under Assign To."
           }
         }
       }
     },
-    "このビルドには、更新ファイルを確かめる鍵が入っていないので、アップデートの確認は使えません。" : {
+    "このビルドにはアップデートを検証する鍵が含まれていないため、アップデートの確認は使えません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1365,7 +1378,7 @@
         }
       }
     },
-    "どの表示形式にも使う大きさです。「一覧」では行の高さ・アイコン・文字（「小」はブラウザの縦のタブと同じくらい）、「サムネイル」ではサムネイルのいちばん小さい高さ、「アイコンの並び」ではアイコンの大きさが変わります。アイコンの並びは、内側の縁をドラッグして、アイコンが 1 列になる幅（細い帯）まで狭められます。アイコンの並びの幅は、一覧・サムネイルの幅とは別に覚えます。ウインドウバーの見出しの、見た目のボタンでも切り替えられます。" : {
+    "どの表示形式にも使う大きさです。「一覧」では行の高さ・アイコン・文字（「小」はブラウザの縦のタブと同じくらい）、「サムネイル」ではサムネイルのいちばん小さい高さ、「アイコンの並び」ではアイコンの大きさが変わります。アイコンの並びは、内側の縁をドラッグして、アイコンが 1 列になる幅（細い帯）まで狭められます。アイコンの並びの幅は、一覧・サムネイルの幅とは別に覚えます。ウインドウバー上部の「見た目」ボタンでも切り替えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1395,12 +1408,12 @@
         }
       }
     },
-    "ほかのアプリが使っているため、効きません" : {
+    "ほかのアプリで使用中のため使えません" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not working because another app is using it"
+            "value" : "Unavailable because another app is using it"
           }
         }
       }
@@ -1425,12 +1438,12 @@
         }
       }
     },
-    "ほかのデスクトップから連れてこられませんでした" : {
+    "ほかのデスクトップから移動できませんでした" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn’t Bring from Another Desktop"
+            "value" : "Couldn’t Move from Another Desktop"
           }
         }
       }
@@ -1445,7 +1458,7 @@
         }
       }
     },
-    "まだ型がありません。「新しい型…」で作るか、ウインドウバーの上の帯の、ステージの並べ方のメニューで「ステージの並びを型として登録」を選んでください。" : {
+    "まだ型がありません。「新しい型…」で作るか、ウインドウバー上部の「ステージの並べ方」メニューで「ステージの並びを型として登録」を選んでください。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1455,7 +1468,7 @@
         }
       }
     },
-    "まだ確かめていません。" : {
+    "まだ確認していません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1555,7 +1568,7 @@
         }
       }
     },
-    "アクセシビリティの許可が必要です。押すとシステム設定を開きます" : {
+    "アクセシビリティの許可が必要です。クリックするとシステム設定を開きます" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1690,6 +1703,16 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "App Sets"
+          }
+        }
+      }
+    },
+    "アプリ一覧（1 つ）" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "App Set"
           }
         }
@@ -1785,7 +1808,7 @@
         }
       }
     },
-    "アプリ一覧（押すと、このデスクトップにアプリを揃えます）" : {
+    "アプリ一覧（クリックすると、このデスクトップにアプリを揃えます）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1805,7 +1828,7 @@
         }
       }
     },
-    "ウインドウ 1 つのときの大きさ" : {
+    "ウインドウ 1 枚のときの大きさ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1845,12 +1868,12 @@
         }
       }
     },
-    "ウインドウをステージかウインドウセットへ運ぶ" : {
+    "ウインドウをステージやウインドウセットへドロップ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move windows to the Stage or a window set"
+            "value" : "Drop windows onto the Stage or a window set"
           }
         }
       }
@@ -1945,17 +1968,17 @@
         }
       }
     },
-    "ウインドウバーでの、ウインドウの見せ方です。「アイコンの並び」はアイコンだけを、幅に入るだけ並べます（名前はポインタを乗せると出ます。幅を狭めると 1 列になります）。「一覧」は、ブラウザの縦のタブのように、アイコンと名前を 1 行で並べます。「サムネイル」はウインドウの中身を映します（画面収録の許可が要ります。映した画像は Mac の中だけで使い、保存も送信もしません）。ウインドウバーの見出しのボタンでも切り替えられます。" : {
+    "ウインドウバーでの、ウインドウの見せ方です。「アイコンの並び」はアイコンだけを、幅に入るだけ並べます（名前はポインタを乗せると出ます。幅を狭めると 1 列になります）。「一覧」は、ブラウザの縦のタブのように、アイコンと名前を 1 行で並べます。「サムネイル」はウインドウの中身を映します（画面収録の許可が要ります。映した画像は Mac の中だけで使い、保存も送信もしません）。ウインドウバー上部の「見た目」ボタンでも切り替えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How windows are shown in the Window Bar. “Icon grid” shows only icons, as many as fit across (hover to see the name; narrow the bar to get a single column). “List” shows an icon and name on each row, like vertical browser tabs. “Thumbnails” shows the contents of each window (this needs Screen Recording permission; the images stay on your Mac and are never saved or sent). You can also change this with the button at the top of the Window Bar."
+            "value" : "How windows are shown in the Window Bar. “Icon grid” shows only icons, as many as fit across (hover to see the name; narrow the bar to get a single column). “List” shows an icon and name on each row, like vertical browser tabs. “Thumbnails” shows the contents of each window (this needs Screen Recording permission; the images stay on your Mac and are never saved or sent). You can also change this with the appearance button at the top of the Window Bar."
           }
         }
       }
     },
-    "ウインドウバーでウインドウを 1 つだけクリックしたときの大きさです（登録した型・記録した配置のときは、型の大きさになります）。ダブルクリックすると、いつもステージいっぱいに広げます。広げたままもう一度ダブルクリックすると、元の大きさに戻ります。" : {
+    "ウインドウバーでウインドウを 1 枚だけクリックしたときの大きさです（登録した型・記録した配置のときは、型の大きさになります）。ダブルクリックすると、いつもステージいっぱいに広げます。広げたままもう一度ダブルクリックすると、元の大きさに戻ります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1975,7 +1998,7 @@
         }
       }
     },
-    "ウインドウバーにデスクトップのボタンを並べます。押すとウインドウスイッチャーが開き、そのデスクトップの最初のウインドウが選ばれています（表示は「ウインドウスイッチャー」のタブで変えられます）。オフでも、ショートカットから開けます。ウインドウバーの見出し・余白の右クリックでも切り替えられます。" : {
+    "ウインドウバーにデスクトップのボタンを並べます。クリックするとウインドウスイッチャーが開き、そのデスクトップの最初のウインドウが選ばれています（表示は「ウインドウスイッチャー」のタブで変えられます）。オフでも、ショートカットから開けます。ウインドウバーの見出し・余白の右クリックでも切り替えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2045,7 +2068,7 @@
         }
       }
     },
-    "ウインドウバーを出す辺です。「左」「右」は縦長の帯で、内側の縁をドラッグして幅を変えられます。「上」「下」は横長の帯で、ウインドウを横に並べます（高さは表示形式と大きさで決まります）。常に表示している Dock・メニューバーと同じ辺では、その内側に並びます。ウインドウバーの見出しの、見た目のボタンでも切り替えられます。" : {
+    "ウインドウバーを出す辺です。「左」「右」は縦長の帯で、内側の縁をドラッグして幅を変えられます。「上」「下」は横長の帯で、ウインドウを横に並べます（高さは表示形式と大きさで決まります）。常に表示している Dock・メニューバーと同じ辺では、その内側に並びます。ウインドウバー上部の「見た目」ボタンでも切り替えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2095,7 +2118,7 @@
         }
       }
     },
-    "オフです" : {
+    "オフ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2125,12 +2148,12 @@
         }
       }
     },
-    "オンのときは、同じアプリのウインドウを、いつもとなりに並べて 1 つの枠でつなぎます。ウインドウバーの中でドラッグすると、同じアプリのウインドウがまとまったまま動きます（ステージやウインドウセットの上で離すと、まとまりのウインドウをすべて足します）。別のディスプレイのウインドウバーへドラッグしたときは、つかんだウインドウ 1 つだけを移します。オフのときは、新しく開いたウインドウを同じアプリのウインドウのすぐ後ろに入れるだけで、ドラッグで 1 つずつ離して置けます。" : {
+    "オンのときは、同じアプリのウインドウを、いつもとなりに並べて 1 つの枠でつなぎます。ウインドウバーの中でドラッグすると、同じアプリのウインドウがまとまったまま動きます（ステージやウインドウセットの上で離すと、まとまりのウインドウをすべて足します）。別のディスプレイのウインドウバーへドラッグしたときは、つかんだウインドウ 1 枚だけを移します。オフのときは、新しく開いたウインドウを同じアプリのウインドウのすぐ後ろに入れるだけで、ドラッグで 1 枚ずつ離して置けます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When on, windows from the same app are always placed next to each other and joined in one frame. Dragging within the window bar moves them together (dropping them on the Stage or a window set adds all of them). Dragging to the window bar on another display moves only the window you grabbed. When off, a newly opened window is simply placed right after the other windows of the same app, and you can drag windows apart one by one."
+            "value" : "When on, windows from the same app are always placed next to each other and joined in one frame. Dragging within the Window Bar moves them together (dropping them on the Stage or a window set adds all of them). Dragging to the Window Bar on another display moves only the window you grabbed. When off, a newly opened window is simply placed right after the other windows of the same app, and you can drag windows apart one by one."
           }
         }
       }
@@ -2165,12 +2188,12 @@
         }
       }
     },
-    "クリックで出す・ダブルクリックで画面いっぱいに広げる（もう一度ダブルクリックで元の大きさ）・⌘＋クリックで足す/外す・ステージへドラッグで足す・別のディスプレイのウインドウバーへドラッグで移す・ウインドウセットの上へドラッグでウインドウセットに入れる" : {
+    "クリックで出す・ダブルクリックでステージいっぱいに広げる（もう一度で元の大きさ）・⌘＋クリックで追加／外す・ステージへドラッグで追加・別のディスプレイのウインドウバーへドラッグで移動・ウインドウセットへドラッグで追加" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click to show · Double-click to fill the screen (double-click again to restore the size) · ⌘-click to add or remove · Drag to the Stage to add · Drag to the Window Bar on another display to move · Drag onto a window set to add it to the window set"
+            "value" : "Click to show · Double-click to fill the Stage (double-click again to restore the size) · ⌘-click to add or remove · Drag to the Stage to add · Drag to the Window Bar on another display to move · Drag onto a window set to add it to the window set"
           }
         }
       }
@@ -2200,17 +2223,17 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delete “%@”?"
+            "value" : "Ungroup “%@”?"
           }
         }
       }
     },
-    "ウインドウセットからウインドウを外して、ウインドウが 1 つ以下になると、ウインドウセットを解消します（ウインドウは閉じません）。オンなら、その前に確認します。確認のダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。" : {
+    "ウインドウを外して残りが 1 枚以下になると、ウインドウセットを解消します（ウインドウは閉じません）。オンのときは、解消する前に確認します。確認ダイアログで「次回からこの確認を出さない」を選んだあとでも、ここでオンに戻せます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When removing windows leaves a window set with one window or none, the window set is deleted (no windows are closed). When this is on, Pinstage asks first. You can turn it back on here even after choosing “Don’t ask again” in the dialog."
+            "value" : "When removing windows leaves a window set with one window or none, the window set is ungrouped (no windows are closed). When this is on, Pinstage asks first. You can turn it back on here even after choosing “Don’t ask again” in the dialog."
           }
         }
       }
@@ -2235,12 +2258,12 @@
         }
       }
     },
-    "ウインドウセットは、最後に呼び出したウインドウセットの次・前を呼び出します。ウインドウは、ポインタのあるディスプレイで、いま前に出しているウインドウの次・前（ウインドウバーの並び順）だけを出します。端まで行ったら反対の端に戻ります。" : {
+    "「次／前のウインドウセット」は、最後に呼び出したウインドウセットの前後を順に呼び出します。「次／前のウインドウ」は、ポインタのあるディスプレイで、いま前に出ているウインドウの前後（ウインドウバーの並び順）だけを出します。先頭と末尾はつながっています。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For window sets, recalls the window set after or before the one you recalled last. For windows, shows only the window after or before the frontmost one (in Window Bar order) on the display with the pointer. At either end, it wraps around to the other end."
+            "value" : "“Recall Next/Previous Window Set” recalls the window set after or before the one you recalled last. “Show Next/Previous Window” shows only the window after or before the frontmost one (in Window Bar order) on the display with the pointer. The first and last items wrap around."
           }
         }
       }
@@ -2325,12 +2348,12 @@
         }
       }
     },
-    "ウインドウセットを解消する前に確かめる" : {
+    "ウインドウセットを解消する前に確認する" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask before deleting window sets"
+            "value" : "Ask before ungrouping window sets"
           }
         }
       }
@@ -2402,11 +2425,15 @@
             "state" : "translated",
             "value" : "Window Set"
           }
-        },
-        "ja" : {
+        }
+      }
+    },
+    "並べ方の型（1 つ）" : {
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "グループ"
+            "value" : "Layout"
           }
         }
       }
@@ -2431,12 +2458,12 @@
         }
       }
     },
-    "システム設定の「ログイン項目」で許可すると、ログイン時に起動します。" : {
+    "システム設定の「ログイン項目と機能拡張」で許可すると、ログイン時に起動します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Pinstage in Login Items in System Settings to open it at login."
+            "value" : "Allow Pinstage in Login Items & Extensions in System Settings to open it at login."
           }
         }
       }
@@ -2461,12 +2488,12 @@
         }
       }
     },
-    "ショートカットで開いたときの確定方法。⌥ を離して確定するか、Enter またはクリックで確定するかを選びます。" : {
+    "ショートカットで開いたときの確定方法。修飾キー（⌥ など）を離して確定するか、Enter またはクリックで確定するかを選びます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How to confirm when opened with the shortcut: release ⌥, or press Enter or click."
+            "value" : "How to confirm when opened with the shortcut: release the modifier key (such as ⌥), or press Enter or click."
           }
         }
       }
@@ -2481,7 +2508,7 @@
         }
       }
     },
-    "ショートカットを外す" : {
+    "ショートカットを解除" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2491,12 +2518,12 @@
         }
       }
     },
-    "ショートカット・メニューで出したときだけ出しています。押すと、常に出します" : {
+    "常に隠しています（ショートカット・メニューから一時表示）。クリックすると常に出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shown only when you show it with the shortcut or the menu. Click to always show"
+            "value" : "Always hidden (show temporarily from the shortcut or menu). Click to always show"
           }
         }
       }
@@ -2551,12 +2578,12 @@
         }
       }
     },
-    "ステージに出したウインドウを、見出しの ＋ から「セットとして保存…」で保存すると、ここに並びます" : {
+    "ステージに出したウインドウは、見出しの ＋ の「ウインドウセットとして保存…」から保存すると、ここに並びます" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Windows you put on the Stage appear here as a set when you choose “Save as Set…” from ＋ above"
+            "value" : "Windows you put on the Stage appear here when you choose “Save as Window Set…” from ＋ above"
           }
         }
       }
@@ -2611,12 +2638,12 @@
         }
       }
     },
-    "ステージを ${name} という名前で保存" : {
+    "ステージをウインドウセット ${name} として保存" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save Stage as ${name}"
+            "value" : "Save Stage as Window Set ${name}"
           }
         }
       }
@@ -2657,16 +2684,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To Stage or window set"
-          }
-        }
-      }
-    },
-    "セットとして保存…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save as Set…"
           }
         }
       }
@@ -2781,17 +2798,17 @@
         }
       }
     },
-    "ドラッグで並べ替えられます。閉じているアプリのウインドウは、呼び出したときに起動し直します。" : {
+    "ドラッグで並べ替えられます。閉じているアプリは、呼び出したときに起動します。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag to reorder. Windows of apps that are closed are opened again when you recall the group."
+            "value" : "Drag to reorder. Closed apps open when you recall the window set."
           }
         }
       }
     },
-    "ドラッグ・⌘＋クリック・space で ✓ を付けて、↩ でまとめてステージに並べる" : {
+    "ドラッグ・⌘＋クリック・スペースで ✓ を付けて、↩ でまとめてステージに並べる" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2831,7 +2848,7 @@
         }
       }
     },
-    "ボタンを押してからキーを押すと割り当てられます（⌘・⌥・⌃ のどれかと一緒に）。どのアプリを使っていても効きます。" : {
+    "ボタンをクリックしてからキーを押すと割り当てられます（⌘・⌥・⌃ のいずれかと組み合わせます）。どのアプリを使っていても有効です。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2857,16 +2874,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saves the windows on the Stage of the display with the pointer as a window set."
-          }
-        }
-      }
-    },
-    "マイ型" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Layout"
           }
         }
       }
@@ -2901,7 +2908,7 @@
         }
       }
     },
-    "メンバーが別のデスクトップに分かれています（%@にいるのは %@）。右クリックか印から、別のデスクトップのメンバーを外せます" : {
+    "メンバーが別のデスクトップに分かれています（%@にいるのは %@）。右クリックまたは数のバッジから、別のデスクトップのメンバーを外せます" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2911,7 +2918,7 @@
         }
       }
     },
-    "メンバーが別のデスクトップに分かれています（このデスクトップにいる数 / 開いている数）。押すと、別のデスクトップのメンバーを外せます" : {
+    "メンバーが別のデスクトップに分かれています（このデスクトップにいる数 / 開いている数）。クリックすると、別のデスクトップのメンバーを外せます" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2921,12 +2928,12 @@
         }
       }
     },
-    "ランチャーのアプリ・ボタン操作のデバイス・ターミナルの open コマンドなどから開くと、そのウインドウセットを呼び出します。ウインドウセットの名前を変えたら、URL も変わります。" : {
+    "ランチャーアプリ・ショートカットキー付きデバイス・ターミナルの open コマンドなどから開くと、そのウインドウセットを呼び出します。ウインドウセットの名前を変えたら、URL も変わります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opening a URL from a launcher app, a button device, the open command in Terminal, and so on recalls that window set. If you rename a window set, its URL changes too."
+            "value" : "Opening a URL from a launcher app, a shortcut-key device, the open command in Terminal, and so on recalls that window set. If you rename a window set, its URL changes too."
           }
         }
       }
@@ -3051,7 +3058,7 @@
         }
       }
     },
-    "下の「登録…」で、このデスクトップのウインドウバーに並ぶアプリを一覧にできます。" : {
+    "下の「登録…」から、このデスクトップのウインドウバーに並んでいるアプリをアプリ一覧として登録できます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3151,12 +3158,12 @@
         }
       }
     },
-    "中身（上から順に並べる。下ほど前面）" : {
+    "中身（上から枠の番号順に配置・重なると下ほど前面）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contents (arranged from the top; lower items are in front)"
+            "value" : "Contents (placed in frame order from top; lower items sit in front when overlapping)"
           }
         }
       }
@@ -3401,7 +3408,7 @@
         }
       }
     },
-    "各デスクトップの欄のいちばん下に、登録したアプリの一覧を、中身のアプリのアイコンだけで小さく並べます。押すと、そのデスクトップに一覧のアプリを揃えます（いま見ていないデスクトップなら、先に移ります）。ポインタを乗せると、一覧の名前と中身が出ます。" : {
+    "各デスクトップの欄のいちばん下に、登録したアプリ一覧を、中身のアプリのアイコンだけで小さく並べます。クリックすると、そのデスクトップにアプリ一覧のアプリを揃えます（いま見ていないデスクトップなら、先に移ります）。ポインタを乗せると、アプリ一覧の名前と中身が出ます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3411,7 +3418,7 @@
         }
       }
     },
-    "各デスクトップの欄のウインドウの下に、そのデスクトップのウインドウバーに並ぶウインドウセットを並べます（「まとめて表示」では、いまのデスクトップのウインドウセットをいちばん下に）。選んで ↩ かクリックすると、そのウインドウセットを呼び出します。ウインドウをドラッグして、いまのデスクトップのウインドウセットに落とすと、そのウインドウセットに足せます（オフのときは、ウインドウセットには落とせません）。開いた画面の右上でも変えられます。" : {
+    "各デスクトップの欄のウインドウの下に、そのデスクトップのウインドウバーに並ぶウインドウセットを並べます（「まとめて表示」では、いまのデスクトップのウインドウセットをいちばん下に）。選んで ↩ かクリックすると、そのウインドウセットを呼び出します。ウインドウをドラッグして、いまのデスクトップのウインドウセットにドロップすると、そのウインドウセットに追加できます（オフのときはドロップできません）。開いた画面の右上でも変えられます。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3431,7 +3438,7 @@
         }
       }
     },
-    "同じウインドウセットのアイコンへドラッグで並び順を変える・ウインドウセットの外へドラッグで外す・ほかのウインドウセットへドラッグで移す" : {
+    "ほかのアイコンへドラッグで並べ替え・枠の外へドラッグで外す・ほかのウインドウセットへドラッグで移動" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3511,12 +3518,12 @@
         }
       }
     },
-    "型は並べ方の形だけを覚えます（どのアプリかは覚えません）。重ねたり、間を空けたりした形も作れます。消した型を使っていたウインドウセットは「自動（枚数に合わせる）」になります。" : {
+    "型は並べ方の形だけを覚えます（どのアプリかは覚えません）。重ねたり、間を空けたりした形も作れます。削除した型を使っていたウインドウセットは「自動（枚数に合わせる）」になります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A layout remembers only the shape of the arrangement (not which apps). You can also make shapes with overlapping windows or gaps. Window Sets that used a deleted layout switch to “Automatic (by window count)”."
+            "value" : "A layout remembers only the shape of the arrangement (not which apps). You can also make shapes with overlapping windows or gaps. Window sets that used a deleted layout switch to “Automatic (by window count)”."
           }
         }
       }
@@ -3541,22 +3548,22 @@
         }
       }
     },
-    "外すと、ウインドウセットのウインドウが 1 つ以下になるので、ウインドウセットを解消します。ウインドウは閉じません。" : {
+    "外すと、ウインドウセットのウインドウが 1 枚以下になるので、ウインドウセットを解消します。ウインドウは閉じません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removing it leaves the window set with one window or none, so the window set will be deleted. No windows will be closed."
+            "value" : "Removing it leaves the window set with one window or none, so the window set will be ungrouped. No windows will be closed."
           }
         }
       }
     },
-    "外すと、次のウインドウセットのウインドウが 1 つ以下になるので、ウインドウセットを解消します。ウインドウは閉じません。" : {
+    "外すと、次のウインドウセットのウインドウが 1 枚以下になるので、ウインドウセットを解消します。ウインドウは閉じません。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Removing it leaves the following window sets with one window or none, so they will be deleted. No windows will be closed."
+            "value" : "Removing it leaves the following window sets with one window or none, so they will be ungrouped. No windows will be closed."
           }
         }
       }
@@ -3641,7 +3648,7 @@
         }
       }
     },
-    "常に出しています。押すと、画面の上の端に寄せたときだけ出します" : {
+    "常に出しています。クリックすると、ポインタを画面の上端に寄せたときだけ出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3651,7 +3658,7 @@
         }
       }
     },
-    "常に出しています。押すと、画面の下の端に寄せたときだけ出します" : {
+    "常に出しています。クリックすると、ポインタを画面の下端に寄せたときだけ出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3661,7 +3668,7 @@
         }
       }
     },
-    "常に出しています。押すと、画面の右の端に寄せたときだけ出します" : {
+    "常に出しています。クリックすると、ポインタを画面の右端に寄せたときだけ出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3671,7 +3678,7 @@
         }
       }
     },
-    "常に出しています。押すと、画面の左の端に寄せたときだけ出します" : {
+    "常に出しています。クリックすると、ポインタを画面の左端に寄せたときだけ出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3771,7 +3778,7 @@
         }
       }
     },
-    "新しい版を自動で確かめる" : {
+    "アップデートを自動で確認" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3801,7 +3808,7 @@
         }
       }
     },
-    "最後に確かめた日時：%@" : {
+    "最後に確認した日時：%@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3831,7 +3838,7 @@
         }
       }
     },
-    "枠を消す" : {
+    "枠を削除" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3871,7 +3878,7 @@
         }
       }
     },
-    "検索の欄を出す" : {
+    "検索欄を開く" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3941,7 +3948,7 @@
         }
       }
     },
-    "画面の上の端に寄せたときだけ出しています。押すと、常に出します" : {
+    "ポインタを画面の上端に寄せたときだけ出します。クリックすると常に出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3951,7 +3958,7 @@
         }
       }
     },
-    "画面の下の端に寄せたときだけ出しています。押すと、常に出します" : {
+    "ポインタを画面の下端に寄せたときだけ出します。クリックすると常に出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3961,7 +3968,7 @@
         }
       }
     },
-    "画面の右の端に寄せたときだけ出しています。押すと、常に出します" : {
+    "ポインタを画面の右端に寄せたときだけ出します。クリックすると常に出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3971,7 +3978,7 @@
         }
       }
     },
-    "画面の左の端に寄せたときだけ出しています。押すと、常に出します" : {
+    "ポインタを画面の左端に寄せたときだけ出します。クリックすると常に出します" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3991,22 +3998,22 @@
         }
       }
     },
-    "画面収録の許可がないため、サムネイルを出せません（アイコンで出しています）。許可したあと、Pinstage を開き直してください。" : {
+    "画面収録の許可がないため、サムネイルの代わりにアイコンで表示しています。許可したあとは Pinstage を開き直してください。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Thumbnails can’t be shown without Screen Recording permission (icons are shown instead). After allowing it, reopen Pinstage."
+            "value" : "Thumbnails can’t be shown without Screen Recording permission; icons are shown instead. After allowing it, reopen Pinstage."
           }
         }
       }
     },
-    "画面収録の許可がない間は、アイコンだけで表示します。" : {
+    "画面収録の許可がない間は、アイコンだけで表示します。許可したあとは Pinstage を開き直してください。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Until Screen Recording is allowed, only icons are shown."
+            "value" : "Only icons are shown without Screen Recording permission. After allowing it, reopen Pinstage."
           }
         }
       }
@@ -4361,7 +4368,7 @@
         }
       }
     },
-    "許可しています" : {
+    "許可済み" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4481,7 +4488,7 @@
         }
       }
     },
-    "選んでいます（↩ でステージに並べる）" : {
+    "✓ を付けています（↩ でステージに並べる）" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4521,12 +4528,12 @@
         }
       }
     },
-    "開いていないか、場所が分からない" : {
+    "開いていないか、デスクトップ不明" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not open, or location unknown"
+            "value" : "Not open, or desktop unknown"
           }
         }
       }
@@ -4561,7 +4568,7 @@
         }
       }
     },
-    "開くと、ポインタのあるディスプレイの、いま見ているデスクトップにアプリを揃えます。一覧の名前を変えたら、URL も変わります。" : {
+    "開くと、ポインタのあるディスプレイの、いま見ているデスクトップにアプリを揃えます。アプリ一覧の名前を変えたら、URL も変わります。" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4596,7 +4603,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : " (not running; it opens when you recall the group)"
+            "value" : " (not running; it opens when you recall the window set)"
           }
         }
       }
@@ -4671,22 +4678,22 @@
         }
       }
     },
-    "ほかのグループの前後で離すと並び替えます・esc でやめる" : {
+    "ほかのグループの前後で離すと並べ替えます・esc でキャンセル" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop before or after another group to reorder · Esc to cancel"
+            "value" : "Drop before or after another group to reorder · esc to cancel"
           }
         }
       }
     },
-    "グループやほかのウインドウの上で並び替え・ステージやウインドウセットにも落とせます・esc でやめる" : {
+    "グループやウインドウの上で並べ替え・ステージやウインドウセットへドロップ・esc でキャンセル" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop on a group or window to reorder, or on Stage / a Window Set · Esc to cancel"
+            "value" : "Drop on a group or window to reorder, or on the Stage / a window set · esc to cancel"
           }
         }
       }
@@ -4741,7 +4748,7 @@
         }
       }
     },
-    "ここに落として入れる" : {
+    "ここにドロップして追加" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4751,12 +4758,22 @@
         }
       }
     },
-    "「%@」にしました" : {
+    "単独で固定しました" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Set to “%@”"
+            "value" : "Fixed on its own"
+          }
+        }
+      }
+    },
+    "固定を解除しました" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed from fixed order"
           }
         }
       }
@@ -4776,7 +4793,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click + on the left to add an app group or an app fixed on its own."
+            "value" : "Click ＋ on the left to add an app group or an app fixed on its own."
           }
         }
       }

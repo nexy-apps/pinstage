@@ -43,7 +43,8 @@ nonisolated struct GroupEntityQuery: EntityQuery {
 
 /// 「ショートカット」アプリで選べるアプリ一覧
 nonisolated struct AppSetEntity: AppEntity {
-    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "アプリ一覧")
+    // 見出しの複数形と訳し分けるため、1 つを指すキーにする（メタデータ抽出の制約で初期化子を直接書く）。
+    static let typeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("アプリ一覧（1 つ）", defaultValue: "アプリ一覧"))
     static let defaultQuery = AppSetEntityQuery()
 
     let id: UUID
@@ -75,7 +76,7 @@ nonisolated struct AppSetEntityQuery: EntityQuery {
 /// グループを呼び出す
 struct RecallGroupIntent: AppIntent {
     static let title: LocalizedStringResource = "ウインドウセットを呼び出す"
-    static let description = IntentDescription("Pinstage のウインドウセットのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動し直します。")
+    static let description = IntentDescription("Pinstage のウインドウセットのウインドウを、保存した並べ方で前に出します。閉じているアプリは起動します。")
 
     @Parameter(title: LocalizedStringResource("ウインドウセット（1 つ）", defaultValue: "ウインドウセット"))
     var group: GroupEntity
@@ -94,13 +95,13 @@ struct RecallGroupIntent: AppIntent {
 /// アプリ一覧を呼び出す
 struct RecallAppSetIntent: AppIntent {
     static let title: LocalizedStringResource = "アプリ一覧を呼び出す"
-    static let description = IntentDescription("Pinstage に登録したアプリ一覧を、ポインタのあるディスプレイの、いま見ているデスクトップに揃えます。起動していないアプリは起動し、ほかのデスクトップで起動しているアプリは連れてきます。")
+    static let description = IntentDescription("Pinstage に登録したアプリ一覧を、ポインタのあるディスプレイの、いま見ているデスクトップに揃えます。起動していないアプリは起動し、ほかのデスクトップで起動しているアプリはこのデスクトップへ移します。")
 
-    @Parameter(title: "アプリ一覧")
+    @Parameter(title: LocalizedStringResource("アプリ一覧（1 つ）", defaultValue: "アプリ一覧"))
     var appSet: AppSetEntity
 
     static var parameterSummary: some ParameterSummary {
-        Summary("\(\.$appSet) を揃える")
+        Summary("\(\.$appSet) を呼び出す")
     }
 
     @MainActor
@@ -159,7 +160,7 @@ struct SaveStageAsGroupIntent: AppIntent {
     var name: String?
 
     static var parameterSummary: some ParameterSummary {
-        Summary("ステージを \(\.$name) という名前で保存")
+        Summary("ステージをウインドウセット \(\.$name) として保存")
     }
 
     @MainActor
@@ -172,7 +173,7 @@ struct SaveStageAsGroupIntent: AppIntent {
 /// 検索の欄を出す
 struct OpenSearchIntent: AppIntent {
     static let title: LocalizedStringResource = "ウインドウ・ウインドウセットを検索"
-    static let description = IntentDescription("Pinstage の検索の欄を出します。")
+    static let description = IntentDescription("Pinstage の検索欄を開きます。")
 
     @MainActor
     func perform() async throws -> some IntentResult {
