@@ -36,7 +36,10 @@ for folder in folders {
         guard let data = try? Data(contentsOf: file),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let tables = json["tables"] as? [String: [[String: Any]]]
-        else { continue }
+        else {
+            FileHandle.standardError.write(Data("*.stringsdata を読めません: \(file.path)\n".utf8))
+            exit(2)
+        }
         let source = (json["source"] as? String).map { URL(fileURLWithPath: $0).lastPathComponent } ?? file.lastPathComponent
         // 翻訳表は Localizable の 1 つだけを使う
         for entry in tables["Localizable"] ?? [] {
@@ -64,13 +67,23 @@ else {
 
 /// 翻訳表の stringUnit 1 件に問題がないか確かめる
 func checkUnit(_ unit: [String: Any], label: String) -> String? {
-    guard let value = unit["value"] as? String, !value.isEmpty else {
+    guard let value = unit["value"] as? String,
+          !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
         return "\(label) が空です"
     }
-    if (unit["state"] as? String) == "needs_review" {
-        return "\(label) が needs_review です"
+    if let state = unit["state"] as? String, state != "translated" {
+        return "\(label) が \(state) です"
     }
     return nil
+}
+
+/// 文字列内の置換参照（%#@name@）の名前を返す
+func substitutionNames(in value: String) -> [String] {
+    guard let regex = try? NSRegularExpression(pattern: "%#@([A-Za-z0-9_]+)@") else { return [] }
+    let range = NSRange(value.startIndex..<value.endIndex, in: value)
+    return regex.matches(in: value, range: range).compactMap { match in
+        Range(match.range(at: 1), in: value).map { String(value[$0]) }
+    }
 }
 
 /// 対象言語の訳にある問題（空配列なら問題なし）
@@ -84,20 +97,30 @@ func translationIssues(_ entry: [String: Any], language: String) -> [String] {
     if localization["stringUnit"] == nil && localization["variations"] == nil {
         issues.append("stringUnit も variations もありません")
     }
+    var referencedSubstitutions: [String] = []
     if let unit = localization["stringUnit"] as? [String: Any] {
         if let issue = checkUnit(unit, label: "stringUnit") {
             issues.append(issue)
+        }
+        if let value = unit["value"] as? String {
+            referencedSubstitutions.append(contentsOf: substitutionNames(in: value))
         }
     } else if localization["stringUnit"] != nil {
         issues.append("stringUnit の形式が不正です")
     }
     if let variations = localization["variations"] as? [String: Any] {
         if let plural = variations["plural"] as? [String: Any] {
+            if plural.isEmpty {
+                issues.append("variations.plural が空です")
+            }
             for category in plural.keys.sorted() {
                 if let item = plural[category] as? [String: Any],
                    let unit = item["stringUnit"] as? [String: Any] {
                     if let issue = checkUnit(unit, label: "variations.plural.\(category)") {
                         issues.append(issue)
+                    }
+                    if let value = unit["value"] as? String {
+                        referencedSubstitutions.append(contentsOf: substitutionNames(in: value))
                     }
                 } else {
                     issues.append("variations.plural.\(category) に stringUnit がありません")
@@ -109,7 +132,11 @@ func translationIssues(_ entry: [String: Any], language: String) -> [String] {
     } else if localization["variations"] != nil {
         issues.append("variations の形式が不正です")
     }
-    if let substitutions = localization["substitutions"] as? [String: Any] {
+    let substitutions = localization["substitutions"] as? [String: Any]
+    if let substitutions {
+        if substitutions.isEmpty {
+            issues.append("substitutions が空です")
+        }
         for name in substitutions.keys.sorted() {
             guard let sub = substitutions[name] as? [String: Any] else {
                 issues.append("substitutions.\(name) の形式が不正です")
@@ -117,6 +144,9 @@ func translationIssues(_ entry: [String: Any], language: String) -> [String] {
             }
             if let subVariations = sub["variations"] as? [String: Any],
                let plural = subVariations["plural"] as? [String: Any] {
+                if plural.isEmpty {
+                    issues.append("substitutions.\(name).variations.plural が空です")
+                }
                 for category in plural.keys.sorted() {
                     if let item = plural[category] as? [String: Any],
                        let unit = item["stringUnit"] as? [String: Any] {
@@ -134,14 +164,22 @@ func translationIssues(_ entry: [String: Any], language: String) -> [String] {
     } else if localization["substitutions"] != nil {
         issues.append("substitutions の形式が不正です")
     }
+    for name in Set(referencedSubstitutions).sorted() {
+        if substitutions?[name] == nil {
+            issues.append("substitutions.\(name) がありません")
+        }
+    }
     return issues
 }
 
 /// 翻訳表の ja がコードの既定値と一致しているか確かめる（ja がなければ nil）
 func jaOverrideIssue(_ entry: [String: Any], expected: String) -> String? {
     guard let localizations = entry["localizations"] as? [String: Any],
-          let ja = localizations["ja"] as? [String: Any]
+          let rawJa = localizations["ja"]
     else { return nil }
+    guard let ja = rawJa as? [String: Any] else {
+        return "ja の形式が不正です"
+    }
     if ja["variations"] != nil || ja["substitutions"] != nil {
         return "ja に variations または substitutions が含まれています"
     }

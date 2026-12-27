@@ -72,7 +72,7 @@ extension StageController {
             if let desktop, !SkyLight.currentSpaces().contains(desktop), let target = self.screen(showing: desktop) {
                 await DesktopSwitch.run(
                     on: desktop, screen: target,
-                    trace: "アプリの一覧の呼び出しでデスクトップへ",
+                    trace: "アプリ一覧の呼び出しでデスクトップへ",
                     fallbackNote: "いまのデスクトップに呼び出す",
                     finishBeforeWork: true
                 ) { arrived in
@@ -117,7 +117,7 @@ extension StageController {
                 continue
             }
             let result = await DockAssignment.bring(process, to: target)
-            DesktopTrace.log("アプリの一覧で連れてくる", "\(app.bundleID): \(result)")
+            DesktopTrace.log("アプリ一覧で移動", "\(app.bundleID): \(result)")
             switch result {
             case .moved: brought.insert(app.bundleID)
             case .failed: report.failed.append(app)

@@ -70,7 +70,7 @@ struct FeedbackReporter {
             fromStrip("ステージとのすき間") { "\(Int($0.stageGap)) pt" },
             fromStrip("大きさ") { $0.iconSize.reportName },
             fromStrip("同じアプリのウインドウをまとめる") { onOff($0.groupsSameApp) },
-            // 画面では「デスクトップボタン」の節の「表示する」「並べ方」
+            // 画面では「デスクトップボタン」の節の「表示する」「ボタンの種類」（送信項目名は右クリックメニューと同じ「デスクトップボタンの種類」）
             fromStrip("デスクトップボタンを表示") { onOff($0.showsDesktopList) },
             fromStrip("デスクトップボタンの種類") { $0.desktopButtons.reportName },
             // 一般（言語・ステージ・グループ）
