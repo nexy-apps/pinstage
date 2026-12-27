@@ -841,7 +841,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Press again or click an empty area to uncheck. Only windows on the current desktop can be dropped onto the Stage or a Window Set, or moved to another display."
+            "value" : "Press again or click an empty area to uncheck. Only windows on the current desktop can be dropped onto the Stage or a window set, or moved to another display."
           }
         }
       }
@@ -4693,7 +4693,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drop on a group or window to reorder, or on Stage / a Window Set · esc to cancel"
+            "value" : "Drop on a group or window to reorder, or on the Stage / a window set · esc to cancel"
           }
         }
       }
